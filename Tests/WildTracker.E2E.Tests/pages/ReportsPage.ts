@@ -13,6 +13,17 @@ export type CreateReportFields = {
     description?: string;
 };
 
+export type EditReportFields = {
+    observedAt?: string;
+    reportType?: string;
+    source?: string;
+    latitude?: number;
+    longitude?: number;
+    region?: string;
+    forestDistrict?: string;
+    description?: string;
+};
+
 export class ReportsPage {
     readonly page: Page;
     readonly nav: NavBar;
@@ -60,10 +71,10 @@ export class ReportsPage {
         this.nav = new NavBar(page);
 
         this.animalFilterInput = page.getByLabel('Animal', { exact: true });
-        this.speciesFilter = page.getByLabel('Species', { exact: true });
-        this.statusFilter = page.getByLabel('Status', { exact: true });
-        this.fromFilter = page.getByLabel('From', { exact: true });
-        this.toFilter = page.getByLabel('To', { exact: true });
+        this.speciesFilter = page.getByLabel('Species');
+        this.statusFilter = page.getByLabel('Status');
+        this.fromFilter = page.getByLabel('From');
+        this.toFilter = page.getByLabel('To');
         this.clearFiltersButton = page.getByRole('button', { name: 'Clear filters' });
 
         this.newReportButton = page.getByRole('button', { name: 'New Report' });
@@ -136,5 +147,60 @@ export class ReportsPage {
         return this.page.getByRole('row').filter({
             has: this.page.getByRole('cell', { name: animalName, exact: true }),
         });
+    }
+
+    /**
+     * Region isn't its own cell (it's appended inside the location cell,
+     * next to the coordinates), so this is a substring match rather than
+     * an exact one — fine as long as the region is a distinctive value
+     * like the ones generateTestRegion() produces.
+     */
+    public async getReportRowByRegion(region: string): Promise<Locator> {
+        return this.page.getByRole('row').filter({
+            has: this.page.getByRole('cell', { name: region }),
+        });
+    }
+
+    /** First data row in the table — skips the header row (also role "row"). */
+    public firstDataRow(): Locator {
+        return this.page.locator('tbody').getByRole('row').first();
+    }
+
+    public async editReport(region: string, fields: EditReportFields) {
+        const row = await this.getReportRowByRegion(region);
+        await row.getByRole('button', { name: 'Edit' }).click();
+
+        if (fields.observedAt !== undefined) {
+            await this.editObservedAt.fill(fields.observedAt);
+        }
+        if (fields.reportType !== undefined) {
+            await this.editReportType.selectOption(fields.reportType);
+        }
+        if (fields.source !== undefined) {
+            await this.editSource.selectOption(fields.source);
+        }
+        if (fields.latitude !== undefined) {
+            await this.editLatitude.fill(String(fields.latitude));
+        }
+        if (fields.longitude !== undefined) {
+            await this.editLongitude.fill(String(fields.longitude));
+        }
+        if (fields.region !== undefined) {
+            await this.editRegion.fill(fields.region);
+        }
+        if (fields.forestDistrict !== undefined) {
+            await this.editForestDistrict.fill(fields.forestDistrict);
+        }
+        if (fields.description !== undefined) {
+            await this.editDescription.fill(fields.description);
+        }
+
+        await this.saveEditButton.click();
+    }
+
+    public async deleteReport(region: string) {
+        this.page.once('dialog', dialog => dialog.accept());
+        const row = await this.getReportRowByRegion(region);
+        await row.getByRole('button', { name: 'Delete' }).click();
     }
 }
