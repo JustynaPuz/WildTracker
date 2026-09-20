@@ -1,43 +1,39 @@
 import { test, expect } from "../../../fixtures/fixtures";
-import { generateAnimalIdentifier } from "../../../utils/testData";
+import { buildAnimal } from "../../../factories/animalFactory";
 
 test.describe('Animals CRUD', () => {
 
-    test('Add animal', async ({ animalPage }) => {
-        const id = generateAnimalIdentifier();
+    test('Add animal', async ({ animalPage, adminApi }) => {
+        const animal = buildAnimal();
 
         await animalPage.goTo();
-        await animalPage.addAnimal(id, "name", "Wolf", "Healthy", "desc");
-        await animalPage.searchInput.fill(id);
-        await expect(animalPage.animalTable).toContainText(id);
+        await animalPage.addAnimal(animal.identifier, animal.name, animal.species, animal.healthStatus, animal.description);
+        await animalPage.searchInput.fill(animal.identifier);
+        await expect(animalPage.animalTable).toContainText(animal.identifier);
 
-        await animalPage.deleteAnimal(id);
+        await adminApi.deleteAnimal(await adminApi.findAnimalIdByName(animal.name));
     });
 
-    test('Delete animal', async ({ animalPage }) => {
-        const id = generateAnimalIdentifier();
+    test('Edit animal', async ({ animalPage, seededAnimal }) => {
+        const { identifier } = seededAnimal.animal;
+        const newSpecies = seededAnimal.animal.species === 'Bear' ? 'Wolf' : 'Bear';
 
         await animalPage.goTo();
-        await animalPage.addAnimal(id, "name", "Wolf", "Healthy", "desc");
-        await animalPage.searchInput.fill(id);
-        await expect(animalPage.animalTable).toContainText(id);
+        await animalPage.editAnimal(identifier, { species: newSpecies });
+        await animalPage.searchInput.fill(identifier);
 
-        await animalPage.deleteAnimal(id);
-        await animalPage.searchInput.fill(id);
-        await expect(animalPage.animalTable).not.toContainText(id);
+        const row = await animalPage.getAnimalRow(identifier);
+        await expect(row.getByRole('cell', { name: newSpecies, exact: true })).toBeVisible();
     });
 
-    test('Edit animal', async ({ animalPage }) => {
-        const id = generateAnimalIdentifier();
+    test('Delete animal', async ({ animalPage, seededAnimal }) => {
+        const { identifier } = seededAnimal.animal;
 
         await animalPage.goTo();
-        await animalPage.addAnimal(id, "name", "Wolf", "Healthy", "desc");
-        await animalPage.editAnimal(id, { species: "Bear" });
-        await animalPage.searchInput.fill(id);
+        await animalPage.searchInput.fill(identifier);
+        await expect(animalPage.animalTable).toContainText(identifier);
 
-        const row = await animalPage.getAnimalRow(id);
-        await expect(row.getByRole('cell', { name: 'Bear', exact: true })).toBeVisible();
-
-        await animalPage.deleteAnimal(id);
+        await animalPage.deleteAnimal(identifier);
+        await expect(animalPage.animalTable).not.toContainText(identifier);
     });
 });

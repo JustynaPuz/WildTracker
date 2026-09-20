@@ -2,17 +2,16 @@ import { test, expect } from "../../../fixtures/fixtures";
 import { RegisterPage } from "../../../pages/RegisterPage";
 import { LoginPage } from "../../../pages/LoginPage";
 import { AnimalPage } from "../../../pages/AnimalPage";
-import { generateTestEmail } from "../../../utils/testData";
+import { buildRegisterFields } from "../../../factories/userFactory";
 
 test.describe('E2E: new user journey', () => {
 
     test('Registers, browses as read-only Viewer, signs out and logs back in', async ({ page }) => {
-        const email = generateTestEmail();
-        const password = 'TestPass123!';
+        const user = buildRegisterFields();
 
         const registerPage = new RegisterPage(page);
         await registerPage.goTo();
-        await registerPage.register({ firstName: 'E2E', lastName: 'Journey', email, password, confirm: password });
+        await registerPage.register(user);
         await expect(page).toHaveURL('/dashboard');
         await expect(page.getByText('(Viewer)')).toBeVisible();
 
@@ -27,7 +26,7 @@ test.describe('E2E: new user journey', () => {
         await expect(page).toHaveURL('/login');
 
         const loginPage = new LoginPage(page);
-        await loginPage.login(email, password);
+        await loginPage.login(user.email, user.password);
         await expect(page).toHaveURL('/dashboard');
         await expect(page.getByText('(Viewer)')).toBeVisible();
     });

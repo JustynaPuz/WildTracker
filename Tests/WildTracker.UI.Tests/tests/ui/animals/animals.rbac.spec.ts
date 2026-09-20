@@ -12,21 +12,21 @@ test.describe('Viewer', () => {
         await expect(animalPage.addAnimalButton).not.toBeVisible();
     });
 
-    test('Viewer cannot edit animal', async ({animalPage}) => {
+    test('Viewer cannot edit animal', async ({animalPage, seededAnimal}) => {
         await animalPage.goTo();
-        const animalRow = await animalPage.getAnimalRow("OTHER-ZA-001");
+        const animalRow = await animalPage.getAnimalRow(seededAnimal.animal.identifier);
         await expect(animalRow.getByRole('button', {name: "Edit"})).not.toBeVisible();
     });
 
-    test('Viewer cannot delete animal', async ({animalPage}) => {
+    test('Viewer cannot delete animal', async ({animalPage, seededAnimal}) => {
         await animalPage.goTo();
-        const animalRow = await animalPage.getAnimalRow("OTHER-ZA-001");
+        const animalRow = await animalPage.getAnimalRow(seededAnimal.animal.identifier);
         await expect(animalRow.getByRole('button', {name: "Delete"})).not.toBeVisible();
     });
 
-    test('Viewer should only see trail button', async ({animalPage}) => {
+    test('Viewer should only see trail button', async ({animalPage, seededAnimal}) => {
         await animalPage.goTo();
-        const animalRow = await animalPage.getAnimalRow("OTHER-ZA-001");
+        const animalRow = await animalPage.getAnimalRow(seededAnimal.animal.identifier);
         await expect(animalRow.getByRole('button')).toHaveText("Trail");
     });
 });
@@ -44,15 +44,15 @@ test.describe('Ranger', () => {
         await expect(animalPage.addAnimalButton).toBeVisible();
     });
 
-    test('Ranger can edit animal', async ({animalPage}) => {
+    test('Ranger can edit animal', async ({animalPage, seededAnimal}) => {
         await animalPage.goTo();
-        const animalRow = await animalPage.getAnimalRow("OTHER-ZA-001");
+        const animalRow = await animalPage.getAnimalRow(seededAnimal.animal.identifier);
         await expect(animalRow.getByRole('button', {name: "Edit"})).toBeVisible();
     });
 
-    test('Ranger cannot delete animal', async ({animalPage}) => {
+    test('Ranger cannot delete animal', async ({animalPage, seededAnimal}) => {
         await animalPage.goTo();
-        const animalRow = await animalPage.getAnimalRow("OTHER-ZA-001");
+        const animalRow = await animalPage.getAnimalRow(seededAnimal.animal.identifier);
         await expect(animalRow.getByRole('button', {name: "Delete"})).not.toBeVisible();
     });
 });
@@ -70,15 +70,15 @@ test.describe('Admin', () => {
         await expect(animalPage.addAnimalButton).toBeVisible();
     });
 
-    test('Admin can edit animal', async ({animalPage}) => {
+    test('Admin can edit animal', async ({animalPage, seededAnimal}) => {
         await animalPage.goTo();
-        const animalRow = await animalPage.getAnimalRow("OTHER-ZA-001");
+        const animalRow = await animalPage.getAnimalRow(seededAnimal.animal.identifier);
         await expect(animalRow.getByRole('button', {name: "Edit"})).toBeVisible();
     });
 
-    test('Admin can delete animal', async ({animalPage}) => {
+    test('Admin can delete animal', async ({animalPage, seededAnimal}) => {
         await animalPage.goTo();
-        const animalRow = await animalPage.getAnimalRow("OTHER-ZA-001");
+        const animalRow = await animalPage.getAnimalRow(seededAnimal.animal.identifier);
         await expect(animalRow.getByRole('button', {name: "Delete"})).toBeVisible();
     });
 });

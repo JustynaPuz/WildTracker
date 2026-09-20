@@ -1,66 +1,51 @@
 import { test, expect } from "../../../fixtures/fixtures";
-import { ReportsPage } from "../../../pages/ReportsPage";
-import { generateTestRegion } from "../../../utils/testData";
-
-async function createReportWithNotesOpen(reportsPage: ReportsPage): Promise<string> {
-    const region = generateTestRegion();
-    await reportsPage.goTo();
-    await reportsPage.createReport({
-        animalName: 'African Leopard Kruger M1',
-        latitude: 1.2345,
-        longitude: 6.789,
-        region,
-    });
-    await reportsPage.openNotes(region);
-    return region;
-}
+import { buildNoteContent } from "../../../factories/noteFactory";
 
 test.describe('Report notes', () => {
 
-    test('Add a note', async ({ reportsPage }) => {
-        const region = await createReportWithNotesOpen(reportsPage);
+    test('Add a note', async ({ reportsPage, seededReport }) => {
+        const content = buildNoteContent();
 
+        await reportsPage.goTo();
+        await reportsPage.openNotes(seededReport.report.region);
         await expect(reportsPage.notesPanel()).toContainText('No notes yet.');
-        await reportsPage.addNote('first note');
 
-        await expect(reportsPage.notesPanel()).toContainText('first note');
+        await reportsPage.addNote(content);
+        await expect(reportsPage.notesPanel()).toContainText(content);
         await expect(reportsPage.notesPanel()).not.toContainText('No notes yet.');
-
-        await reportsPage.deleteReport(region);
     });
 
-    test('Edit a note', async ({ reportsPage }) => {
-        const region = await createReportWithNotesOpen(reportsPage);
-        await reportsPage.addNote('original note');
-        await expect(reportsPage.notesPanel()).toContainText('original note');
+    test('Edit a note', async ({ reportsPage, seededReport, adminApi }) => {
+        const original = buildNoteContent();
+        const edited = buildNoteContent();
+        await adminApi.addNote(seededReport.reportId, original);
 
-        await reportsPage.editNote('original note', 'edited note');
+        await reportsPage.goTo();
+        await reportsPage.openNotes(seededReport.report.region);
+        await reportsPage.editNote(original, edited);
 
-        await expect(reportsPage.notesPanel()).toContainText('edited note');
-        await expect(reportsPage.notesPanel()).not.toContainText('original note');
-
-        await reportsPage.deleteReport(region);
+        await expect(reportsPage.notesPanel()).toContainText(edited);
+        await expect(reportsPage.notesPanel()).not.toContainText(original);
     });
 
-    test('Delete a note', async ({ reportsPage }) => {
-        const region = await createReportWithNotesOpen(reportsPage);
-        await reportsPage.addNote('note to delete');
-        await expect(reportsPage.notesPanel()).toContainText('note to delete');
+    test('Delete a note', async ({ reportsPage, seededReport, adminApi }) => {
+        const content = buildNoteContent();
+        await adminApi.addNote(seededReport.reportId, content);
 
-        await reportsPage.deleteNote('note to delete');
+        await reportsPage.goTo();
+        await reportsPage.openNotes(seededReport.report.region);
+        await reportsPage.deleteNote(content);
 
         await expect(reportsPage.notesPanel()).toContainText('No notes yet.');
-
-        await reportsPage.deleteReport(region);
     });
 });
 
 test.describe('Report notes as Viewer', () => {
     test.use({ role: 'Viewer' });
 
-    test('Viewer cannot add notes', async ({ reportsPage }) => {
+    test('Viewer cannot add notes', async ({ reportsPage, seededReport }) => {
         await reportsPage.goTo();
-        await reportsPage.firstDataRow().getByRole('button', { name: 'Notes', exact: true }).click();
+        await reportsPage.openNotes(seededReport.report.region);
 
         await expect(reportsPage.page.getByPlaceholder('Add a note…')).not.toBeVisible();
     });
