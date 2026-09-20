@@ -4,9 +4,7 @@ function generateUniqueSuffix(): string {
 }
 
 /**
- * Generates a unique animal identifier for use in UI tests, so tests
- * never collide with data left behind by previous runs and can safely
- * run in parallel across multiple browser projects.
+ * Generates a unique animal identifier for use in UI tests
  */
 export function generateAnimalIdentifier(): string {
     return `e2e-${generateUniqueSuffix()}`;
