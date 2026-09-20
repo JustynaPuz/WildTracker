@@ -1,7 +1,7 @@
 import {test as base, expect, Page} from '@playwright/test';
 import {LoginPage} from '../pages/LoginPage';
 import { AnimalPage } from '../pages/AnimalPage';
-import { Role, CREDENTIALS } from '../utils/credentials';
+import { Role } from '../utils/credentials';
 import { DashboardPage } from '../pages/DashboardPage';
 import { ReportsPage } from '../pages/ReportsPage';
 import { StatsPage } from '../pages/StatsPage';
@@ -28,12 +28,15 @@ export const test = base.extend<MyFixtures>({role: ['Admin', {option: true}],
         await use(loginPage);
     },
 
-    authenticatedPage: async({page, loginPage, role}, use) => {
-        const {email, password} = CREDENTIALS[role];
-        await loginPage.goTo();
-        await loginPage.login(email, password);
+    authenticatedPage: async({baseURL, role, browser}, use) => {
+        const context = await browser.newContext({
+            baseURL, storageState: `playwright/.auth/${role}.json`
+        });
+        const page = await context.newPage();
+        await page.goto('/dashboard');
         await expect(page).toHaveURL("/dashboard");
         await use(page);
+        await context.close();
     },
 
     animalPage: async ({authenticatedPage}, use) => {

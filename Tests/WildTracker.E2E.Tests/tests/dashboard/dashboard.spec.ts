@@ -10,10 +10,10 @@ test.describe('Dashboard', () => {
         await expect(dashboardPage.metricValue('Total Reports')).toHaveText(/^\d+$/);
     });
 
-    test('View all link navigates to Reports', async ({ dashboardPage, page }) => {
+    test('View all link navigates to Reports', async ({ dashboardPage }) => {
         await dashboardPage.goTo();
 
         await dashboardPage.viewAllReportsLink.click();
-        await expect(page).toHaveURL('/reports');
+        await expect(dashboardPage.page).toHaveURL('/reports');
     });
 });
