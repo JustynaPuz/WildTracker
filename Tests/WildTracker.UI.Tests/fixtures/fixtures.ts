@@ -7,6 +7,10 @@ import { ReportsPage } from '../pages/ReportsPage';
 import { StatsPage } from '../pages/StatsPage';
 import { UsersPage } from '../pages/UsersPage';
 import { MapPage } from '../pages/MapPage';
+import { ApiHelper } from '../utils/api';
+import { CreateAnimalFields, CreateReportFields } from '../utils/models';
+import { buildAnimal } from '../factories/animalFactory';
+import { buildReport } from '../factories/reportFactory';
 
 type MyFixtures = {
     role: Role;
@@ -19,7 +23,14 @@ type MyFixtures = {
     usersPage: UsersPage;
     mapPage: MapPage;
     pageAs: (role: Role) => Promise<Page>;
+    api: ApiHelper;
+    adminApi: ApiHelper;
+    seededAnimal: SeededAnimal;
+    seededReport: SeededReport;
 }
+
+export type SeededAnimal = { animal: Required<CreateAnimalFields>; animalId: string };
+export type SeededReport = SeededAnimal & { report: CreateReportFields; reportId: string };
 
 export const test = base.extend<MyFixtures>({role: ['Admin', {option: true}], 
     
@@ -38,6 +49,33 @@ export const test = base.extend<MyFixtures>({role: ['Admin', {option: true}],
         await expect(page).toHaveURL("/dashboard");
         await use(page);
         await context.close();
+    },
+
+    api: async ( {role}, use) => {
+        const api = await ApiHelper.create(role);
+        await use(api);
+        await api.dispose();
+
+    },
+
+    adminApi: async ({}, use) => {
+        const adminApi = await ApiHelper.create('Admin');
+        await use(adminApi);
+        await adminApi.dispose();
+    },
+
+    seededAnimal: async ({ adminApi }, use) => {
+        const animal = buildAnimal();
+        const animalId = await adminApi.createAnimal(animal);
+        await use({ animal, animalId });
+        await adminApi.deleteAnimal(animalId).catch(() => {});
+    },
+
+    seededReport: async ({ adminApi, seededAnimal }, use) => {
+        const report = buildReport(seededAnimal.animalId);
+        const reportId = await adminApi.createReport(report);
+        await use({ ...seededAnimal, report, reportId });
+        await adminApi.deleteReport(reportId).catch(() => {});
     },
 
     pageAs: async ({ browser, baseURL }, use) => {
