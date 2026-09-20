@@ -149,19 +149,12 @@ export class ReportsPage {
         });
     }
 
-    /**
-     * Region isn't its own cell (it's appended inside the location cell,
-     * next to the coordinates), so this is a substring match rather than
-     * an exact one — fine as long as the region is a distinctive value
-     * like the ones generateTestRegion() produces.
-     */
     public async getReportRowByRegion(region: string): Promise<Locator> {
         return this.page.getByRole('row').filter({
             has: this.page.getByRole('cell', { name: region }),
         });
     }
 
-    /** First data row in the table — skips the header row (also role "row"). */
     public firstDataRow(): Locator {
         return this.page.locator('tbody').getByRole('row').first();
     }
@@ -196,6 +189,53 @@ export class ReportsPage {
         }
 
         await this.saveEditButton.click();
+    }
+
+    public async approveReport(region: string) {
+        const row = await this.getReportRowByRegion(region);
+        await row.getByRole('button', { name: 'Approve' }).click();
+    }
+
+    public async rejectReport(region: string) {
+        const row = await this.getReportRowByRegion(region);
+        await row.getByRole('button', { name: 'Reject' }).click();
+    }
+
+    public async resolveReport(region: string) {
+        const row = await this.getReportRowByRegion(region);
+        await row.getByRole('button', { name: 'Resolve' }).click();
+    }
+
+    public notesPanel(): Locator {
+        return this.page.getByRole('row').filter({
+            has: this.page.getByPlaceholder('Add a note…'),
+        });
+    }
+
+    /** A note card is the parent of the wrapper div around its text (read mode only). */
+    public noteCard(content: string): Locator {
+        return this.notesPanel().getByText(content, { exact: true }).locator('xpath=../..');
+    }
+
+    public async openNotes(region: string) {
+        const row = await this.getReportRowByRegion(region);
+        await row.getByRole('button', { name: 'Notes', exact: true }).click();
+    }
+
+    public async addNote(content: string) {
+        await this.notesPanel().getByPlaceholder('Add a note…').fill(content);
+        await this.notesPanel().getByRole('button', { name: 'Add', exact: true }).click();
+    }
+
+    public async editNote(oldContent: string, newContent: string) {
+        await this.noteCard(oldContent).getByRole('button', { name: 'Edit' }).click();
+        await this.notesPanel().locator('textarea').fill(newContent);
+        await this.notesPanel().getByRole('button', { name: 'Save' }).click();
+    }
+
+    public async deleteNote(content: string) {
+        this.page.once('dialog', dialog => dialog.accept());
+        await this.noteCard(content).getByRole('button', { name: 'Delete' }).click();
     }
 
     public async deleteReport(region: string) {
