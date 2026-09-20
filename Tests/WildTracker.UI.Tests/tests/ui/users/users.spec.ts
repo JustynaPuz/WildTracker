@@ -1,4 +1,4 @@
-import { test, expect } from "../../fixtures/fixtures";
+import { test, expect } from "../../../fixtures/fixtures";
 
 // Two different seeded users, not the shared demo/credential accounts
 // (viewer@/ranger@/admin@wildtracker.pl) and not each other — tests run

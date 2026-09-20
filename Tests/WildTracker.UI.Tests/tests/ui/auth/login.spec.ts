@@ -1,4 +1,4 @@
-import { test, expect } from "../../fixtures/fixtures";
+import { test, expect } from "../../../fixtures/fixtures";
 import { Locator } from '@playwright/test';
 
 test.describe('Login', () => {

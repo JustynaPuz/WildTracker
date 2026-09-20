@@ -1,6 +1,6 @@
-import { test, expect } from "../../fixtures/fixtures";
-import { RegisterPage } from "../../pages/RegisterPage";
-import { generateTestEmail } from "../../utils/testData";
+import { test, expect } from "../../../fixtures/fixtures";
+import { RegisterPage } from "../../../pages/RegisterPage";
+import { generateTestEmail } from "../../../utils/testData";
 
 test.describe('Register', () => {
 

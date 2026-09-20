@@ -1,4 +1,4 @@
-import {test, expect} from '../../fixtures/fixtures'
+import {test, expect} from '../../../fixtures/fixtures'
 
 test.describe('Viewer', () => {
     test.use({role: "Viewer"});

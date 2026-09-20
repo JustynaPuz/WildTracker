@@ -1,6 +1,6 @@
-import { test, expect } from "../../fixtures/fixtures";
-import { ReportsPage } from "../../pages/ReportsPage";
-import { generateTestRegion } from "../../utils/testData";
+import { test, expect } from "../../../fixtures/fixtures";
+import { ReportsPage } from "../../../pages/ReportsPage";
+import { generateTestRegion } from "../../../utils/testData";
 
 async function createPendingReport(reportsPage: ReportsPage): Promise<string> {
     const region = generateTestRegion();

@@ -1,5 +1,5 @@
-import { test, expect } from "../../fixtures/fixtures";
-import { generateTestRegion } from "../../utils/testData";
+import { test, expect } from "../../../fixtures/fixtures";
+import { generateTestRegion } from "../../../utils/testData";
 
 test.describe('Reports CRUD', () => {
 

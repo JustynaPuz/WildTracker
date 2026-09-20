@@ -1,5 +1,5 @@
-import { test, expect } from "../../fixtures/fixtures";
-import { generateAnimalIdentifier } from "../../utils/testData";
+import { test, expect } from "../../../fixtures/fixtures";
+import { generateAnimalIdentifier } from "../../../utils/testData";
 
 test.describe('Animals CRUD', () => {
 
