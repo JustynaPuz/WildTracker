@@ -23,4 +23,24 @@ test.describe('Register', () => {
         await expect(page).toHaveURL('/register');
         await expect(registerPage.errorMessage('Passwords do not match.')).toBeVisible();
     });
+
+    test('Already registered email is rejected', async ({ page }) => {
+        const registerPage = new RegisterPage(page);
+
+        await registerPage.goTo();
+        await registerPage.register(buildRegisterFields({ email: 'viewer@wildtracker.pl' }));
+
+        await expect(page).toHaveURL('/register');
+        await expect(registerPage.errorMessage('Registration failed. The email may already be in use.')).toBeVisible();
+    });
+
+    test('Password shorter than 8 characters is rejected', async ({ page }) => {
+        const registerPage = new RegisterPage(page);
+
+        await registerPage.goTo();
+        await registerPage.register(buildRegisterFields({ password: 'short', confirm: 'short' }));
+
+        await expect(page).toHaveURL('/register');
+        await expect.poll(() => registerPage.passwordInput.evaluate((el: HTMLInputElement) => el.validity.tooShort)).toBe(true);
+    });
 });

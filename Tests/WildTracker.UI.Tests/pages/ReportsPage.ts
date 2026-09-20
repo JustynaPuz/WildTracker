@@ -207,8 +207,10 @@ export class ReportsPage {
     }
 
     public notesPanel(): Locator {
+        // the notes panel is the only full-width (colspan) row, and unlike the
+        // "Add a note" input it also exists for read-only roles
         return this.page.getByRole('row').filter({
-            has: this.page.getByPlaceholder('Add a note…'),
+            has: this.page.locator('td[colspan="7"]'),
         });
     }
 
