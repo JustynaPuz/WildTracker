@@ -20,3 +20,8 @@ export function generateAnimalIdentifier(): string {
 export function generateTestRegion(): string {
     return `e2e-region-${generateUniqueSuffix()}`;
 }
+
+/** Unique email for tests that register a brand-new account. */
+export function generateTestEmail(): string {
+    return `e2e-${generateUniqueSuffix()}@wildtracker.pl`;
+}
