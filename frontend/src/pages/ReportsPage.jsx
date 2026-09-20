@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, Fragment } from 'react';
+import { useCallback, useRef, useEffect, useState, Fragment } from 'react';
 import { reportsApi } from '../api/reports';
 import { animalsApi } from '../api/animals';
 import { notesApi } from '../api/notes';
@@ -56,7 +56,9 @@ export default function ReportsPage() {
         return () => clearTimeout(t);
     }, [animalSearchInput]);
     useEffect(() => { setPage(1); }, [filterAnimalTerm]);
+    const latestRequest = useRef(0);
     const loadReports = useCallback(() => {
+        const requestId = ++latestRequest.current;
         setLoading(true);
         reportsApi.search({
             animalSearchTerm: filterAnimalTerm || undefined,
@@ -67,9 +69,9 @@ export default function ReportsPage() {
             page,
             pageSize: PAGE_SIZE,
         })
-            .then((r) => { setReports(r.items); setTotal(r.totalCount); })
-            .catch(() => setError('Failed to load reports.'))
-            .finally(() => setLoading(false));
+            .then((r) => { if (requestId === latestRequest.current) { setReports(r.items); setTotal(r.totalCount); } })
+            .catch(() => { if (requestId === latestRequest.current) setError('Failed to load reports.'); })
+            .finally(() => { if (requestId === latestRequest.current) setLoading(false); });
     }, [filterAnimalTerm, filterStatus, filterSpecies, filterFrom, filterTo, page]);
     useEffect(() => { loadReports(); }, [loadReports]);
     // ── report actions ────────────────────────────────────────────────────────
