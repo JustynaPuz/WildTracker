@@ -20,6 +20,9 @@ public class TestEnvironment
 {
     private static PostgreSqlContainer? _database;
 
+    /// <summary>Connection string of the shared database; other databases can be created in the same container.</summary>
+    public static string ConnectionString => _database!.GetConnectionString();
+
     public static WildTrackerApiFactory Factory { get; private set; } = null!;
     public static TokenProvider Tokens { get; private set; } = null!;
     public static ApiTestData Given { get; private set; } = null!;

@@ -17,3 +17,6 @@ frontend/dist/
 .idea/
 *.DotSettings.user
 playwright/.auth/
+
+# Snapshot tests: unapproved output
+*.received.json

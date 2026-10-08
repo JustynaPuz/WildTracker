@@ -10,4 +10,5 @@ public sealed class WildTrackerApiClient(HttpClient http)
     public ReportsClient Reports { get; } = new(http);
     public NotesClient   Notes   { get; } = new(http);
     public UsersClient   Users   { get; } = new(http);
+    public StatsClient   Stats   { get; } = new(http);
 }
