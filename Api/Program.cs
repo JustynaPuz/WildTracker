@@ -1,6 +1,8 @@
 using System.Text;
 using FluentValidation.AspNetCore;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Scalar.AspNetCore;
@@ -14,7 +16,22 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers()
     .AddJsonOptions(o =>
-        o.JsonSerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter()));
+        o.JsonSerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter()))
+    .ConfigureApiBehaviorOptions(o =>
+        // [Produces("application/json")] on ApiControllerBase rewrites the content type of every ObjectResult,
+        // so the automatic 400 is returned as a JsonResult, which that filter leaves alone
+        o.InvalidModelStateResponseFactory = context =>
+        {
+            var problem = context.HttpContext.RequestServices
+                .GetRequiredService<ProblemDetailsFactory>()
+                .CreateValidationProblemDetails(context.HttpContext, context.ModelState);
+
+            return new JsonResult(problem)
+            {
+                StatusCode  = problem.Status,
+                ContentType = "application/problem+json",
+            };
+        });
 builder.Services.AddOpenApi();
 
 builder.Services.AddCors(options =>

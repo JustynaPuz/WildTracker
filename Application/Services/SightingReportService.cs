@@ -14,10 +14,12 @@ namespace WildTracker.Application.Services;
 public class SightingReportService : ISightingReportService
 {
     private readonly ISightingReportRepository _reportRepository;
+    private readonly IAnimalRepository _animalRepository;
 
-    public SightingReportService(ISightingReportRepository reportRepository)
+    public SightingReportService(ISightingReportRepository reportRepository, IAnimalRepository animalRepository)
     {
         _reportRepository = reportRepository;
+        _animalRepository = animalRepository;
     }
 
     public async Task<SightingReportDto> GetByIdAsync(Guid id)
@@ -43,6 +45,9 @@ public class SightingReportService : ISightingReportService
 
     public async Task<SightingReportDto> CreateAsync(CreateSightingReportRequest request, Guid reportedByUserId)
     {
+        _ = await _animalRepository.GetByIdAsync(request.AnimalId)
+            ?? throw new NotFoundException($"Animal with id '{request.AnimalId}' was not found.");
+
         var entity = SightingReportMapper.ToEntity(request, reportedByUserId);
         await _reportRepository.AddAsync(entity);
         return SightingReportMapper.ToDto(entity);

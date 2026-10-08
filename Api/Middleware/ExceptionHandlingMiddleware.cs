@@ -7,6 +7,8 @@ namespace WildTracker.API.Middleware;
 
 public class ExceptionHandlingMiddleware
 {
+    private const string ProblemJson = "application/problem+json";
+
     private readonly RequestDelegate _next;
     private readonly ILogger<ExceptionHandlingMiddleware> _logger;
 
@@ -58,9 +60,9 @@ public class ExceptionHandlingMiddleware
             Detail = detail,
         };
 
-        context.Response.StatusCode  = status;
-        context.Response.ContentType = "application/problem+json";
-        return context.Response.WriteAsJsonAsync(problem);
+        context.Response.StatusCode = status;
+        // WriteAsJsonAsync overwrites Response.ContentType, so the problem type has to be passed in here
+        return context.Response.WriteAsJsonAsync(problem, options: null, contentType: ProblemJson);
     }
 
     private static Task WriteValidationProblemAsync(HttpContext context, ValidationException ex)
@@ -78,8 +80,7 @@ public class ExceptionHandlingMiddleware
             Status = StatusCodes.Status400BadRequest,
         };
 
-        context.Response.StatusCode  = StatusCodes.Status400BadRequest;
-        context.Response.ContentType = "application/problem+json";
-        return context.Response.WriteAsJsonAsync(problem);
+        context.Response.StatusCode = StatusCodes.Status400BadRequest;
+        return context.Response.WriteAsJsonAsync(problem, options: null, contentType: ProblemJson);
     }
 }

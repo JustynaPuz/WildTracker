@@ -15,13 +15,15 @@ namespace WildTracker.Unit.Tests.Application.Services;
 public class SightingReportServiceTests
 {
     private ISightingReportRepository _reportRepo = null!;
+    private IAnimalRepository _animalRepo = null!;
     private SightingReportService _service = null!;
 
     [SetUp]
     public void SetUp()
     {
         _reportRepo = Substitute.For<ISightingReportRepository>();
-        _service    = new SightingReportService(_reportRepo);
+        _animalRepo = Substitute.For<IAnimalRepository>();
+        _service    = new SightingReportService(_reportRepo, _animalRepo);
     }
 
     [Test]
@@ -75,6 +77,7 @@ public class SightingReportServiceTests
             Latitude      = 52.0,
             Longitude     = 19.0
         };
+        _animalRepo.GetByIdAsync(request.AnimalId).Returns(new AnimalBuilder().Build());
 
         var result = await _service.CreateAsync(request, userId);
 
@@ -85,6 +88,24 @@ public class SightingReportServiceTests
             Assert.That(result.ReportType,       Is.EqualTo(ReportType.Sighting));
             Assert.That(result.Status,           Is.EqualTo(ReportStatus.Pending));
         });
+    }
+
+    [Test]
+    public async Task CreateAsync_WhenAnimalNotFound_ThrowsNotFoundAndDoesNotSave()
+    {
+        _animalRepo.GetByIdAsync(Arg.Any<Guid>()).Returns((Animal?)null);
+        var request = new CreateSightingReportRequest
+        {
+            AnimalId      = Guid.NewGuid(),
+            ObservedAtUtc = new DateTime(2025, 6, 1, 12, 0, 0, DateTimeKind.Utc),
+            ReportType    = ReportType.Sighting,
+            Source        = SightingSource.Manual,
+        };
+
+        Assert.That(
+            async () => await _service.CreateAsync(request, Guid.NewGuid()),
+            Throws.TypeOf<NotFoundException>());
+        await _reportRepo.DidNotReceive().AddAsync(Arg.Any<SightingReport>());
     }
 
     [Test]
