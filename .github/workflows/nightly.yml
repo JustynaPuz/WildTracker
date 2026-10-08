@@ -1,0 +1,17 @@
+name: Nightly
+
+# Full cross-browser E2E run, too slow for every push. Scheduled runs use the default branch.
+on:
+  schedule:
+    - cron: "0 2 * * *"   # 02:00 UTC every day
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    name: E2E all browsers
+    uses: ./.github/workflows/e2e.yml
+    with:
+      browsers: chromium firefox webkit
