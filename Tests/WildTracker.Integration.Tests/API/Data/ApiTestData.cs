@@ -40,6 +40,16 @@ public sealed class ApiTestData(WildTrackerApiClient admin)
         };
     }
 
+    /// <summary>
+    /// Registers a fresh Viewer. Use it whenever a test changes a user (role, activation),
+    /// so the seeded accounts that other tests log in with are never touched.
+    /// </summary>
+    public async Task<(RegisterRequest Credentials, AuthResponseDto Session)> UserAsync()
+    {
+        var credentials = new RegisterRequestBuilder().Build();
+        return (credentials, (await admin.Auth.RegisterAsync(credentials)).Body);
+    }
+
     public async Task<ObservationNoteDto> NoteAsync(Guid reportId, string content = "Integration test note") =>
         (await admin.Notes.CreateAsync(reportId, new CreateObservationNoteRequest { Content = content })).Body;
 
