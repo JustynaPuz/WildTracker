@@ -51,13 +51,10 @@ public class SightingReportRepository : ISightingReportRepository
 
         var total = await query.CountAsync();
 
-        var pageSize = Math.Clamp(filter.PageSize, 1, 100);
-        var page     = Math.Max(filter.Page, 1);
-
         var items = await query
             .OrderByDescending(x => x.ObservedAtUtc)
-            .Skip((page - 1) * pageSize)
-            .Take(pageSize)
+            .Skip((filter.Page - 1) * filter.PageSize)
+            .Take(filter.PageSize)
             .ToListAsync();
 
         return (items, total);

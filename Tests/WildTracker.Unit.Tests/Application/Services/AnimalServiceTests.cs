@@ -132,6 +132,24 @@ public class AnimalServiceTests
     }
 
     [Test]
+    public async Task CreateAsync_WhenIdentifierAlreadyExists_ThrowsConflictAndDoesNotSave()
+    {
+        _animalRepo.ExistsByIdentifierAsync("WOLF-001").Returns(true);
+        var request = new CreateAnimalRequest
+        {
+            Identifier   = "WOLF-001",
+            Name         = "Grey Wolf",
+            Species      = Species.Wolf,
+            HealthStatus = AnimalHealthStatus.Healthy
+        };
+
+        Assert.That(
+            async () => await _service.CreateAsync(request),
+            Throws.TypeOf<ConflictException>());
+        await _animalRepo.DidNotReceive().AddAsync(Arg.Any<Animal>());
+    }
+
+    [Test]
     public void UpdateAsync_WhenAnimalNotFound_ThrowsNotFoundException()
     {
         _animalRepo.GetByIdAsync(Arg.Any<Guid>()).Returns((Animal?)null);

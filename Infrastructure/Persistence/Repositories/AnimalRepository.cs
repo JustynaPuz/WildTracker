@@ -20,6 +20,9 @@ public class AnimalRepository : IAnimalRepository
     public async Task<IReadOnlyList<Animal>> GetAllAsync()
         => await _context.Animals.AsNoTracking().OrderBy(a => a.Name).ToListAsync();
 
+    public async Task<bool> ExistsByIdentifierAsync(string identifier)
+        => await _context.Animals.AnyAsync(a => a.Identifier == identifier);
+
     public async Task<(IReadOnlyList<Animal> Items, int TotalCount)> SearchAsync(AnimalFilter filter)
     {
         var query = _context.Animals.AsNoTracking().AsQueryable();
@@ -38,13 +41,10 @@ public class AnimalRepository : IAnimalRepository
 
         var total = await query.CountAsync();
 
-        var pageSize = Math.Clamp(filter.PageSize, 1, 100);
-        var page     = Math.Max(filter.Page, 1);
-
         var items = await query
             .OrderBy(a => a.Name)
-            .Skip((page - 1) * pageSize)
-            .Take(pageSize)
+            .Skip((filter.Page - 1) * filter.PageSize)
+            .Take(filter.PageSize)
             .ToListAsync();
 
         return (items, total);

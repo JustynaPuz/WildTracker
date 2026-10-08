@@ -36,14 +36,16 @@ public class AnimalService : IAnimalService
 
     public async Task<PagedResult<AnimalDto>> SearchAsync(AnimalSearchRequest request)
     {
-        var (items, total) = await _animalRepository.SearchAsync(request.ToFilter());
+        var filter         = request.ToFilter();
+        var (items, total) = await _animalRepository.SearchAsync(filter);
 
         return new PagedResult<AnimalDto>
         {
             Items      = items.Select(AnimalMapper.ToDto).ToList(),
             TotalCount = total,
-            Page       = request.Page,
-            PageSize   = request.PageSize,
+            // report the normalized values the query actually used, not the raw request
+            Page       = filter.Page,
+            PageSize   = filter.PageSize,
         };
     }
 
@@ -64,6 +66,9 @@ public class AnimalService : IAnimalService
 
     public async Task<AnimalDto> CreateAsync(CreateAnimalRequest request)
     {
+        if (await _animalRepository.ExistsByIdentifierAsync(request.Identifier))
+            throw new ConflictException($"An animal with identifier '{request.Identifier}' already exists.");
+
         var entity = AnimalMapper.ToEntity(request);
         await _animalRepository.AddAsync(entity);
         return AnimalMapper.ToDto(entity);

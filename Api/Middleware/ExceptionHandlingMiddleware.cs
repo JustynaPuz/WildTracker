@@ -54,7 +54,10 @@ public class ExceptionHandlingMiddleware
     {
         var problem = new ProblemDetails
         {
-            Type   = $"https://tools.ietf.org/html/rfc9110#section-15.5.{status - 399}",
+            // RFC 9110: 4xx are described in section 15.5.x, 5xx in 15.6.x
+            Type   = status >= 500
+                ? $"https://tools.ietf.org/html/rfc9110#section-15.6.{status - 499}"
+                : $"https://tools.ietf.org/html/rfc9110#section-15.5.{status - 399}",
             Title  = ReasonPhrases.GetReasonPhrase(status),
             Status = status,
             Detail = detail,

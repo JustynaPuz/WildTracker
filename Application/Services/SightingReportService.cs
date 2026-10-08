@@ -32,14 +32,16 @@ public class SightingReportService : ISightingReportService
 
     public async Task<PagedResult<SightingReportDto>> SearchAsync(SightingReportSearchRequest request)
     {
-        var (items, total) = await _reportRepository.SearchAsync(request.ToFilter());
+        var filter         = request.ToFilter();
+        var (items, total) = await _reportRepository.SearchAsync(filter);
 
         return new PagedResult<SightingReportDto>
         {
             Items      = items.Select(SightingReportMapper.ToDto).ToList(),
             TotalCount = total,
-            Page       = request.Page,
-            PageSize   = request.PageSize,
+            // report the normalized values the query actually used, not the raw request
+            Page       = filter.Page,
+            PageSize   = filter.PageSize,
         };
     }
 
