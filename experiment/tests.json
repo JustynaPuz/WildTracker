@@ -1,0 +1,3122 @@
+[
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Contracts/Requests/SearchRequestTests.cs",
+"name": "AnimalSearchRequest_ToFilter_CopiesAllCriteria",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Contracts/Requests/SearchRequestTests.cs",
+"name": "AnimalSearchRequest_ToFilter_NormalizesPaging",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Contracts/Requests/SearchRequestTests.cs",
+"name": "SightingReportSearchRequest_ToFilter_CopiesAllCriteria",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Contracts/Common/PagedResultTests.cs",
+"name": "TotalPages_RoundsUpAndHandlesZeroPageSize",
+"cases": 5
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Mappers/UserMapperTests.cs",
+"name": "ToDto_MapsAllProperties",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Mappers/UserMapperTests.cs",
+"name": "ToDto_WhenUserIsDeactivated_MapsIsActiveAsFalse",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Mappers/ObservationNoteMapperTests.cs",
+"name": "ToDto_MapsAllProperties",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Mappers/AnimalMapperTests.cs",
+"name": "ToDto_MapsAllProperties",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Mappers/AnimalMapperTests.cs",
+"name": "ToEntity_MapsAllProperties",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Mappers/AnimalMapperTests.cs",
+"name": "ToEntity_WithNullDescription_SetsDescriptionToNull",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Mappers/SightingReportMapperTests.cs",
+"name": "ToDto_MapsAllProperties",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Mappers/SightingReportMapperTests.cs",
+"name": "ToMovementPointDto_MapsAllProperties",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Mappers/SightingReportMapperTests.cs",
+"name": "ToEntity_MapsAllProperties",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Validators/ObservationNoteValidatorTests.cs",
+"name": "CreateNote_WithValidRequest_PassesValidation",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Validators/ObservationNoteValidatorTests.cs",
+"name": "CreateNote_WithEmptyContent_FailsValidation",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Validators/ObservationNoteValidatorTests.cs",
+"name": "CreateNote_WithContentExceedingMaxLength_FailsValidation",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Validators/ObservationNoteValidatorTests.cs",
+"name": "UpdateNote_WithValidRequest_PassesValidation",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Validators/ObservationNoteValidatorTests.cs",
+"name": "UpdateNote_WithEmptyContent_FailsValidation",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Validators/ObservationNoteValidatorTests.cs",
+"name": "UpdateNote_WithContentExceedingMaxLength_FailsValidation",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Validators/AuthValidatorTests.cs",
+"name": "Login_WithValidRequest_PassesValidation",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Validators/AuthValidatorTests.cs",
+"name": "Login_WithInvalidEmail_FailsValidation",
+"cases": 2
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Validators/AuthValidatorTests.cs",
+"name": "Login_WithEmptyPassword_FailsValidation",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Validators/AuthValidatorTests.cs",
+"name": "Register_WithValidRequest_PassesValidation",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Validators/AuthValidatorTests.cs",
+"name": "Register_WithEmptyFirstName_FailsValidation",
+"cases": 2
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Validators/AuthValidatorTests.cs",
+"name": "Register_WithFirstNameExceedingMaxLength_FailsValidation",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Validators/AuthValidatorTests.cs",
+"name": "Register_WithEmptyLastName_FailsValidation",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Validators/AuthValidatorTests.cs",
+"name": "Register_WithInvalidEmail_FailsValidation",
+"cases": 2
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Validators/AuthValidatorTests.cs",
+"name": "Register_WithPasswordTooShort_FailsValidation",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Validators/AuthValidatorTests.cs",
+"name": "Register_WithEmptyPassword_FailsValidation",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Validators/AnimalValidatorTests.cs",
+"name": "CreateAnimal_WithValidRequest_PassesValidation",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Validators/AnimalValidatorTests.cs",
+"name": "CreateAnimal_WithEmptyIdentifier_FailsValidation",
+"cases": 2
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Validators/AnimalValidatorTests.cs",
+"name": "CreateAnimal_WithIdentifierExceedingMaxLength_FailsValidation",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Validators/AnimalValidatorTests.cs",
+"name": "CreateAnimal_WithEmptyName_FailsValidation",
+"cases": 2
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Validators/AnimalValidatorTests.cs",
+"name": "CreateAnimal_WithNameExceedingMaxLength_FailsValidation",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Validators/AnimalValidatorTests.cs",
+"name": "CreateAnimal_WithNullDescription_PassesValidation",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Validators/AnimalValidatorTests.cs",
+"name": "CreateAnimal_WithDescriptionExceedingMaxLength_FailsValidation",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Validators/AnimalValidatorTests.cs",
+"name": "UpdateAnimal_WithValidRequest_PassesValidation",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Validators/AnimalValidatorTests.cs",
+"name": "UpdateAnimal_WithEmptyName_FailsValidation",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Validators/AnimalValidatorTests.cs",
+"name": "UpdateAnimal_WithDescriptionExceedingMaxLength_FailsValidation",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Validators/SightingReportValidatorTests.cs",
+"name": "CreateReport_WithValidRequest_PassesValidation",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Validators/SightingReportValidatorTests.cs",
+"name": "CreateReport_WithEmptyAnimalId_FailsValidation",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Validators/SightingReportValidatorTests.cs",
+"name": "CreateReport_WithFutureObservedAt_FailsValidation",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Validators/SightingReportValidatorTests.cs",
+"name": "CreateReport_WithLatitudeOutOfRange_FailsValidation",
+"cases": 2
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Validators/SightingReportValidatorTests.cs",
+"name": "CreateReport_WithLongitudeOutOfRange_FailsValidation",
+"cases": 2
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Validators/SightingReportValidatorTests.cs",
+"name": "CreateReport_WithRegionExceedingMaxLength_FailsValidation",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Validators/SightingReportValidatorTests.cs",
+"name": "CreateReport_WithDescriptionExceedingMaxLength_FailsValidation",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Validators/SightingReportValidatorTests.cs",
+"name": "UpdateReport_WithValidRequest_PassesValidation",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Validators/SightingReportValidatorTests.cs",
+"name": "UpdateReport_WithFutureObservedAt_FailsValidation",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Validators/SightingReportValidatorTests.cs",
+"name": "UpdateReport_WithLatitudeOutOfRange_FailsValidation",
+"cases": 2
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Validators/UserValidatorTests.cs",
+"name": "UpdateUserRole_WithValidRole_PassesValidation",
+"cases": 3
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Validators/UserValidatorTests.cs",
+"name": "UpdateUserRole_WithInvalidEnumValue_FailsValidation",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Services/StatsServiceTests.cs",
+"name": "GetSummaryAsync_ReturnsSummaryWithAllCountsFromRepository",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Services/StatsServiceTests.cs",
+"name": "GetSummaryAsync_TotalReports_IsSum_Of_AllStatusCounts",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Services/StatsServiceTests.cs",
+"name": "GetBySpeciesAsync_ReturnsMappedRows",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Services/StatsServiceTests.cs",
+"name": "GetByMonthAsync_ReturnsMappedRows",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Services/StatsServiceTests.cs",
+"name": "GetByMonthAsync_ClampsMonthsBelowOne_ToOne",
+"cases": 2
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Services/StatsServiceTests.cs",
+"name": "GetByMonthAsync_ClampsMonthsAbove36_To36",
+"cases": 2
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Services/UserServiceTests.cs",
+"name": "GetAllAsync_ReturnsMappedUsers",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Services/UserServiceTests.cs",
+"name": "GetAllAsync_WhenNoUsersExist_ReturnsEmptyList",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Services/UserServiceTests.cs",
+"name": "GetByIdAsync_WhenUserNotFound_ThrowsNotFoundException",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Services/UserServiceTests.cs",
+"name": "GetByIdAsync_WhenUserFound_ReturnsMappedDto",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Services/UserServiceTests.cs",
+"name": "ChangeRoleAsync_WhenUserNotFound_ThrowsNotFoundException",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Services/UserServiceTests.cs",
+"name": "ChangeRoleAsync_WhenUserFound_ChangesRoleAndReturnsDto",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Services/UserServiceTests.cs",
+"name": "ActivateAsync_WhenUserNotFound_ThrowsNotFoundException",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Services/UserServiceTests.cs",
+"name": "ActivateAsync_WhenUserFound_ActivatesAndReturnsDto",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Services/UserServiceTests.cs",
+"name": "DeactivateAsync_WhenUserNotFound_ThrowsNotFoundException",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Services/UserServiceTests.cs",
+"name": "DeactivateAsync_WhenUserFound_DeactivatesAndReturnsDto",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Services/UserServiceTests.cs",
+"name": "ChangeRoleAsync_OnOwnAccount_ThrowsConflictAndDoesNotSave",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Services/UserServiceTests.cs",
+"name": "DeactivateAsync_OnOwnAccount_ThrowsConflictAndDoesNotSave",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Services/ObservationNoteServiceTests.cs",
+"name": "GetByReportIdAsync_WhenReportNotFound_ThrowsNotFoundException",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Services/ObservationNoteServiceTests.cs",
+"name": "GetByReportIdAsync_WhenReportExists_ReturnsMappedNotes",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Services/ObservationNoteServiceTests.cs",
+"name": "GetByIdAsync_WhenNoteNotFound_ThrowsNotFoundException",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Services/ObservationNoteServiceTests.cs",
+"name": "GetByIdAsync_WhenNoteBelongsToDifferentReport_ThrowsNotFoundException",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Services/ObservationNoteServiceTests.cs",
+"name": "GetByIdAsync_WhenNoteFound_ReturnsMappedDto",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Services/ObservationNoteServiceTests.cs",
+"name": "CreateAsync_WhenReportNotFound_ThrowsNotFoundException",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Services/ObservationNoteServiceTests.cs",
+"name": "CreateAsync_WhenReportExists_CreatesNoteAndReturnsDto",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Services/ObservationNoteServiceTests.cs",
+"name": "UpdateAsync_WhenNoteNotFound_ThrowsNotFoundException",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Services/ObservationNoteServiceTests.cs",
+"name": "UpdateAsync_WhenNoteBelongsToDifferentReport_ThrowsNotFoundException",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Services/ObservationNoteServiceTests.cs",
+"name": "UpdateAsync_WhenNoteFound_UpdatesAndReturnsDto",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Services/ObservationNoteServiceTests.cs",
+"name": "DeleteAsync_WhenNoteNotFound_ThrowsNotFoundException",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Services/ObservationNoteServiceTests.cs",
+"name": "DeleteAsync_WhenNoteBelongsToDifferentReport_ThrowsNotFoundException",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Services/ObservationNoteServiceTests.cs",
+"name": "DeleteAsync_WhenNoteFound_DeletesNote",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Services/AnimalServiceTests.cs",
+"name": "GetByIdAsync_WhenAnimalNotFound_ThrowsNotFoundException",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Services/AnimalServiceTests.cs",
+"name": "GetByIdAsync_WhenAnimalFound_ReturnsMappedDto",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Services/AnimalServiceTests.cs",
+"name": "GetAllAsync_ReturnsMappedDtos",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Services/AnimalServiceTests.cs",
+"name": "GetAllAsync_WhenNoAnimalsExist_ReturnsEmptyList",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Services/AnimalServiceTests.cs",
+"name": "GetMovementAsync_WhenAnimalNotFound_ThrowsNotFoundException",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Services/AnimalServiceTests.cs",
+"name": "GetMovementAsync_WhenAnimalFound_ReturnsMovementPoints",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Services/AnimalServiceTests.cs",
+"name": "CreateAsync_CreatesAnimalAndReturnsDto",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Services/AnimalServiceTests.cs",
+"name": "CreateAsync_WhenIdentifierAlreadyExists_ThrowsConflictAndDoesNotSave",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Services/AnimalServiceTests.cs",
+"name": "UpdateAsync_WhenAnimalNotFound_ThrowsNotFoundException",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Services/AnimalServiceTests.cs",
+"name": "UpdateAsync_WhenAnimalFound_UpdatesAndReturnsDto",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Services/AnimalServiceTests.cs",
+"name": "DeleteAsync_WhenAnimalNotFound_ThrowsNotFoundException",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Services/AnimalServiceTests.cs",
+"name": "DeleteAsync_WhenAnimalFound_DeletesEntity",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Services/AnimalServiceTests.cs",
+"name": "DeleteAsync_WhenAnimalHasReports_ThrowsConflictAndKeepsAnimal",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Services/AnimalServiceTests.cs",
+"name": "CreateAsync_WhenIdentifierHasSurroundingSpaces_ChecksTrimmedIdentifier",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Services/AnimalServiceTests.cs",
+"name": "GetMovementAsync_ClampsLimitToAllowedPageSize",
+"cases": 4
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Services/AuthServiceTests.cs",
+"name": "LoginAsync_WhenUserNotFound_ThrowsUnauthorizedException",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Services/AuthServiceTests.cs",
+"name": "LoginAsync_WhenUserIsDeactivated_ThrowsUnauthorizedException",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Services/AuthServiceTests.cs",
+"name": "LoginAsync_WhenUserIsDeactivatedAndPasswordIsWrong_DoesNotRevealAccountState",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Services/AuthServiceTests.cs",
+"name": "LoginAsync_WhenPasswordIsInvalid_ThrowsUnauthorizedException",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Services/AuthServiceTests.cs",
+"name": "LoginAsync_WhenCredentialsAreValid_ReturnsAuthResponseWithToken",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Services/AuthServiceTests.cs",
+"name": "RegisterAsync_WhenEmailAlreadyExists_ThrowsConflictException",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Services/AuthServiceTests.cs",
+"name": "RegisterAsync_WithValidData_CreatesUserAndReturnsAuthResponse",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Services/SightingReportServiceTests.cs",
+"name": "GetByIdAsync_WhenReportNotFound_ThrowsNotFoundException",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Services/SightingReportServiceTests.cs",
+"name": "GetByIdAsync_WhenReportFound_ReturnsMappedDto",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Services/SightingReportServiceTests.cs",
+"name": "SearchAsync_ReturnsMappedPagedResult",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Services/SightingReportServiceTests.cs",
+"name": "CreateAsync_CreatesReportAndReturnsDto",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Services/SightingReportServiceTests.cs",
+"name": "CreateAsync_WhenAnimalNotFound_ThrowsNotFoundAndDoesNotSave",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Services/SightingReportServiceTests.cs",
+"name": "UpdateAsync_WhenReportNotFound_ThrowsNotFoundException",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Services/SightingReportServiceTests.cs",
+"name": "UpdateAsync_WhenReportFound_UpdatesAndReturnsDto",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Services/SightingReportServiceTests.cs",
+"name": "ApproveAsync_WhenReportNotFound_ThrowsNotFoundException",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Services/SightingReportServiceTests.cs",
+"name": "ApproveAsync_WhenReportIsPending_ApprovesAndReturnsDto",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Services/SightingReportServiceTests.cs",
+"name": "ApproveAsync_WhenReportIsNotPending_ThrowsConflictException",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Services/SightingReportServiceTests.cs",
+"name": "RejectAsync_WhenReportIsPending_RejectsAndReturnsDto",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Services/SightingReportServiceTests.cs",
+"name": "RejectAsync_WhenReportIsNotPending_ThrowsConflictException",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Services/SightingReportServiceTests.cs",
+"name": "ResolveAsync_WhenReportIsVerified_ResolvesAndReturnsDto",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Services/SightingReportServiceTests.cs",
+"name": "ResolveAsync_WhenReportTypeDoesNotRequireAction_ThrowsConflictAndDoesNotSave",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Services/SightingReportServiceTests.cs",
+"name": "ResolveAsync_WhenReportIsNotVerified_ThrowsConflictException",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Services/SightingReportServiceTests.cs",
+"name": "DeleteAsync_WhenReportNotFound_ThrowsNotFoundException",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Services/SightingReportServiceTests.cs",
+"name": "DeleteAsync_WhenReportFound_DeletesReport",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Services/SightingReportServiceTests.cs",
+"name": "CreateAsync_WhenAnimalWasNeverSeen_SetsLastSeenAndSavesAnimal",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Services/SightingReportServiceTests.cs",
+"name": "CreateAsync_WhenObservationIsOlderThanLastSeen_KeepsLastSeen",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Services/SightingReportServiceTests.cs",
+"name": "UpdateAsync_WhenObservationIsNewerThanLastSeen_UpdatesLastSeen",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Services/SightingReportServiceTests.cs",
+"name": "UpdateAsync_WhenAnimalNoLongerExists_UpdatesReportOnly",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Services/SightingReportServiceTests.cs",
+"name": "UpdateAsync_WhenReportIsNotPending_ThrowsConflictAndDoesNotSave",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Services/SightingReportServiceTests.cs",
+"name": "DeleteAsync_WhenNoReportIsLeft_ClearsLastSeen",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Application/Services/SightingReportServiceTests.cs",
+"name": "RejectAsync_MovesLastSeenBackToTheRemainingReport",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Infrastructure/Auth/JwtTokenServiceTests.cs",
+"name": "GenerateToken_ReturnsNonEmptyToken",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Infrastructure/Auth/JwtTokenServiceTests.cs",
+"name": "GenerateToken_ExpiresAtIsInFuture",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Infrastructure/Auth/JwtTokenServiceTests.cs",
+"name": "GenerateToken_ExpiresAtMatchesConfiguredExpiryMinutes",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Infrastructure/Auth/JwtTokenServiceTests.cs",
+"name": "GenerateToken_TokenContainsExpectedClaims",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Infrastructure/Auth/BcryptPasswordHasherTests.cs",
+"name": "Hash_ReturnsNonEmptyHash",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Infrastructure/Auth/BcryptPasswordHasherTests.cs",
+"name": "Hash_TwoCallsWithSamePassword_ReturnDifferentHashes",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Infrastructure/Auth/BcryptPasswordHasherTests.cs",
+"name": "Verify_WithCorrectPassword_ReturnsTrue",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Infrastructure/Auth/BcryptPasswordHasherTests.cs",
+"name": "Verify_WithWrongPassword_ReturnsFalse",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Domain/Queries/PagingTests.cs",
+"name": "Filters_normalize_page",
+"cases": 5
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Domain/Queries/PagingTests.cs",
+"name": "Filters_normalize_page_size",
+"cases": 6
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Domain/Queries/PagingTests.cs",
+"name": "Filters_default_to_first_page_of_20",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Domain/Queries/SightingReportFilterTests.cs",
+"name": "DateRange_WithUnspecifiedKind_IsTreatedAsUtc",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Domain/Queries/SightingReportFilterTests.cs",
+"name": "DateRange_WithLocalKind_IsConvertedToUtc",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Domain/Queries/SightingReportFilterTests.cs",
+"name": "DateRange_WithUtcKind_IsKeptUnchanged",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Domain/Queries/SightingReportFilterTests.cs",
+"name": "DateRange_WhenNotSet_IsNull",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Domain/Queries/SightingReportFilterTests.cs",
+"name": "DateOnlyTo_CoversTheWholeDay",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Domain/Queries/SightingReportFilterTests.cs",
+"name": "UtcMidnightTo_IsKeptUnchanged",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Domain/Entities/AnimalTests.cs",
+"name": "Constructor_WithValidData_SetsProperties",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Domain/Entities/AnimalTests.cs",
+"name": "Constructor_WithInvalidIdentifier_ThrowsArgumentException",
+"cases": 2
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Domain/Entities/AnimalTests.cs",
+"name": "Constructor_WithInvalidName_ThrowsArgumentException",
+"cases": 2
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Domain/Entities/AnimalTests.cs",
+"name": "Constructor_WithDescriptionExceeding1000Chars_ThrowsArgumentException",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Domain/Entities/AnimalTests.cs",
+"name": "UpdateDetails_WithValidData_UpdatesProperties",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Domain/Entities/AnimalTests.cs",
+"name": "UpdateDetails_WithInvalidName_ThrowsArgumentException",
+"cases": 2
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Domain/Entities/AnimalTests.cs",
+"name": "UpdateDetails_WithDescriptionExceeding1000Chars_ThrowsArgumentException",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Domain/Entities/AnimalTests.cs",
+"name": "MarkSeen_SetsLastSeenAtUtc",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Domain/Entities/ObservationNoteTests.cs",
+"name": "Constructor_WithValidData_SetsProperties",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Domain/Entities/ObservationNoteTests.cs",
+"name": "Constructor_WithEmptySightingReportId_ThrowsArgumentException",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Domain/Entities/ObservationNoteTests.cs",
+"name": "Constructor_WithEmptyAuthorUserId_ThrowsArgumentException",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Domain/Entities/ObservationNoteTests.cs",
+"name": "Constructor_WithInvalidContent_ThrowsArgumentException",
+"cases": 2
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Domain/Entities/ObservationNoteTests.cs",
+"name": "UpdateContent_WithValidContent_UpdatesContent",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Domain/Entities/ObservationNoteTests.cs",
+"name": "UpdateContent_WithInvalidContent_ThrowsArgumentException",
+"cases": 2
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Domain/Entities/AppUserTests.cs",
+"name": "Constructor_WithValidData_SetsDefaults",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Domain/Entities/AppUserTests.cs",
+"name": "Constructor_WithInvalidFirstName_ThrowsArgumentException",
+"cases": 2
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Domain/Entities/AppUserTests.cs",
+"name": "Constructor_WithInvalidLastName_ThrowsArgumentException",
+"cases": 2
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Domain/Entities/AppUserTests.cs",
+"name": "Constructor_WithInvalidEmail_ThrowsArgumentException",
+"cases": 3
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Domain/Entities/AppUserTests.cs",
+"name": "Constructor_NormalizesEmailToLowercase",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Domain/Entities/AppUserTests.cs",
+"name": "Constructor_TrimsWhitespaceFromEmail",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Domain/Entities/AppUserTests.cs",
+"name": "UpdateProfile_WithValidData_UpdatesProperties",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Domain/Entities/AppUserTests.cs",
+"name": "UpdateProfile_WithInvalidFirstName_ThrowsArgumentException",
+"cases": 2
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Domain/Entities/AppUserTests.cs",
+"name": "UpdateProfile_WithInvalidLastName_ThrowsArgumentException",
+"cases": 2
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Domain/Entities/AppUserTests.cs",
+"name": "UpdateProfile_WithEmptyEmail_ThrowsArgumentException",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Domain/Entities/AppUserTests.cs",
+"name": "ChangeRole_SetsNewRole",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Domain/Entities/AppUserTests.cs",
+"name": "Deactivate_SetsIsActiveToFalse",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Domain/Entities/AppUserTests.cs",
+"name": "Activate_SetsIsActiveToTrue",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Domain/Entities/SightingReportTests.cs",
+"name": "Constructor_WithValidData_SetsStatusToPending",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Domain/Entities/SightingReportTests.cs",
+"name": "Constructor_WithEmptyAnimalId_Throws",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Domain/Entities/SightingReportTests.cs",
+"name": "Constructor_WithEmptyReportedByUserId_Throws",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Domain/Entities/SightingReportTests.cs",
+"name": "Constructor_WithNullLocation_Throws",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Domain/Entities/SightingReportTests.cs",
+"name": "Constructor_WithDescriptionExceeding2000Chars_Throws",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Domain/Entities/SightingReportTests.cs",
+"name": "Approve_WhenPending_SetsStatusToVerified",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Domain/Entities/SightingReportTests.cs",
+"name": "Approve_WhenNotPending_Throws",
+"cases": 3
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Domain/Entities/SightingReportTests.cs",
+"name": "Reject_WhenPending_SetsStatusToRejected",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Domain/Entities/SightingReportTests.cs",
+"name": "Reject_WhenNotPending_Throws",
+"cases": 3
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Domain/Entities/SightingReportTests.cs",
+"name": "Resolve_WhenVerified_SetsStatusToResolved",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Domain/Entities/SightingReportTests.cs",
+"name": "Resolve_WhenVerifiedAndTypeRequiresAction_SetsStatusToResolved",
+"cases": 3
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Domain/Entities/SightingReportTests.cs",
+"name": "Resolve_WhenTypeDoesNotRequireAction_ThrowsAndStaysVerified",
+"cases": 2
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Domain/Entities/SightingReportTests.cs",
+"name": "TypeRequiresAction_ReturnsTrueOnlyForTypesThatNeedFollowUp",
+"cases": 5
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Domain/Entities/SightingReportTests.cs",
+"name": "Resolve_WhenNotVerified_Throws",
+"cases": 3
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Domain/Entities/SightingReportTests.cs",
+"name": "UpdateObservation_WithValidData_UpdatesProperties",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Domain/Entities/SightingReportTests.cs",
+"name": "UpdateObservation_WithNullLocation_Throws",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Domain/Entities/SightingReportTests.cs",
+"name": "UpdateObservation_WhenNotPending_Throws",
+"cases": 3
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Domain/Entities/SightingReportTests.cs",
+"name": "Constructor_WithUnspecifiedKind_TreatsTimestampAsUtc",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Domain/Entities/SightingReportTests.cs",
+"name": "Constructor_WithLocalKind_ConvertsTimestampToUtc",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Domain/Entities/SightingReportTests.cs",
+"name": "UpdateObservation_WithUnspecifiedKind_TreatsTimestampAsUtc",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Domain/ValueObjects/LocationDetailsTests.cs",
+"name": "Constructor_WithValidData_SetsProperties",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Domain/ValueObjects/LocationDetailsTests.cs",
+"name": "Constructor_WithOnlyCoordinates_SetsOptionalFieldsToNull",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Domain/ValueObjects/LocationDetailsTests.cs",
+"name": "Constructor_WithNullCoordinates_ThrowsArgumentNullException",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Domain/ValueObjects/LocationDetailsTests.cs",
+"name": "Constructor_WithRegionExceedingMaxLength_ThrowsArgumentException",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Domain/ValueObjects/LocationDetailsTests.cs",
+"name": "Constructor_WithForestDistrictExceedingMaxLength_ThrowsArgumentException",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Domain/ValueObjects/LocationDetailsTests.cs",
+"name": "Constructor_WithDescriptionExceedingMaxLength_ThrowsArgumentException",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Domain/ValueObjects/LocationDetailsTests.cs",
+"name": "Equals_WithSameValues_ReturnsTrue",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Domain/ValueObjects/LocationDetailsTests.cs",
+"name": "Equals_WithDifferentCoordinates_ReturnsFalse",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Domain/ValueObjects/LocationDetailsTests.cs",
+"name": "Equals_WithDifferentRegion_ReturnsFalse",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Domain/ValueObjects/LocationDetailsTests.cs",
+"name": "Equals_WithDifferentForestDistrict_ReturnsFalse",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Domain/ValueObjects/LocationDetailsTests.cs",
+"name": "Equals_WithDifferentDescription_ReturnsFalse",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Domain/ValueObjects/LocationDetailsTests.cs",
+"name": "Equals_WithNullOrOtherType_ReturnsFalse",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Domain/ValueObjects/LocationDetailsTests.cs",
+"name": "GetHashCode_WithSameValues_ReturnsSameHash",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Domain/ValueObjects/CoordinatesTests.cs",
+"name": "Constructor_WithValidData_SetsProperties",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Domain/ValueObjects/CoordinatesTests.cs",
+"name": "Constructor_WithBoundaryValues_DoesNotThrow",
+"cases": 4
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Domain/ValueObjects/CoordinatesTests.cs",
+"name": "Constructor_WithInvalidLatitude_ThrowsArgumentOutOfRangeException",
+"cases": 2
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Domain/ValueObjects/CoordinatesTests.cs",
+"name": "Constructor_WithInvalidLongitude_ThrowsArgumentOutOfRangeException",
+"cases": 2
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Domain/ValueObjects/CoordinatesTests.cs",
+"name": "Equals_WithSameValues_ReturnsTrue",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Domain/ValueObjects/CoordinatesTests.cs",
+"name": "Equals_WithDifferentValues_ReturnsFalse",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Domain/ValueObjects/CoordinatesTests.cs",
+"name": "Equals_WithNull_ReturnsFalse",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Domain/ValueObjects/CoordinatesTests.cs",
+"name": "Equals_WithObjectOfOtherType_ReturnsFalse",
+"cases": 1
+},
+{
+"level": "unit",
+"file": "WildTracker.Unit.Tests/Domain/ValueObjects/CoordinatesTests.cs",
+"name": "GetHashCode_WithSameValues_ReturnsSameHash",
+"cases": 1
+},
+{
+"level": "integration",
+"file": "WildTracker.Integration.Tests/Persistence/Tests/AppUserRepositoryTests.cs",
+"name": "GetByEmail_ignores_letter_case",
+"cases": 1
+},
+{
+"level": "integration",
+"file": "WildTracker.Integration.Tests/Persistence/Tests/AppUserRepositoryTests.cs",
+"name": "Duplicate_email_is_rejected_by_the_unique_index",
+"cases": 1
+},
+{
+"level": "integration",
+"file": "WildTracker.Integration.Tests/Persistence/Tests/AppUserRepositoryTests.cs",
+"name": "Role_and_deactivation_are_persisted",
+"cases": 1
+},
+{
+"level": "integration",
+"file": "WildTracker.Integration.Tests/Persistence/Tests/AppUserRepositoryTests.cs",
+"name": "GetAll_is_ordered_by_last_name_then_first_name",
+"cases": 1
+},
+{
+"level": "integration",
+"file": "WildTracker.Integration.Tests/Persistence/Tests/DataSeederTests.cs",
+"name": "Seeds_an_empty_database_once_and_is_idempotent",
+"cases": 1
+},
+{
+"level": "integration",
+"file": "WildTracker.Integration.Tests/Persistence/Tests/DataSeederTests.cs",
+"name": "Seeded_reports_reference_existing_animals_and_users",
+"cases": 1
+},
+{
+"level": "integration",
+"file": "WildTracker.Integration.Tests/Persistence/Tests/AnimalRepositoryTests.cs",
+"name": "Add_then_GetById_returns_all_fields_from_the_database",
+"cases": 1
+},
+{
+"level": "integration",
+"file": "WildTracker.Integration.Tests/Persistence/Tests/AnimalRepositoryTests.cs",
+"name": "Enums_are_stored_as_text_columns",
+"cases": 1
+},
+{
+"level": "integration",
+"file": "WildTracker.Integration.Tests/Persistence/Tests/AnimalRepositoryTests.cs",
+"name": "Duplicate_identifier_is_rejected_by_the_unique_index",
+"cases": 1
+},
+{
+"level": "integration",
+"file": "WildTracker.Integration.Tests/Persistence/Tests/AnimalRepositoryTests.cs",
+"name": "ExistsByIdentifier_ignores_letter_case",
+"cases": 1
+},
+{
+"level": "integration",
+"file": "WildTracker.Integration.Tests/Persistence/Tests/AnimalRepositoryTests.cs",
+"name": "ExistsByIdentifier_reflects_stored_rows",
+"cases": 1
+},
+{
+"level": "integration",
+"file": "WildTracker.Integration.Tests/Persistence/Tests/AnimalRepositoryTests.cs",
+"name": "Update_persists_changed_details_and_update_timestamp",
+"cases": 1
+},
+{
+"level": "integration",
+"file": "WildTracker.Integration.Tests/Persistence/Tests/AnimalRepositoryTests.cs",
+"name": "Delete_removes_the_row",
+"cases": 1
+},
+{
+"level": "integration",
+"file": "WildTracker.Integration.Tests/Persistence/Tests/AnimalRepositoryTests.cs",
+"name": "GetAll_is_ordered_by_name",
+"cases": 1
+},
+{
+"level": "integration",
+"file": "WildTracker.Integration.Tests/Persistence/Tests/AnimalRepositoryTests.cs",
+"name": "Search_filters_by_species_and_health_status",
+"cases": 1
+},
+{
+"level": "integration",
+"file": "WildTracker.Integration.Tests/Persistence/Tests/AnimalRepositoryTests.cs",
+"name": "Search_term_matches_name_or_identifier_case_insensitively",
+"cases": 1
+},
+{
+"level": "integration",
+"file": "WildTracker.Integration.Tests/Persistence/Tests/AnimalRepositoryTests.cs",
+"name": "Search_pages_results_and_reports_the_total_count",
+"cases": 1
+},
+{
+"level": "integration",
+"file": "WildTracker.Integration.Tests/Persistence/Tests/SightingReportRepositoryTests.cs",
+"name": "Add_then_GetById_maps_the_owned_location_to_columns",
+"cases": 1
+},
+{
+"level": "integration",
+"file": "WildTracker.Integration.Tests/Persistence/Tests/SightingReportRepositoryTests.cs",
+"name": "Status_change_is_persisted",
+"cases": 1
+},
+{
+"level": "integration",
+"file": "WildTracker.Integration.Tests/Persistence/Tests/SightingReportRepositoryTests.cs",
+"name": "Deleting_a_report_deletes_its_notes",
+"cases": 1
+},
+{
+"level": "integration",
+"file": "WildTracker.Integration.Tests/Persistence/Tests/SightingReportRepositoryTests.cs",
+"name": "Search_filters_by_animal_and_status",
+"cases": 1
+},
+{
+"level": "integration",
+"file": "WildTracker.Integration.Tests/Persistence/Tests/SightingReportRepositoryTests.cs",
+"name": "Search_by_species_and_animal_name_joins_the_animals_table",
+"cases": 1
+},
+{
+"level": "integration",
+"file": "WildTracker.Integration.Tests/Persistence/Tests/SightingReportRepositoryTests.cs",
+"name": "Search_date_range_includes_both_boundaries",
+"cases": 1
+},
+{
+"level": "integration",
+"file": "WildTracker.Integration.Tests/Persistence/Tests/SightingReportRepositoryTests.cs",
+"name": "Search_returns_newest_observations_first_and_pages_them",
+"cases": 1
+},
+{
+"level": "integration",
+"file": "WildTracker.Integration.Tests/Persistence/Tests/SightingReportRepositoryTests.cs",
+"name": "Second_review_of_a_report_read_before_the_first_one_was_saved_fails",
+"cases": 1
+},
+{
+"level": "integration",
+"file": "WildTracker.Integration.Tests/Persistence/Tests/ObservationNoteRepositoryTests.cs",
+"name": "GetByReportId_returns_only_that_report_notes_in_creation_order",
+"cases": 1
+},
+{
+"level": "integration",
+"file": "WildTracker.Integration.Tests/Persistence/Tests/ObservationNoteRepositoryTests.cs",
+"name": "Update_persists_new_content",
+"cases": 1
+},
+{
+"level": "integration",
+"file": "WildTracker.Integration.Tests/Persistence/Tests/StatsRepositoryTests.cs",
+"name": "Counts_rows_and_reports_by_status",
+"cases": 1
+},
+{
+"level": "integration",
+"file": "WildTracker.Integration.Tests/Persistence/Tests/StatsRepositoryTests.cs",
+"name": "Reports_by_species_are_grouped_and_sorted_by_count",
+"cases": 1
+},
+{
+"level": "integration",
+"file": "WildTracker.Integration.Tests/Persistence/Tests/StatsRepositoryTests.cs",
+"name": "Reports_by_month_skip_observations_older_than_the_window",
+"cases": 1
+},
+{
+"level": "integration",
+"file": "WildTracker.Integration.Tests/Persistence/Tests/StatsRepositoryTests.cs",
+"name": "Rejected_reports_are_not_counted_as_sightings",
+"cases": 1
+},
+{
+"level": "integration",
+"file": "WildTracker.Integration.Tests/Persistence/Tests/StatsRepositoryTests.cs",
+"name": "Reports_by_month_cover_whole_calendar_months",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/ProblemDetailsContractTests.cs",
+"name": "Error_from_exception_middleware_uses_problem_json_content_type",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/ProblemDetailsContractTests.cs",
+"name": "Unhandled_exception_returns_generic_500_problem",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/ProblemDetailsContractTests.cs",
+"name": "Client_error_type_points_at_its_rfc_section",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/ProblemDetailsContractTests.cs",
+"name": "Validation_error_uses_problem_json_content_type",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/HealthTests.cs",
+"name": "Health_endpoint_is_public_and_returns_200",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Pagination/PagingEdgeCaseTests.cs",
+"name": "Regular_page_metadata_is_consistent",
+"cases": 2
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Pagination/PagingEdgeCaseTests.cs",
+"name": "Defaults_are_page_1_size_20",
+"cases": 2
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Pagination/PagingEdgeCaseTests.cs",
+"name": "Too_large_page_size_is_capped_at_100",
+"cases": 2
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Pagination/PagingEdgeCaseTests.cs",
+"name": "Non_positive_page_size_is_raised_to_1",
+"cases": 4
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Pagination/PagingEdgeCaseTests.cs",
+"name": "Non_positive_page_is_treated_as_first_page",
+"cases": 4
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Pagination/PagingEdgeCaseTests.cs",
+"name": "Page_beyond_the_last_is_empty_but_keeps_total_count",
+"cases": 2
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Pagination/PagingEdgeCaseTests.cs",
+"name": "Largest_possible_page_number_returns_an_empty_page",
+"cases": 2
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Pagination/PagingEdgeCaseTests.cs",
+"name": "Non_numeric_paging_values_return_validation_error",
+"cases": 4
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Contract/OpenApiContractTests.cs",
+"name": "OpenApi_document_matches_approved_snapshot",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Contract/OpenApiContractTests.cs",
+"name": "OpenApi_document_is_public",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Contract/OpenApiContractTests.cs",
+"name": "Endpoint_used_by_frontend_is_documented",
+"cases": 11
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Auth/RegisterTests.cs",
+"name": "Register_creates_active_viewer_and_returns_token",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Auth/RegisterTests.cs",
+"name": "Token_from_registration_is_accepted_by_protected_endpoints",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Auth/RegisterTests.cs",
+"name": "Register_with_existing_email_returns_409",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Auth/RegisterTests.cs",
+"name": "Register_with_too_short_password_returns_validation_error",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Auth/LoginTests.cs",
+"name": "Login_with_valid_credentials_returns_token_and_user",
+"cases": 3
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Auth/LoginTests.cs",
+"name": "Login_with_wrong_password_returns_401",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Auth/LoginTests.cs",
+"name": "Login_with_unknown_email_returns_same_401_as_wrong_password",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Auth/LoginTests.cs",
+"name": "Login_with_invalid_payload_returns_validation_error",
+"cases": 3
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Auth/LoginTests.cs",
+"name": "Deactivated_user_cannot_log_in",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Auth/LoginTests.cs",
+"name": "Deactivated_user_with_wrong_password_gets_the_generic_401",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Auth/JwtValidationTests.cs",
+"name": "Correctly_signed_token_is_accepted",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Auth/JwtValidationTests.cs",
+"name": "Request_without_token_returns_401",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Auth/JwtValidationTests.cs",
+"name": "Expired_token_returns_401",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Auth/JwtValidationTests.cs",
+"name": "Token_signed_with_other_key_returns_401",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Auth/JwtValidationTests.cs",
+"name": "Token_with_wrong_issuer_returns_401",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Auth/JwtValidationTests.cs",
+"name": "Token_with_wrong_audience_returns_401",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Auth/JwtValidationTests.cs",
+"name": "Malformed_token_returns_401",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Auth/JwtValidationTests.cs",
+"name": "Valid_token_without_role_is_forbidden_on_role_protected_endpoint",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Auth/JwtValidationTests.cs",
+"name": "Token_of_unknown_account_returns_401",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Notes/NotesTests.cs",
+"name": "Rbac_list",
+"cases": 4
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Notes/NotesTests.cs",
+"name": "Rbac_get",
+"cases": 4
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Notes/NotesTests.cs",
+"name": "Rbac_create",
+"cases": 4
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Notes/NotesTests.cs",
+"name": "Rbac_update",
+"cases": 4
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Notes/NotesTests.cs",
+"name": "Rbac_delete",
+"cases": 4
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Notes/NotesTests.cs",
+"name": "Create_returns_201_with_author_location_and_links",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Notes/NotesTests.cs",
+"name": "Create_on_unknown_report_returns_404",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Notes/NotesTests.cs",
+"name": "Create_with_blank_content_returns_validation_error",
+"cases": 2
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Notes/NotesTests.cs",
+"name": "Create_with_too_long_content_returns_validation_error",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Notes/NotesTests.cs",
+"name": "List_returns_only_notes_of_that_report",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Notes/NotesTests.cs",
+"name": "List_of_report_without_notes_is_empty",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Notes/NotesTests.cs",
+"name": "List_of_unknown_report_returns_404",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Notes/NotesTests.cs",
+"name": "Get_unknown_note_returns_404",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Notes/NotesTests.cs",
+"name": "Update_changes_content_and_sets_updated_at",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Notes/NotesTests.cs",
+"name": "Update_unknown_note_returns_404",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Notes/NotesTests.cs",
+"name": "Update_with_empty_content_returns_validation_error",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Notes/NotesTests.cs",
+"name": "Get_note_through_another_report_returns_404",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Notes/NotesTests.cs",
+"name": "Update_note_through_another_report_returns_404_and_keeps_content",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Notes/NotesTests.cs",
+"name": "Delete_note_through_another_report_returns_404_and_keeps_note",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Notes/NotesTests.cs",
+"name": "Deleted_note_is_no_longer_found",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Notes/NotesTests.cs",
+"name": "Delete_unknown_note_returns_404",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Notes/NotesTests.cs",
+"name": "Deleting_report_deletes_its_notes",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Animals/AnimalsCrudTests.cs",
+"name": "Create_returns_201_with_body_location_and_links",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Animals/AnimalsCrudTests.cs",
+"name": "Created_animal_can_be_read_back",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Animals/AnimalsCrudTests.cs",
+"name": "Create_with_duplicate_identifier_returns_409",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Animals/AnimalsCrudTests.cs",
+"name": "Create_with_empty_identifier_returns_validation_error",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Animals/AnimalsCrudTests.cs",
+"name": "Create_with_too_long_name_returns_validation_error",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Animals/AnimalsCrudTests.cs",
+"name": "Create_with_unknown_species_value_returns_400",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Animals/AnimalsCrudTests.cs",
+"name": "Get_unknown_animal_returns_404",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Animals/AnimalsCrudTests.cs",
+"name": "GetAll_includes_newly_created_animal",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Animals/AnimalsCrudTests.cs",
+"name": "Update_changes_details_and_keeps_identifier",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Animals/AnimalsCrudTests.cs",
+"name": "Update_unknown_animal_returns_404",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Animals/AnimalsCrudTests.cs",
+"name": "Update_with_empty_name_returns_validation_error",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Animals/AnimalsCrudTests.cs",
+"name": "Deleted_animal_is_no_longer_found",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Animals/AnimalsCrudTests.cs",
+"name": "Animal_with_reports_cannot_be_deleted",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Animals/AnimalsCrudTests.cs",
+"name": "Delete_unknown_animal_returns_404",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Animals/AnimalsCrudTests.cs",
+"name": "Movement_lists_reports_of_the_animal",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Animals/AnimalsCrudTests.cs",
+"name": "Movement_of_unknown_animal_returns_404",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Animals/AnimalsCrudTests.cs",
+"name": "Create_with_identifier_differing_only_by_surrounding_spaces_returns_409",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Animals/AnimalsCrudTests.cs",
+"name": "Rejected_report_leaves_the_trail_and_last_seen",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Animals/AnimalsRbacTests.cs",
+"name": "GetAll",
+"cases": 4
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Animals/AnimalsRbacTests.cs",
+"name": "Search",
+"cases": 4
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Animals/AnimalsRbacTests.cs",
+"name": "Get",
+"cases": 4
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Animals/AnimalsRbacTests.cs",
+"name": "Movement",
+"cases": 4
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Animals/AnimalsRbacTests.cs",
+"name": "Create",
+"cases": 4
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Animals/AnimalsRbacTests.cs",
+"name": "Update",
+"cases": 4
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Animals/AnimalsRbacTests.cs",
+"name": "Delete",
+"cases": 4
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Animals/AnimalsRbacTests.cs",
+"name": "Forbidden_update_leaves_animal_unchanged",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Animals/AnimalsSearchTests.cs",
+"name": "SearchTerm_matches_name_case_insensitively",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Animals/AnimalsSearchTests.cs",
+"name": "SearchTerm_matches_identifier",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Animals/AnimalsSearchTests.cs",
+"name": "Species_filter_returns_only_that_species",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Animals/AnimalsSearchTests.cs",
+"name": "HealthStatus_filter_returns_only_that_status",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Animals/AnimalsSearchTests.cs",
+"name": "Filters_are_combined_with_AND",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Animals/AnimalsSearchTests.cs",
+"name": "No_match_returns_empty_page",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Animals/AnimalsSearchTests.cs",
+"name": "Results_are_paged_and_ordered_by_name",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Animals/AnimalsSearchTests.cs",
+"name": "Pagination_links_point_to_neighbouring_pages",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Users/UsersTests.cs",
+"name": "Rbac_get_all",
+"cases": 4
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Users/UsersTests.cs",
+"name": "Rbac_get",
+"cases": 4
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Users/UsersTests.cs",
+"name": "Rbac_change_role",
+"cases": 4
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Users/UsersTests.cs",
+"name": "Rbac_deactivate",
+"cases": 4
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Users/UsersTests.cs",
+"name": "Rbac_activate",
+"cases": 4
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Users/UsersTests.cs",
+"name": "Forbidden_role_change_leaves_role_unchanged",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Users/UsersTests.cs",
+"name": "GetAll_lists_seeded_and_newly_registered_users",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Users/UsersTests.cs",
+"name": "Get_returns_profile_without_password_data",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Users/UsersTests.cs",
+"name": "GetAll_does_not_expose_password_data",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Users/UsersTests.cs",
+"name": "Get_unknown_user_returns_404",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Users/UsersTests.cs",
+"name": "Change_role_is_persisted",
+"cases": 3
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Users/UsersTests.cs",
+"name": "Promoted_user_gets_new_permissions_after_logging_in_again",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Users/UsersTests.cs",
+"name": "Change_role_to_undefined_numeric_value_returns_validation_error",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Users/UsersTests.cs",
+"name": "Change_role_to_unknown_name_returns_400",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Users/UsersTests.cs",
+"name": "Change_role_of_unknown_user_returns_404",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Users/UsersTests.cs",
+"name": "Deactivate_marks_user_inactive",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Users/UsersTests.cs",
+"name": "Reactivated_user_can_log_in_again",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Users/UsersTests.cs",
+"name": "Deactivate_and_activate_are_idempotent",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Users/UsersTests.cs",
+"name": "Activate_unknown_user_returns_404",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Users/UsersTests.cs",
+"name": "Deactivate_unknown_user_returns_404",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Users/UsersTests.cs",
+"name": "Token_of_deactivated_user_stops_working",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Users/UsersTests.cs",
+"name": "Token_issued_before_role_change_stops_working",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Users/UsersTests.cs",
+"name": "Admin_cannot_deactivate_or_demote_own_account",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Users/UsersTests.cs",
+"name": "Links_offer_only_the_activation_change_that_makes_sense",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Stats/StatsTests.cs",
+"name": "Rbac",
+"cases": 4
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Stats/StatsTests.cs",
+"name": "Summary_of_empty_database_is_all_zeros",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Stats/StatsTests.cs",
+"name": "Summary_counts_every_entity_and_report_status",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Stats/StatsTests.cs",
+"name": "Summary_links_to_the_other_stats",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Stats/StatsTests.cs",
+"name": "By_species_counts_reports_per_species_most_frequent_first",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Stats/StatsTests.cs",
+"name": "By_species_of_empty_database_is_empty",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Stats/StatsTests.cs",
+"name": "By_month_groups_last_12_months_oldest_first",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Stats/StatsTests.cs",
+"name": "By_month_respects_months_parameter",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Stats/StatsTests.cs",
+"name": "By_month_window_is_at_least_1_month",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Stats/StatsTests.cs",
+"name": "By_month_window_is_at_most_36_months",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Reports/CreateReportTests.cs",
+"name": "Created_report_is_pending_owned_by_caller_and_located_by_header",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Reports/CreateReportTests.cs",
+"name": "Coordinates_out_of_range_are_rejected",
+"cases": 4
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Reports/CreateReportTests.cs",
+"name": "Observation_in_the_future_is_rejected",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Reports/CreateReportTests.cs",
+"name": "Report_for_unknown_animal_returns_404",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Reports/CreateReportTests.cs",
+"name": "Creating_report_moves_last_seen_of_the_animal_forward_only",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Reports/CreateReportTests.cs",
+"name": "Observation_time_without_offset_is_accepted_as_utc",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Reports/CreateReportTests.cs",
+"name": "Report_without_a_coordinate_is_rejected",
+"cases": 2
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Reports/ReportsRbacTests.cs",
+"name": "Search",
+"cases": 4
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Reports/ReportsRbacTests.cs",
+"name": "Get",
+"cases": 4
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Reports/ReportsRbacTests.cs",
+"name": "Create",
+"cases": 4
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Reports/ReportsRbacTests.cs",
+"name": "Approve",
+"cases": 4
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Reports/ReportsRbacTests.cs",
+"name": "Delete",
+"cases": 4
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Reports/ReportsRbacTests.cs",
+"name": "Forbidden_delete_leaves_report_in_place",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Reports/ReportStatusTransitionTests.cs",
+"name": "Allowed_transition_changes_status",
+"cases": 3
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Reports/ReportStatusTransitionTests.cs",
+"name": "Disallowed_transition_returns_409_and_keeps_status",
+"cases": 9
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Reports/ReportStatusTransitionTests.cs",
+"name": "Verified_report_can_be_resolved_only_if_its_type_requires_action",
+"cases": 5
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Reports/ReportStatusTransitionTests.cs",
+"name": "Transition_on_unknown_report_returns_404",
+"cases": 3
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Reports/ReportStatusTransitionTests.cs",
+"name": "Parallel_approvals_succeed_only_once",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Reports/ReportStatusTransitionTests.cs",
+"name": "Parallel_deletes_succeed_once_and_never_fail_with_a_server_error",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Reports/ReportsHateoasTests.cs",
+"name": "Report_exposes_transition_links_matching_its_status",
+"cases": 5
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Reports/ReportsHateoasTests.cs",
+"name": "Self_link_points_at_the_report",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Reports/ReportsSearchTests.cs",
+"name": "AnimalId_filter_returns_only_reports_of_that_animal",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Reports/ReportsSearchTests.cs",
+"name": "AnimalSearchTerm_matches_animal_name_case_insensitively",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Reports/ReportsSearchTests.cs",
+"name": "AnimalSearchTerm_matches_animal_identifier",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Reports/ReportsSearchTests.cs",
+"name": "Species_filter_uses_species_of_the_animal",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Reports/ReportsSearchTests.cs",
+"name": "Status_filter_returns_only_that_status",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Reports/ReportsSearchTests.cs",
+"name": "ReportedByUserId_filter_returns_only_that_authors_reports",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Reports/ReportsSearchTests.cs",
+"name": "Date_range_is_inclusive_on_both_ends",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Reports/ReportsSearchTests.cs",
+"name": "Date_without_time_as_upper_bound_includes_that_whole_day",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Reports/ReportsSearchTests.cs",
+"name": "Results_are_ordered_newest_observation_first_and_paged",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Reports/ReportsSearchTests.cs",
+"name": "Pagination_links_keep_the_active_filters",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Reports/ReportsSearchTests.cs",
+"name": "Date_filter_without_offset_is_accepted",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Reports/UpdateReportTests.cs",
+"name": "Rbac",
+"cases": 4
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Reports/UpdateReportTests.cs",
+"name": "Update_changes_observation_and_is_persisted",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Reports/UpdateReportTests.cs",
+"name": "Update_does_not_change_animal_author_or_status",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Reports/UpdateReportTests.cs",
+"name": "Reviewed_report_cannot_be_edited",
+"cases": 3
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Reports/UpdateReportTests.cs",
+"name": "Optional_fields_can_be_cleared",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Reports/UpdateReportTests.cs",
+"name": "Update_unknown_report_returns_404",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Reports/UpdateReportTests.cs",
+"name": "Coordinates_out_of_range_are_rejected",
+"cases": 2
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Reports/UpdateReportTests.cs",
+"name": "Observation_in_the_future_is_rejected",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Reports/UpdateReportTests.cs",
+"name": "Too_long_description_is_rejected",
+"cases": 1
+},
+{
+"level": "api",
+"file": "WildTracker.Integration.Tests/API/Tests/Reports/UpdateReportTests.cs",
+"name": "Rejected_update_leaves_report_unchanged",
+"cases": 1
+},
+{
+"level": "ui",
+"file": "ui/animals/animals.crud.spec.ts",
+"name": "Animals CRUD › Add animal",
+"cases": 1
+},
+{
+"level": "ui",
+"file": "ui/animals/animals.crud.spec.ts",
+"name": "Animals CRUD › Edit animal",
+"cases": 1
+},
+{
+"level": "ui",
+"file": "ui/animals/animals.crud.spec.ts",
+"name": "Animals CRUD › Delete animal",
+"cases": 1
+},
+{
+"level": "ui",
+"file": "ui/animals/animals.listing.spec.ts",
+"name": "Animals filters › Filter by species narrows the list",
+"cases": 1
+},
+{
+"level": "ui",
+"file": "ui/animals/animals.listing.spec.ts",
+"name": "Animals filters › Filter by health status narrows the list",
+"cases": 1
+},
+{
+"level": "ui",
+"file": "ui/animals/animals.listing.spec.ts",
+"name": "Animals filters › Search narrows the list",
+"cases": 1
+},
+{
+"level": "ui",
+"file": "ui/animals/animals.listing.spec.ts",
+"name": "Animals pagination › Next/Prev change the visible page",
+"cases": 1
+},
+{
+"level": "ui",
+"file": "ui/animals/animals.rbac.spec.ts",
+"name": "Viewer › Viewer cannot see Users page",
+"cases": 1
+},
+{
+"level": "ui",
+"file": "ui/animals/animals.rbac.spec.ts",
+"name": "Viewer › Viewer cannot add animal",
+"cases": 1
+},
+{
+"level": "ui",
+"file": "ui/animals/animals.rbac.spec.ts",
+"name": "Viewer › Viewer cannot edit animal",
+"cases": 1
+},
+{
+"level": "ui",
+"file": "ui/animals/animals.rbac.spec.ts",
+"name": "Viewer › Viewer cannot delete animal",
+"cases": 1
+},
+{
+"level": "ui",
+"file": "ui/animals/animals.rbac.spec.ts",
+"name": "Viewer › Viewer should only see trail button",
+"cases": 1
+},
+{
+"level": "ui",
+"file": "ui/animals/animals.rbac.spec.ts",
+"name": "Ranger › Ranger cannot see Users page",
+"cases": 1
+},
+{
+"level": "ui",
+"file": "ui/animals/animals.rbac.spec.ts",
+"name": "Ranger › Ranger can add animal",
+"cases": 1
+},
+{
+"level": "ui",
+"file": "ui/animals/animals.rbac.spec.ts",
+"name": "Ranger › Ranger can edit animal",
+"cases": 1
+},
+{
+"level": "ui",
+"file": "ui/animals/animals.rbac.spec.ts",
+"name": "Ranger › Ranger cannot delete animal",
+"cases": 1
+},
+{
+"level": "ui",
+"file": "ui/animals/animals.rbac.spec.ts",
+"name": "Admin › Admin can see Users page",
+"cases": 1
+},
+{
+"level": "ui",
+"file": "ui/animals/animals.rbac.spec.ts",
+"name": "Admin › Admin can add animal",
+"cases": 1
+},
+{
+"level": "ui",
+"file": "ui/animals/animals.rbac.spec.ts",
+"name": "Admin › Admin can edit animal",
+"cases": 1
+},
+{
+"level": "ui",
+"file": "ui/animals/animals.rbac.spec.ts",
+"name": "Admin › Admin can delete animal",
+"cases": 1
+},
+{
+"level": "ui",
+"file": "ui/animals/animals.trail.spec.ts",
+"name": "Animal movement trail › Trail shows a sighting recorded for the animal",
+"cases": 1
+},
+{
+"level": "ui",
+"file": "ui/animals/animals.trail.spec.ts",
+"name": "Animal movement trail › Trail of an animal without reports says so, and can be hidden",
+"cases": 1
+},
+{
+"level": "ui",
+"file": "ui/animals/animals.validation.spec.ts",
+"name": "Animals form validation › Identifier is required",
+"cases": 1
+},
+{
+"level": "ui",
+"file": "ui/animals/animals.validation.spec.ts",
+"name": "Animals form validation › Name is required",
+"cases": 1
+},
+{
+"level": "ui",
+"file": "ui/animals/animals.validation.spec.ts",
+"name": "Animals form validation › Cancel closes the add form",
+"cases": 1
+},
+{
+"level": "ui",
+"file": "ui/animals/animals.validation.spec.ts",
+"name": "Animals form validation › Duplicate identifier is rejected",
+"cases": 1
+},
+{
+"level": "ui",
+"file": "ui/auth/login.spec.ts",
+"name": "Login › Is header visible",
+"cases": 1
+},
+{
+"level": "ui",
+"file": "ui/auth/login.spec.ts",
+"name": "Login › Login to page",
+"cases": 1
+},
+{
+"level": "ui",
+"file": "ui/auth/login.spec.ts",
+"name": "Login › Login with invalid credentials",
+"cases": 1
+},
+{
+"level": "ui",
+"file": "ui/auth/login.spec.ts",
+"name": "Login › Sign out",
+"cases": 1
+},
+{
+"level": "ui",
+"file": "ui/auth/login.spec.ts",
+"name": "Login › Users are not visible",
+"cases": 1
+},
+{
+"level": "ui",
+"file": "ui/auth/login.spec.ts",
+"name": "Login when the server fails › A server error is not reported as wrong credentials",
+"cases": 1
+},
+{
+"level": "ui",
+"file": "ui/auth/login.validation.spec.ts",
+"name": "Login form validation › Empty form does not submit",
+"cases": 1
+},
+{
+"level": "ui",
+"file": "ui/auth/login.validation.spec.ts",
+"name": "Login form validation › Password is required",
+"cases": 1
+},
+{
+"level": "ui",
+"file": "ui/auth/login.validation.spec.ts",
+"name": "Login form validation › Create account link opens the register page",
+"cases": 1
+},
+{
+"level": "ui",
+"file": "ui/auth/protected-routes.spec.ts",
+"name": "Protected routes › Unauthenticated visit to /dashboard redirects to login",
+"cases": 1
+},
+{
+"level": "ui",
+"file": "ui/auth/protected-routes.spec.ts",
+"name": "Protected routes › Unauthenticated visit to /animals redirects to login",
+"cases": 1
+},
+{
+"level": "ui",
+"file": "ui/auth/protected-routes.spec.ts",
+"name": "Protected routes › Unauthenticated visit to /reports redirects to login",
+"cases": 1
+},
+{
+"level": "ui",
+"file": "ui/auth/protected-routes.spec.ts",
+"name": "Protected routes › Unauthenticated visit to /map redirects to login",
+"cases": 1
+},
+{
+"level": "ui",
+"file": "ui/auth/protected-routes.spec.ts",
+"name": "Protected routes › Unauthenticated visit to /stats redirects to login",
+"cases": 1
+},
+{
+"level": "ui",
+"file": "ui/auth/protected-routes.spec.ts",
+"name": "Protected routes › Unauthenticated visit to /users redirects to login",
+"cases": 1
+},
+{
+"level": "ui",
+"file": "ui/auth/register.spec.ts",
+"name": "Register › New user registers and lands on dashboard as Viewer",
+"cases": 1
+},
+{
+"level": "ui",
+"file": "ui/auth/register.spec.ts",
+"name": "Register › Mismatched passwords show an error",
+"cases": 1
+},
+{
+"level": "ui",
+"file": "ui/auth/register.spec.ts",
+"name": "Register › Already registered email is rejected",
+"cases": 1
+},
+{
+"level": "ui",
+"file": "ui/auth/register.spec.ts",
+"name": "Register › Password shorter than 8 characters is rejected",
+"cases": 1
+},
+{
+"level": "ui",
+"file": "ui/auth/session.spec.ts",
+"name": "Session handling › Invalid token sends the user back to login and clears the session",
+"cases": 1
+},
+{
+"level": "ui",
+"file": "ui/dashboard/dashboard.spec.ts",
+"name": "Dashboard › Metric cards show numeric values",
+"cases": 1
+},
+{
+"level": "ui",
+"file": "ui/dashboard/dashboard.spec.ts",
+"name": "Dashboard › View all link navigates to Reports",
+"cases": 1
+},
+{
+"level": "e2e",
+"file": "ui/e2e/account-deactivation.spec.ts",
+"name": "E2E: account deactivation › A deactivated user cannot sign in until an Admin reactivates the account",
+"cases": 1
+},
+{
+"level": "e2e",
+"file": "ui/e2e/admin-workflow.spec.ts",
+"name": "E2E: admin workflow › Admin creates an animal, reports a sighting of it, annotates and approves it, then cleans up",
+"cases": 1
+},
+{
+"level": "e2e",
+"file": "ui/e2e/animal-lifecycle.spec.ts",
+"name": "E2E: animal lifecycle › Admin registers an animal and updates its health, a Ranger reports two sightings, the map reflects them, Admin retires the animal",
+"cases": 1
+},
+{
+"level": "e2e",
+"file": "ui/e2e/new-user-journey.spec.ts",
+"name": "E2E: new user journey › Registers, browses as read-only Viewer, signs out and logs back in",
+"cases": 1
+},
+{
+"level": "e2e",
+"file": "ui/e2e/report-lifecycle.spec.ts",
+"name": "E2E: report lifecycle across roles › Ranger reports an injured animal, Admin verifies and resolves it, Viewer sees the outcome",
+"cases": 1
+},
+{
+"level": "e2e",
+"file": "ui/e2e/report-rejection.spec.ts",
+"name": "E2E: rejected report › Ranger reports a doubtful sighting, Admin explains in a note and rejects it, Ranger and Viewer see the decision",
+"cases": 1
+},
+{
+"level": "e2e",
+"file": "ui/e2e/role-promotion.spec.ts",
+"name": "E2E: role promotion › A new Viewer cannot report sightings until an Admin promotes them to Ranger",
+"cases": 1
+},
+{
+"level": "ui",
+"file": "ui/map/map.spec.ts",
+"name": "Map › Filtering by status changes the sighting count",
+"cases": 1
+},
+{
+"level": "ui",
+"file": "ui/map/map.spec.ts",
+"name": "Map › Legend shows all four statuses",
+"cases": 1
+},
+{
+"level": "ui",
+"file": "ui/map/map.spec.ts",
+"name": "Map with more reports than one API page › All pages of reports are shown",
+"cases": 1
+},
+{
+"level": "ui",
+"file": "ui/navigation/api-links.spec.ts",
+"name": "API behind the frontend proxy › Links keep the address and port the client used",
+"cases": 1
+},
+{
+"level": "ui",
+"file": "ui/navigation/not-found.spec.ts",
+"name": "Unknown address › Shows a not found page with a way back",
+"cases": 1
+},
+{
+"level": "ui",
+"file": "ui/reports/reports.crud.spec.ts",
+"name": "Reports CRUD › Create report",
+"cases": 1
+},
+{
+"level": "ui",
+"file": "ui/reports/reports.crud.spec.ts",
+"name": "Reports CRUD › Edit report",
+"cases": 1
+},
+{
+"level": "ui",
+"file": "ui/reports/reports.crud.spec.ts",
+"name": "Reports CRUD › Delete report",
+"cases": 1
+},
+{
+"level": "ui",
+"file": "ui/reports/reports.crud.spec.ts",
+"name": "Reports edit in a time zone ahead of UTC › Saving an edit without changes keeps the observation time",
+"cases": 1
+},
+{
+"level": "ui",
+"file": "ui/reports/reports.crud.spec.ts",
+"name": "Reports double submit › Clicking Save twice creates one report",
+"cases": 1
+},
+{
+"level": "ui",
+"file": "ui/reports/reports.listing.spec.ts",
+"name": "Reports filters › Filter by species narrows the list",
+"cases": 1
+},
+{
+"level": "ui",
+"file": "ui/reports/reports.listing.spec.ts",
+"name": "Reports filters › Filter by status narrows the list",
+"cases": 1
+},
+{
+"level": "ui",
+"file": "ui/reports/reports.listing.spec.ts",
+"name": "Reports filters › Search by animal name narrows the list",
+"cases": 1
+},
+{
+"level": "ui",
+"file": "ui/reports/reports.listing.spec.ts",
+"name": "Reports filters › Clear filters resets the filter bar",
+"cases": 1
+},
+{
+"level": "ui",
+"file": "ui/reports/reports.listing.spec.ts",
+"name": "Reports pagination › Next/Prev change the visible page",
+"cases": 1
+},
+{
+"level": "ui",
+"file": "ui/reports/reports.listing.spec.ts",
+"name": "Reports pagination after delete › Deleting the only report of the last page goes back to the previous page",
+"cases": 1
+},
+{
+"level": "ui",
+"file": "ui/reports/reports.notes.rbac.spec.ts",
+"name": "Notes permissions: Viewer › Viewer sees notes but cannot edit or delete them",
+"cases": 1
+},
+{
+"level": "ui",
+"file": "ui/reports/reports.notes.rbac.spec.ts",
+"name": "Notes permissions: Ranger › Ranger can edit but not delete notes",
+"cases": 1
+},
+{
+"level": "ui",
+"file": "ui/reports/reports.notes.rbac.spec.ts",
+"name": "Notes permissions: Admin › Admin can edit and delete notes",
+"cases": 1
+},
+{
+"level": "ui",
+"file": "ui/reports/reports.notes.spec.ts",
+"name": "Report notes › Add a note",
+"cases": 1
+},
+{
+"level": "ui",
+"file": "ui/reports/reports.notes.spec.ts",
+"name": "Report notes › Edit a note",
+"cases": 1
+},
+{
+"level": "ui",
+"file": "ui/reports/reports.notes.spec.ts",
+"name": "Report notes › Delete a note",
+"cases": 1
+},
+{
+"level": "ui",
+"file": "ui/reports/reports.notes.spec.ts",
+"name": "Report notes as Viewer › Viewer cannot add notes",
+"cases": 1
+},
+{
+"level": "ui",
+"file": "ui/reports/reports.notes.spec.ts",
+"name": "Report note drafts › An unsent note stays with the report it was typed for",
+"cases": 1
+},
+{
+"level": "ui",
+"file": "ui/reports/reports.rbac.spec.ts",
+"name": "Viewer › Viewer cannot see New Report button",
+"cases": 1
+},
+{
+"level": "ui",
+"file": "ui/reports/reports.rbac.spec.ts",
+"name": "Viewer › Viewer cannot edit reports",
+"cases": 1
+},
+{
+"level": "ui",
+"file": "ui/reports/reports.rbac.spec.ts",
+"name": "Viewer › Viewer cannot delete reports",
+"cases": 1
+},
+{
+"level": "ui",
+"file": "ui/reports/reports.rbac.spec.ts",
+"name": "Viewer › Viewer cannot approve or reject pending reports",
+"cases": 1
+},
+{
+"level": "ui",
+"file": "ui/reports/reports.rbac.spec.ts",
+"name": "Ranger › Ranger can see New Report button",
+"cases": 1
+},
+{
+"level": "ui",
+"file": "ui/reports/reports.rbac.spec.ts",
+"name": "Ranger › Ranger can edit reports",
+"cases": 1
+},
+{
+"level": "ui",
+"file": "ui/reports/reports.rbac.spec.ts",
+"name": "Ranger › Ranger cannot delete reports",
+"cases": 1
+},
+{
+"level": "ui",
+"file": "ui/reports/reports.rbac.spec.ts",
+"name": "Ranger › Ranger can approve and reject pending reports",
+"cases": 1
+},
+{
+"level": "ui",
+"file": "ui/reports/reports.rbac.spec.ts",
+"name": "Admin › Admin can see New Report button",
+"cases": 1
+},
+{
+"level": "ui",
+"file": "ui/reports/reports.rbac.spec.ts",
+"name": "Admin › Admin can edit reports",
+"cases": 1
+},
+{
+"level": "ui",
+"file": "ui/reports/reports.rbac.spec.ts",
+"name": "Admin › Admin can delete reports",
+"cases": 1
+},
+{
+"level": "ui",
+"file": "ui/reports/reports.rbac.spec.ts",
+"name": "Admin › Admin can approve and reject pending reports",
+"cases": 1
+},
+{
+"level": "ui",
+"file": "ui/reports/reports.validation.spec.ts",
+"name": "Reports form › Animal is required when creating a report",
+"cases": 1
+},
+{
+"level": "ui",
+"file": "ui/reports/reports.validation.spec.ts",
+"name": "Reports form › Out-of-range latitude is rejected by the API",
+"cases": 1
+},
+{
+"level": "ui",
+"file": "ui/reports/reports.validation.spec.ts",
+"name": "Reports form › Cancel closes the new report form",
+"cases": 1
+},
+{
+"level": "ui",
+"file": "ui/reports/reports.validation.spec.ts",
+"name": "Reports date filters › From date in the far future shows no reports",
+"cases": 1
+},
+{
+"level": "ui",
+"file": "ui/reports/reports.validation.spec.ts",
+"name": "Reports date filters › To date in the far past shows no reports",
+"cases": 1
+},
+{
+"level": "ui",
+"file": "ui/reports/reports.validation.spec.ts",
+"name": "Reports date filters › Date range containing today shows a just-created report",
+"cases": 1
+},
+{
+"level": "ui",
+"file": "ui/reports/reports.workflow.spec.ts",
+"name": "Reports workflow › Approve moves a pending report to Verified",
+"cases": 1
+},
+{
+"level": "ui",
+"file": "ui/reports/reports.workflow.spec.ts",
+"name": "Reports workflow › Reject moves a pending report to Rejected",
+"cases": 1
+},
+{
+"level": "ui",
+"file": "ui/reports/reports.workflow.spec.ts",
+"name": "Reports workflow › Resolve moves a verified report that requires action to Resolved",
+"cases": 1
+},
+{
+"level": "ui",
+"file": "ui/reports/reports.workflow.spec.ts",
+"name": "Reports workflow › Resolve is not offered for a verified sighting",
+"cases": 1
+},
+{
+"level": "ui",
+"file": "ui/reports/reports.workflow.spec.ts",
+"name": "Reports workflow › Edit is not offered for a verified report",
+"cases": 1
+},
+{
+"level": "ui",
+"file": "ui/stats/stats.spec.ts",
+"name": "Statistics › Summary cards show numeric values",
+"cases": 1
+},
+{
+"level": "ui",
+"file": "ui/stats/stats.spec.ts",
+"name": "Statistics › Species and month breakdown charts are visible",
+"cases": 1
+},
+{
+"level": "ui",
+"file": "ui/users/users.spec.ts",
+"name": "Users management › Admin can change a user role",
+"cases": 1
+},
+{
+"level": "ui",
+"file": "ui/users/users.spec.ts",
+"name": "Users management › Admin can deactivate and reactivate a user",
+"cases": 1
+},
+{
+"level": "ui",
+"file": "ui/users/users.spec.ts",
+"name": "Users access control › Non-admin navigating directly to /users is redirected",
+"cases": 1
+}
+]

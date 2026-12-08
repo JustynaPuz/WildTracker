@@ -73,7 +73,7 @@ public class UserServiceTests
         _repo.GetByIdAsync(Arg.Any<Guid>()).Returns((AppUser?)null);
 
         Assert.That(
-            async () => await _service.ChangeRoleAsync(Guid.NewGuid(), UserRole.Admin),
+            async () => await _service.ChangeRoleAsync(Guid.NewGuid(), UserRole.Admin, Guid.NewGuid()),
             Throws.TypeOf<NotFoundException>());
     }
 
@@ -83,7 +83,7 @@ public class UserServiceTests
         var user = new AppUserBuilder().WithRole(UserRole.Viewer).Build();
         _repo.GetByIdAsync(Arg.Any<Guid>()).Returns(user);
 
-        var result = await _service.ChangeRoleAsync(user.Id, UserRole.Admin);
+        var result = await _service.ChangeRoleAsync(user.Id, UserRole.Admin, Guid.NewGuid());
 
         await _repo.Received(1).UpdateAsync(user);
         Assert.That(result.Role, Is.EqualTo(UserRole.Admin));
@@ -118,7 +118,7 @@ public class UserServiceTests
         _repo.GetByIdAsync(Arg.Any<Guid>()).Returns((AppUser?)null);
 
         Assert.That(
-            async () => await _service.DeactivateAsync(Guid.NewGuid()),
+            async () => await _service.DeactivateAsync(Guid.NewGuid(), Guid.NewGuid()),
             Throws.TypeOf<NotFoundException>());
     }
 
@@ -128,9 +128,33 @@ public class UserServiceTests
         var user = new AppUserBuilder().Build();
         _repo.GetByIdAsync(Arg.Any<Guid>()).Returns(user);
 
-        var result = await _service.DeactivateAsync(user.Id);
+        var result = await _service.DeactivateAsync(user.Id, Guid.NewGuid());
 
         await _repo.Received(1).UpdateAsync(user);
         Assert.That(result.IsActive, Is.False);
+    }
+
+    [Test]
+    public async Task ChangeRoleAsync_OnOwnAccount_ThrowsConflictAndDoesNotSave()
+    {
+        var user = new AppUserBuilder().WithRole(UserRole.Admin).Build();
+        _repo.GetByIdAsync(user.Id).Returns(user);
+
+        Assert.That(
+            async () => await _service.ChangeRoleAsync(user.Id, UserRole.Viewer, user.Id),
+            Throws.TypeOf<ConflictException>());
+        await _repo.DidNotReceive().UpdateAsync(Arg.Any<AppUser>());
+    }
+
+    [Test]
+    public async Task DeactivateAsync_OnOwnAccount_ThrowsConflictAndDoesNotSave()
+    {
+        var user = new AppUserBuilder().WithRole(UserRole.Admin).Build();
+        _repo.GetByIdAsync(user.Id).Returns(user);
+
+        Assert.That(
+            async () => await _service.DeactivateAsync(user.Id, user.Id),
+            Throws.TypeOf<ConflictException>());
+        await _repo.DidNotReceive().UpdateAsync(Arg.Any<AppUser>());
     }
 }

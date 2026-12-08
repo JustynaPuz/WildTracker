@@ -29,11 +29,12 @@ public class AuthService : IAuthService
         var user = await _userRepository.GetByEmailAsync(request.Email)
             ?? throw new UnauthorizedException("Invalid credentials.");
 
-        if (!user.IsActive)
-            throw new UnauthorizedException("Account is deactivated.");
-
+        // the password is checked first, so the account state is revealed only to someone who knows it
         if (!_passwordHasher.Verify(request.Password, user.PasswordHash))
             throw new UnauthorizedException("Invalid credentials.");
+
+        if (!user.IsActive)
+            throw new UnauthorizedException("Account is deactivated.");
 
         var (token, expiresAt) = _tokenService.GenerateToken(user);
 

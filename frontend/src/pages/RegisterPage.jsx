@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { authApi } from '../api/auth';
+import { apiError } from '../api/errors';
 import { useAuth } from '../context/AuthContext';
 export default function RegisterPage() {
     const { setSession } = useAuth();
@@ -26,8 +27,10 @@ export default function RegisterPage() {
             setSession(response);
             navigate('/dashboard', { replace: true });
         }
-        catch {
-            setError('Registration failed. The email may already be in use.');
+        catch (err) {
+            setError(err?.response?.status === 409
+                ? 'Registration failed. The email may already be in use.'
+                : apiError(err, 'Registration failed.'));
         }
         finally {
             setLoading(false);

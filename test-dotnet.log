@@ -1,0 +1,34 @@
+  Determining projects to restore...
+  Restored /work/Domain/WildTracker.Domain.csproj (in 73 ms).
+  Restored /work/Contracts/WildTracker.Contracts.csproj (in 78 ms).
+/work/Api/WildTracker.Api.csproj : warning NU1603: WildTracker.Api depends on Scalar.AspNetCore (>= 2.5.8) but Scalar.AspNetCore 2.5.8 was not found. Scalar.AspNetCore 2.6.0 was resolved instead. [/work/WildTracker.slnx]
+/work/Api/WildTracker.Api.csproj : warning NU1903: Package 'Microsoft.OpenApi' 2.0.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-v5pm-xwqc-g5wc [/work/WildTracker.slnx]
+  Restored /work/Application/WildTracker.Application.csproj (in 2.15 sec).
+  Restored /work/Infrastructure/WildTracker.Infrastructure.csproj (in 2.16 sec).
+  Restored /work/Api/WildTracker.Api.csproj (in 2.16 sec).
+  Restored /work/Tests/WildTracker.Unit.Tests/WildTracker.Unit.Tests.csproj (in 2.8 sec).
+/work/Tests/WildTracker.Integration.Tests/WildTracker.Integration.Tests.csproj : warning NU1603: WildTracker.Api depends on Scalar.AspNetCore (>= 2.5.8) but Scalar.AspNetCore 2.5.8 was not found. Scalar.AspNetCore 2.6.0 was resolved instead. [/work/WildTracker.slnx]
+/work/Tests/WildTracker.Integration.Tests/WildTracker.Integration.Tests.csproj : warning NU1903: Package 'Microsoft.OpenApi' 2.0.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-v5pm-xwqc-g5wc [/work/WildTracker.slnx]
+  Restored /work/Tests/WildTracker.Integration.Tests/WildTracker.Integration.Tests.csproj (in 3.6 sec).
+/work/Tests/WildTracker.Integration.Tests/WildTracker.Integration.Tests.csproj : warning NU1603: WildTracker.Api depends on Scalar.AspNetCore (>= 2.5.8) but Scalar.AspNetCore 2.5.8 was not found. Scalar.AspNetCore 2.6.0 was resolved instead.
+/work/Tests/WildTracker.Integration.Tests/WildTracker.Integration.Tests.csproj : warning NU1903: Package 'Microsoft.OpenApi' 2.0.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-v5pm-xwqc-g5wc
+/work/Api/WildTracker.Api.csproj : warning NU1603: WildTracker.Api depends on Scalar.AspNetCore (>= 2.5.8) but Scalar.AspNetCore 2.5.8 was not found. Scalar.AspNetCore 2.6.0 was resolved instead.
+/work/Api/WildTracker.Api.csproj : warning NU1903: Package 'Microsoft.OpenApi' 2.0.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-v5pm-xwqc-g5wc
+  WildTracker.Domain -> /work/Domain/bin/Debug/net10.0/WildTracker.Domain.dll
+  WildTracker.Contracts -> /work/Contracts/bin/Debug/net10.0/WildTracker.Contracts.dll
+  WildTracker.Application -> /work/Application/bin/Debug/net10.0/WildTracker.Application.dll
+  WildTracker.Infrastructure -> /work/Infrastructure/bin/Debug/net10.0/WildTracker.Infrastructure.dll
+/work/Tests/WildTracker.Unit.Tests/Domain/ValueObjects/CoordinatesTests.cs(84,25): warning CS8602: Dereference of a possibly null reference. [/work/Tests/WildTracker.Unit.Tests/WildTracker.Unit.Tests.csproj]
+/work/Tests/WildTracker.Unit.Tests/Domain/ValueObjects/LocationDetailsTests.cs(128,25): warning CS8602: Dereference of a possibly null reference. [/work/Tests/WildTracker.Unit.Tests/WildTracker.Unit.Tests.csproj]
+/work/Tests/WildTracker.Unit.Tests/Domain/ValueObjects/LocationDetailsTests.cs(129,25): warning CS8602: Dereference of a possibly null reference. [/work/Tests/WildTracker.Unit.Tests/WildTracker.Unit.Tests.csproj]
+  WildTracker.Unit.Tests -> /work/Tests/WildTracker.Unit.Tests/bin/Debug/net10.0/WildTracker.Unit.Tests.dll
+Test run for /work/Tests/WildTracker.Unit.Tests/bin/Debug/net10.0/WildTracker.Unit.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+  WildTracker.Api -> /work/Api/bin/Debug/net10.0/WildTracker.Api.dll
+  WildTracker.Integration.Tests -> /work/Tests/WildTracker.Integration.Tests/bin/Debug/net10.0/WildTracker.Integration.Tests.dll
+Test run for /work/Tests/WildTracker.Integration.Tests/bin/Debug/net10.0/WildTracker.Integration.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+
+Passed!  - Failed:     0, Passed:   273, Skipped:     0, Total:   273, Duration: 2 s - WildTracker.Unit.Tests.dll (net10.0)
+
+Passed!  - Failed:     0, Passed:   329, Skipped:     0, Total:   329, Duration: 13 s - WildTracker.Integration.Tests.dll (net10.0)

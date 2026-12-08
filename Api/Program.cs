@@ -1,3 +1,4 @@
+using System.IdentityModel.Tokens.Jwt;
 using System.Text;
 using FluentValidation.AspNetCore;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -8,6 +9,7 @@ using Microsoft.IdentityModel.Tokens;
 using Scalar.AspNetCore;
 using WildTracker.API.Extensions;
 using WildTracker.API.Middleware;
+using WildTracker.Domain.Repositories;
 using WildTracker.Infrastructure;
 using WildTracker.Infrastructure.Auth;
 using WildTracker.Infrastructure.Persistence;
@@ -63,6 +65,26 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             ValidAudience            = jwtSection["Audience"],
             IssuerSigningKey         = new SymmetricSecurityKey(
                 Encoding.UTF8.GetBytes(jwtSection["Secret"]!)),
+        };
+        options.Events = new JwtBearerEvents
+        {
+            // a token outlives the account changes made after it was issued, so check the current state
+            OnTokenValidated = async context =>
+            {
+                var principal = context.Principal!;
+                var users = context.HttpContext.RequestServices.GetRequiredService<IAppUserRepository>();
+                var user = Guid.TryParse(principal.FindFirst(JwtRegisteredClaimNames.Sub)?.Value, out var userId)
+                    ? await users.GetByIdAsync(userId)
+                    : null;
+
+                // a token without a role gains nothing, authorization rejects it with 403
+                var roleChanged = user is not null
+                    && principal.Identities.Any(i => i.HasClaim(c => c.Type == i.RoleClaimType))
+                    && !principal.IsInRole(user.Role.ToString());
+
+                if (user is null || !user.IsActive || roleChanged)
+                    context.Fail("The account no longer exists, was deactivated or its role changed.");
+            },
         };
     });
 builder.Services.AddAuthorization();

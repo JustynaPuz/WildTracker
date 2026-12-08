@@ -8,20 +8,22 @@ namespace WildTracker.Integration.Tests.API.Tests.Reports;
 [TestFixture]
 public class ReportsHateoasTests : ApiTestBase
 {
-    private static readonly string[] AlwaysPresent = ["self", "update", "delete", "animal", "notes"];
+    private static readonly string[] AlwaysPresent = ["self", "delete", "animal", "notes"];
 
     private static IEnumerable<TestCaseData> LinksByStatus()
     {
-        yield return new TestCaseData(ReportStatus.Pending,  new[] { "approve", "reject" });
-        yield return new TestCaseData(ReportStatus.Verified, new[] { "resolve" });
-        yield return new TestCaseData(ReportStatus.Rejected, Array.Empty<string>());
-        yield return new TestCaseData(ReportStatus.Resolved, Array.Empty<string>());
+        yield return new TestCaseData(ReportStatus.Pending,  ReportType.Sighting, new[] { "update", "approve", "reject" });
+        yield return new TestCaseData(ReportStatus.Verified, ReportType.Injury,   new[] { "resolve" });
+        yield return new TestCaseData(ReportStatus.Verified, ReportType.Sighting, Array.Empty<string>());
+        yield return new TestCaseData(ReportStatus.Rejected, ReportType.Sighting, Array.Empty<string>());
+        yield return new TestCaseData(ReportStatus.Resolved, ReportType.Injury,   Array.Empty<string>());
     }
 
+    // a verified report offers "resolve" only when its type requires action
     [TestCaseSource(nameof(LinksByStatus))]
-    public async Task Report_exposes_transition_links_matching_its_status(ReportStatus status, string[] transitionRels)
+    public async Task Report_exposes_transition_links_matching_its_status(ReportStatus status, ReportType type, string[] transitionRels)
     {
-        var report = await Given.ReportAsync(status);
+        var report = await Given.ReportAsync(status, b => b.WithReportType(type));
         var viewer = await As(UserRole.Viewer);
 
         var fetched = (await viewer.Reports.GetAsync(report.Id)).Body;

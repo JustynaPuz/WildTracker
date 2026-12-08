@@ -1,8 +1,12 @@
 using System.Net;
+using System.Net.Http.Json;
+using System.Text.Json;
 using NUnit.Framework;
+using WildTracker.Contracts.DTOs;
 using WildTracker.Domain.Enums;
 using WildTracker.Integration.Tests.API.Assertions;
 using WildTracker.Integration.Tests.API.Builders;
+using WildTracker.Integration.Tests.API.Clients;
 
 namespace WildTracker.Integration.Tests.API.Tests.Reports;
 
@@ -68,5 +72,61 @@ public class CreateReportTests : ApiTestBase
             new CreateSightingReportRequestBuilder().ForAnimal(Guid.NewGuid()).Build());
 
         ApiAssert.Problem(response, HttpStatusCode.NotFound);
+    }
+
+    [Test]
+    public async Task Creating_report_moves_last_seen_of_the_animal_forward_only()
+    {
+        var animal = await Given.AnimalAsync();
+        var ranger = await As(UserRole.Ranger);
+        var newer  = new DateTime(2025, 6, 10, 12, 0, 0, DateTimeKind.Utc);
+        var older  = newer.AddDays(-5);
+
+        ApiAssert.Status(await ranger.Reports.CreateAsync(
+            new CreateSightingReportRequestBuilder().ForAnimal(animal.Id).ObservedAt(newer).Build()), HttpStatusCode.Created);
+        var afterNewer = (await ranger.Animals.GetAsync(animal.Id)).Body;
+
+        ApiAssert.Status(await ranger.Reports.CreateAsync(
+            new CreateSightingReportRequestBuilder().ForAnimal(animal.Id).ObservedAt(older).Build()), HttpStatusCode.Created);
+        var afterOlder = (await ranger.Animals.GetAsync(animal.Id)).Body;
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(afterNewer.LastSeenAtUtc, Is.EqualTo(newer).Within(TimeSpan.FromMilliseconds(1)));
+            Assert.That(afterOlder.LastSeenAtUtc, Is.EqualTo(newer).Within(TimeSpan.FromMilliseconds(1)),
+                "an older observation must not move LastSeen back");
+        });
+    }
+
+    [Test]
+    public async Task Observation_time_without_offset_is_accepted_as_utc()
+    {
+        var animal = await Given.AnimalAsync();
+        var ranger = await As(UserRole.Ranger);
+        var body   = JsonSerializer.SerializeToNode(
+            new CreateSightingReportRequestBuilder().ForAnimal(animal.Id).Build(), JsonDefaults.Options)!;
+        body["observedAtUtc"] = "2025-06-01T12:00:00";
+
+        var response = await ApiResponse<SightingReportDto>.FromAsync(
+            await ranger.Http.PostAsJsonAsync("api/reports", body, JsonDefaults.Options));
+
+        ApiAssert.Status(response, HttpStatusCode.Created);
+        Assert.That(response.Body.ObservedAtUtc,
+            Is.EqualTo(new DateTime(2025, 6, 1, 12, 0, 0, DateTimeKind.Utc)));
+    }
+
+    [TestCase("latitude")]
+    [TestCase("longitude")]
+    public async Task Report_without_a_coordinate_is_rejected(string property)
+    {
+        var animal = await Given.AnimalAsync();
+        var ranger = await As(UserRole.Ranger);
+        var body   = JsonSerializer.SerializeToNode(
+            new CreateSightingReportRequestBuilder().ForAnimal(animal.Id).Build(), JsonDefaults.Options)!;
+        Assert.That(body.AsObject().Remove(property), Is.True);
+
+        var response = await ranger.Http.PostAsJsonAsync("api/reports", body, JsonDefaults.Options);
+
+        Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
     }
 }

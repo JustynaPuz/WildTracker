@@ -17,6 +17,7 @@ on:
 
 permissions:
   contents: read
+  checks: write   # test results published as a check run
 
 jobs:
   playwright:
@@ -33,7 +34,7 @@ jobs:
 
       - name: Start application stack
         working-directory: .
-        run: docker compose up --build --detach
+        run: docker compose up --build --detach --quiet-pull
 
       - uses: actions/setup-node@v4
         with:
@@ -42,7 +43,7 @@ jobs:
           cache-dependency-path: Tests/WildTracker.UI.Tests/package-lock.json
 
       - name: Install test dependencies
-        run: npm ci
+        run: npm ci --no-audit --no-fund
 
       - name: Install browsers
         run: npx playwright install --with-deps $BROWSERS
@@ -51,39 +52,75 @@ jobs:
         run: |
           for url in http://localhost:5000/health http://localhost:5173; do
             echo "Waiting for $url"
-            timeout 120 bash -c "until curl --silent --fail --output /dev/null $url; do sleep 2; done"
+            if ! timeout 120 bash -c "until curl --silent --fail --output /dev/null $url; do sleep 2; done"; then
+              echo "::error title=Application stack::$url did not respond within 120 s"
+              exit 1
+            fi
+            echo "✓ $url is up"
           done
 
       - name: Run Playwright tests
         run: npx playwright test $(printf -- '--project=%s ' $BROWSERS)
+
+      - name: Test summary
+        if: ${{ !cancelled() }}
+        run: python3 ../../.github/scripts/test_report.py --level UI/E2E --format playwright --out summary/e2e.json results/results.json
+
+      - name: Publish test report
+        if: ${{ !cancelled() }}
+        uses: dorny/test-reporter@v1
+        with:
+          name: UI/E2E test results (${{ inputs.browsers }})
+          path: Tests/WildTracker.UI.Tests/results/junit.xml
+          reporter: java-junit
 
       - name: Upload Playwright report
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
         with:
           name: playwright-report-${{ github.run_attempt }}
-          path: Tests/WildTracker.UI.Tests/playwright-report/
+          path: |
+            Tests/WildTracker.UI.Tests/playwright-report/
+            Tests/WildTracker.UI.Tests/results/
           retention-days: 14
 
-      - name: Upload traces
+      - name: Upload test summary
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-summary-e2e
+          path: Tests/WildTracker.UI.Tests/summary/e2e.json
+
+      # screenshots, videos and traces of the failed tests (open a trace with: npx playwright show-trace <zip>)
+      - name: Upload failure evidence
         if: ${{ failure() }}
         uses: actions/upload-artifact@v4
         with:
           name: playwright-traces-${{ github.run_attempt }}
           path: Tests/WildTracker.UI.Tests/test-results/
+          if-no-files-found: ignore
           retention-days: 14
 
-      - name: Dump container logs
+      - name: Container logs
         if: ${{ failure() }}
         working-directory: .
-        run: docker compose logs --no-color > compose.log
+        run: |
+          mkdir -p compose-logs
+          docker compose ps --all
+          for service in $(docker compose config --services); do
+            docker compose logs --no-color --timestamps "$service" > "compose-logs/$service.log"
+            echo "::group::Logs: $service (last 100 lines)"
+            tail -n 100 "compose-logs/$service.log"
+            echo "::endgroup::"
+          done
 
       - name: Upload container logs
         if: ${{ failure() }}
         uses: actions/upload-artifact@v4
         with:
           name: compose-logs-${{ github.run_attempt }}
-          path: compose.log
+          path: compose-logs/
+          retention-days: 14
 
       - name: Stop application stack
         if: ${{ always() }}

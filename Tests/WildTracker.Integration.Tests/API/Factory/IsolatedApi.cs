@@ -13,7 +13,7 @@ namespace WildTracker.Integration.Tests.API.Factory;
 /// A second API instance on its own database in the shared container. Use it for tests that assert
 /// on global numbers (stats, totals): the database is wiped with Respawn before each test,
 /// so results do not depend on the seed or on tests running in parallel elsewhere.
-/// After a reset there are no users, so callers authenticate with forged JWTs (roles are not checked against the DB).
+/// After a reset there are no users, so callers authenticate with forged JWTs (this instance does not check accounts against the DB).
 /// </summary>
 public sealed class IsolatedApi : IAsyncDisposable
 {
@@ -23,7 +23,7 @@ public sealed class IsolatedApi : IAsyncDisposable
     private IsolatedApi(string connectionString)
     {
         _connectionString = connectionString;
-        Factory = new WildTrackerApiFactory(connectionString);
+        Factory = new WildTrackerApiFactory(connectionString, checkAccounts: false);
     }
 
     public WildTrackerApiFactory Factory { get; }

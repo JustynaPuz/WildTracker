@@ -1,0 +1,230 @@
+name: Eksperyment - czas regresji
+
+# Pomiar czasu wykonania testów regresyjnych dla jednego wariantu zbioru testów (experiment/warianty.json).
+# Zadania i ich zależności są takie same jak w ci.yml; wariant decyduje tylko, które poziomy testów
+# (lub które testy) zostaną wykonane. Uruchamiany ręcznie albo przez experiment/pomiary_czasu.py.
+on:
+  workflow_dispatch:
+    inputs:
+      wariant:
+        description: Wariant zbioru testów
+        type: choice
+        options: [W0, W1, W2, W3, W4, W5, W6]
+        default: W0
+      powtorzenie:
+        description: Numer powtórzenia (tylko do opisu uruchomienia)
+        type: string
+        default: "1"
+
+run-name: Czas regresji ${{ inputs.wariant }} (powtórzenie ${{ inputs.powtorzenie }})
+
+permissions:
+  contents: read
+  actions: read
+
+env:
+  DOTNET_VERSION: "10.0.x"
+  NODE_VERSION: "22"
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
+  WARIANT: ${{ inputs.wariant }}
+
+jobs:
+  plan:
+    name: Plan wariantu
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      unit: ${{ steps.levels.outputs.unit }}
+      integration: ${{ steps.levels.outputs.integration }}
+      api: ${{ steps.levels.outputs.api }}
+      ui: ${{ steps.levels.outputs.ui }}
+      e2e: ${{ steps.levels.outputs.e2e }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: experiment
+      - id: levels
+        run: python3 experiment/wariant.py "$WARIANT" poziomy | tee -a "$GITHUB_OUTPUT"
+
+  unit-tests:
+    name: Unit tests
+    needs: plan
+    if: ${{ needs.plan.outputs.unit == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+      - name: Cache NuGet packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj') }}
+          restore-keys: nuget-${{ runner.os }}-
+      - name: Build
+        run: dotnet build WildTracker.slnx --configuration Release -clp:"Summary;ForceNoAlign"
+      - name: Run unit tests
+        run: |
+          mapfile -t ARGS < <(python3 experiment/wariant.py "$WARIANT" dotnet unit)
+          dotnet test Tests/WildTracker.Unit.Tests --no-build --configuration Release \
+            --logger "trx;LogFileName=unit.trx" --results-directory TestResults "${ARGS[@]}"
+      - name: Upload test results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results-unit
+          path: TestResults/
+
+  integration-tests:
+    name: Integration tests
+    needs: [plan, unit-tests]
+    if: ${{ !cancelled() && needs.plan.outputs.integration == 'true' && needs.unit-tests.result != 'failure' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+      - name: Cache NuGet packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj') }}
+          restore-keys: nuget-${{ runner.os }}-
+      - name: Run integration tests
+        run: |
+          mapfile -t ARGS < <(python3 experiment/wariant.py "$WARIANT" dotnet integration)
+          dotnet test Tests/WildTracker.Integration.Tests --configuration Release \
+            --logger "trx;LogFileName=integration.trx" --results-directory TestResults "${ARGS[@]}"
+      - name: Upload test results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results-integration
+          path: TestResults/
+
+  api-tests:
+    name: API tests
+    needs: [plan, unit-tests]
+    if: ${{ !cancelled() && needs.plan.outputs.api == 'true' && needs.unit-tests.result != 'failure' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+      - name: Cache NuGet packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj') }}
+          restore-keys: nuget-${{ runner.os }}-
+      - name: Run API tests
+        run: |
+          mapfile -t ARGS < <(python3 experiment/wariant.py "$WARIANT" dotnet api)
+          dotnet test Tests/WildTracker.Integration.Tests --configuration Release \
+            --logger "trx;LogFileName=api.trx" --results-directory TestResults "${ARGS[@]}"
+      - name: Upload test results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results-api
+          path: TestResults/
+
+  frontend-build:
+    name: Frontend build
+    needs: plan
+    if: ${{ needs.plan.outputs.ui == 'true' || needs.plan.outputs.e2e == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+
+  ui-e2e-tests:
+    name: UI and E2E tests
+    needs: [plan, unit-tests, frontend-build]
+    if: ${{ !cancelled() && (needs.plan.outputs.ui == 'true' || needs.plan.outputs.e2e == 'true') && needs.unit-tests.result != 'failure' && needs.frontend-build.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: Tests/WildTracker.UI.Tests
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start application stack
+        working-directory: .
+        run: docker compose up --build --detach --quiet-pull
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: Tests/WildTracker.UI.Tests/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - name: Wait for API and frontend
+        run: |
+          for url in http://localhost:5000/health http://localhost:5173; do
+            timeout 120 bash -c "until curl --silent --fail --output /dev/null $url; do sleep 2; done"
+          done
+      - name: Run Playwright tests
+        run: |
+          echo "Testy w wariancie: $(python3 ../../experiment/wariant.py "$WARIANT" playwright "$RUNNER_TEMP/test-list.txt")"
+          npx playwright test --project=chromium --test-list "$RUNNER_TEMP/test-list.txt"
+      - name: Upload test results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results-ui-e2e
+          path: Tests/WildTracker.UI.Tests/results/
+      - name: Stop application stack
+        if: ${{ always() }}
+        working-directory: .
+        run: docker compose down --volumes
+
+  timing:
+    name: Czas wykonania
+    if: ${{ always() }}
+    needs: [plan, unit-tests, integration-tests, api-tests, frontend-build, ui-e2e-tests]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Collect job durations
+        env:
+          GH_TOKEN: ${{ github.token }}
+          POWTORZENIE: ${{ inputs.powtorzenie }}
+        run: |
+          gh api --paginate "repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/attempts/${GITHUB_RUN_ATTEMPT}/jobs" \
+            --jq 'def t: sub("\\.[0-9]+"; "") | sub("[+-]00:00$"; "Z") | fromdateiso8601;
+                  .jobs[] | select(.conclusion != null and .conclusion != "skipped")
+                  | {name, conclusion, started_at, completed_at,
+                     seconds: ((.completed_at | t) - (.started_at | t)),
+                     steps: [.steps[] | select(.conclusion != null and .conclusion != "skipped")
+                             | {name, seconds: ((.completed_at | t) - (.started_at | t))}]}' \
+            | jq -s 'def t: sub("\\.[0-9]+"; "") | sub("[+-]00:00$"; "Z") | fromdateiso8601;
+                     # zadanie planu nie istnieje w ci.yml, więc nie wlicza się do czasu regresji
+                     (map(select(.name != "Plan wariantu"))) as $tests
+                     | {wariant: env.WARIANT, powtorzenie: env.POWTORZENIE, run_id: env.GITHUB_RUN_ID, sha: env.GITHUB_SHA,
+                        wall_clock_seconds: (($tests | map(.completed_at | t) | max) - ($tests | map(.started_at | t) | min)),
+                        all_passed: (map(.conclusion) | all(. == "success")),
+                        jobs: .}' > timing.json
+          cat timing.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: czas-${{ inputs.wariant }}-${{ github.run_id }}
+          path: timing.json

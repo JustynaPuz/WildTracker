@@ -38,6 +38,7 @@ export default function DashboardPage() {
             <MetricCard label="Tracked Animals" value={summary.totalAnimals} color="#34d399" icon="🐾"/>
             <MetricCard label="Pending Reports" value={summary.pendingReports} color="#d97706" icon="⏳" note="need review"/>
             <MetricCard label="Verified Reports" value={summary.verifiedReports} color="#059669" icon="✓"/>
+            <MetricCard label="Resolved Reports" value={summary.resolvedReports} color="#9ca3af" icon="☑"/>
             <MetricCard label="Total Reports" value={summary.totalReports} color="#1d4ed8" icon="📋"/>
             <MetricCard label="Observation Notes" value={summary.totalNotes} color="#7c3aed" icon="📝"/>
             <MetricCard label="Rejected Reports" value={summary.rejectedReports} color="#c53030" icon="✕"/>

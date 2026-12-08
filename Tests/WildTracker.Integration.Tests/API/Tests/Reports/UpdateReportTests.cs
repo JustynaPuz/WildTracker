@@ -58,7 +58,7 @@ public class UpdateReportTests : ApiTestBase
     [Test]
     public async Task Update_does_not_change_animal_author_or_status()
     {
-        var report = await Given.ReportAsync(ReportStatus.Verified);
+        var report = await Given.ReportAsync();
         var ranger = await As(UserRole.Ranger);
 
         await ranger.Reports.UpdateAsync(report.Id, new UpdateSightingReportRequestBuilder().Build());
@@ -68,8 +68,24 @@ public class UpdateReportTests : ApiTestBase
         {
             Assert.That(persisted.AnimalId, Is.EqualTo(report.AnimalId));
             Assert.That(persisted.ReportedByUserId, Is.EqualTo(report.ReportedByUserId));
-            Assert.That(persisted.Status, Is.EqualTo(ReportStatus.Verified));
+            Assert.That(persisted.Status, Is.EqualTo(ReportStatus.Pending));
         });
+    }
+
+    [TestCase(ReportStatus.Verified)]
+    [TestCase(ReportStatus.Rejected)]
+    [TestCase(ReportStatus.Resolved)]
+    public async Task Reviewed_report_cannot_be_edited(ReportStatus status)
+    {
+        var report = await Given.ReportAsync(status);
+        var ranger = await As(UserRole.Ranger);
+
+        var response = await ranger.Reports.UpdateAsync(report.Id,
+            new UpdateSightingReportRequestBuilder().At(50.1, 21.2).Build());
+
+        ApiAssert.Problem(response, HttpStatusCode.Conflict);
+        var persisted = (await ranger.Reports.GetAsync(report.Id)).Body;
+        Assert.That(persisted.Location.Latitude, Is.EqualTo(report.Location.Latitude));
     }
 
     [Test]

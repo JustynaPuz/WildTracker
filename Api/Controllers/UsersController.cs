@@ -45,7 +45,7 @@ public class UsersController : ApiControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<AppUserDto>> ChangeRole(Guid id, UpdateUserRoleRequest request)
     {
-        var dto = await _service.ChangeRoleAsync(id, request.Role);
+        var dto = await _service.ChangeRoleAsync(id, request.Role, CurrentUserId);
         return Ok(WithLinks(dto));
     }
 
@@ -63,7 +63,7 @@ public class UsersController : ApiControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<AppUserDto>> Deactivate(Guid id)
     {
-        var dto = await _service.DeactivateAsync(id);
+        var dto = await _service.DeactivateAsync(id, CurrentUserId);
         return Ok(WithLinks(dto));
     }
 

@@ -1,6 +1,8 @@
 using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.WebUtilities;
+using Microsoft.EntityFrameworkCore;
+using Npgsql;
 using WildTracker.Application.Exceptions;
 
 namespace WildTracker.API.Middleware;
@@ -40,8 +42,23 @@ public class ExceptionHandlingMiddleware
         {
             await WriteValidationProblemAsync(context, ex);
         }
+        catch (DbUpdateConcurrencyException)
+        {
+            // another request changed or deleted the row between reading and saving it
+            await WriteProblemAsync(context, StatusCodes.Status409Conflict,
+                "The resource was changed or deleted by another request.");
+        }
+        catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
+        {
+            // two requests passed the "already exists" check at the same time; the unique index stopped the second one
+            await WriteProblemAsync(context, StatusCodes.Status409Conflict,
+                "A resource with the same unique value already exists.");
+        }
         catch (Exception ex)
         {
+            // once the body has started, a problem response can no longer be written
+            if (context.Response.HasStarted) throw;
+
             _logger.LogError(ex, "Unhandled exception processing {Method} {Path}",
                 context.Request.Method, context.Request.Path);
 

@@ -26,6 +26,8 @@ public sealed class ApiTestData(WildTrackerApiClient admin)
     {
         var animal  = await AnimalAsync();
         var builder = new CreateSightingReportRequestBuilder().ForAnimal(animal.Id);
+        // only reports that require action can be resolved, so a Resolved report is an Injury unless configured otherwise
+        if (status == ReportStatus.Resolved) builder.WithReportType(ReportType.Injury);
         configure?.Invoke(builder);
 
         var report = (await admin.Reports.CreateAsync(builder.Build())).Body;

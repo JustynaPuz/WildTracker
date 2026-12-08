@@ -27,7 +27,7 @@ public class SightingReport : AuditableEntity
     {
         AnimalId = DomainGuard.RequiredGuid(animalId, nameof(animalId));
         ReportedByUserId = DomainGuard.RequiredGuid(reportedByUserId, nameof(reportedByUserId));
-        ObservedAtUtc = observedAtUtc;
+        ObservedAtUtc = DomainGuard.Utc(observedAtUtc);
         ReportType = reportType;
         Source = source;
         Location = location ?? throw new ArgumentNullException(nameof(location));
@@ -37,7 +37,12 @@ public class SightingReport : AuditableEntity
 
     public void UpdateObservation(DateTime observedAtUtc, LocationDetails location, string? description, ReportType reportType, SightingSource source)
     {
-        ObservedAtUtc = observedAtUtc;
+        // a reviewed report is a record of what was verified (or rejected), so it can no longer change
+        if (Status != ReportStatus.Pending)
+            throw new InvalidOperationException(
+                $"Cannot edit a report with status '{Status}'. Only Pending reports can be edited.");
+
+        ObservedAtUtc = DomainGuard.Utc(observedAtUtc);
         Location = location ?? throw new ArgumentNullException(nameof(location));
         Description = DomainGuard.OptionalString(description, nameof(description), 2000);
         ReportType = reportType;
@@ -65,11 +70,24 @@ public class SightingReport : AuditableEntity
         MarkAsUpdated();
     }
 
+    /// <summary>
+    /// Report types that need follow-up action (veterinary help, removing a carcass, warning residents).
+    /// Only reports of these types are resolved; for other reports verification is the final step.
+    /// </summary>
+    public static bool TypeRequiresAction(ReportType type) =>
+        type is ReportType.Injury or ReportType.Death or ReportType.DangerousBehavior;
+
+    public bool RequiresAction => TypeRequiresAction(ReportType);
+
     public void Resolve()
     {
         if (Status != ReportStatus.Verified)
             throw new InvalidOperationException(
                 $"Cannot resolve a report with status '{Status}'. Only Verified reports can be resolved.");
+
+        if (!RequiresAction)
+            throw new InvalidOperationException(
+                $"Cannot resolve a report of type '{ReportType}'. Only Injury, Death and DangerousBehavior reports require action.");
 
         Status = ReportStatus.Resolved;
         MarkAsUpdated();

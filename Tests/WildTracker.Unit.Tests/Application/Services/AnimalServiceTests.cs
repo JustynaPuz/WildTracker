@@ -202,4 +202,53 @@ public class AnimalServiceTests
 
         await _animalRepo.Received(1).DeleteAsync(animal);
     }
+
+    [Test]
+    public async Task DeleteAsync_WhenAnimalHasReports_ThrowsConflictAndKeepsAnimal()
+    {
+        var animal = new AnimalBuilder().Build();
+        _animalRepo.GetByIdAsync(animal.Id).Returns(animal);
+        IReadOnlyList<SightingReport> reports = [new SightingReportBuilder().WithAnimalId(animal.Id).Build()];
+        _reportRepo.SearchAsync(Arg.Any<SightingReportFilter>()).Returns((reports, 1));
+
+        Assert.That(
+            async () => await _service.DeleteAsync(animal.Id),
+            Throws.TypeOf<ConflictException>());
+        await _animalRepo.DidNotReceive().DeleteAsync(Arg.Any<Animal>());
+    }
+
+    [Test]
+    public async Task CreateAsync_WhenIdentifierHasSurroundingSpaces_ChecksTrimmedIdentifier()
+    {
+        _animalRepo.ExistsByIdentifierAsync("WOLF-001").Returns(true);
+        var request = new CreateAnimalRequest
+        {
+            Identifier   = "  WOLF-001  ",
+            Name         = "Grey Wolf",
+            Species      = Species.Wolf,
+            HealthStatus = AnimalHealthStatus.Healthy
+        };
+
+        Assert.That(
+            async () => await _service.CreateAsync(request),
+            Throws.TypeOf<ConflictException>());
+        await _animalRepo.DidNotReceive().AddAsync(Arg.Any<Animal>());
+    }
+
+    [TestCase(0,    1)]
+    [TestCase(-5,   1)]
+    [TestCase(50,   50)]
+    [TestCase(1000, Paging.MaxPageSize)]
+    public async Task GetMovementAsync_ClampsLimitToAllowedPageSize(int limit, int expectedPageSize)
+    {
+        var animal = new AnimalBuilder().Build();
+        _animalRepo.GetByIdAsync(animal.Id).Returns(animal);
+        _reportRepo.SearchAsync(Arg.Any<SightingReportFilter>())
+                   .Returns((new List<SightingReport>(), 0));
+
+        await _service.GetMovementAsync(animal.Id, limit);
+
+        await _reportRepo.Received(1).SearchAsync(Arg.Is<SightingReportFilter>(f =>
+            f.AnimalId == animal.Id && f.Page == 1 && f.PageSize == expectedPageSize));
+    }
 }

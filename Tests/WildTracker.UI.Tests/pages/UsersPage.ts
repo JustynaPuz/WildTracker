@@ -1,4 +1,4 @@
-import { Locator, Page } from '@playwright/test';
+import { expect, Locator, Page } from '@playwright/test';
 import { NavBar } from '../components/NavBar';
 
 export class UsersPage {
@@ -26,6 +26,22 @@ export class UsersPage {
         return this.page.getByRole('row').filter({
             has: this.page.getByRole('cell', { name: email, exact: true }),
         });
+    }
+
+    /**
+     * The users table is paginated on the client, so a freshly registered account
+     * may be on a later page: page forward until its row is visible.
+     */
+    public async findUserRow(email: string): Promise<Locator> {
+        const row = await this.getUserRow(email);
+        await expect(this.usersTable.locator('tbody tr').first()).toBeVisible();
+        while (!(await row.isVisible())) {
+            if (!(await this.nextButton.isVisible()) || await this.nextButton.isDisabled()) {
+                throw new Error(`User ${email} not found in the users table`);
+            }
+            await this.nextButton.click();
+        }
+        return row;
     }
 
     public async setRole(email: string, role: 'Viewer' | 'Ranger' | 'Admin') {

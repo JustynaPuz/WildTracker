@@ -106,6 +106,19 @@ export class ApiHelper {
         return animal.id;
     }
 
+    async getReport(id: string): Promise<{ observedAtUtc: string }> {
+        const response = await this.ctx.get(`reports/${id}`);
+        await assertOk(response, 'Get report');
+        return response.json();
+    }
+
+    async findReportIds(animalId: string): Promise<string[]> {
+        const response = await this.ctx.get('reports', { params: { animalId, pageSize: 100 } });
+        await assertOk(response, 'Search reports');
+        const { items } = await response.json();
+        return items.map((r: { id: string }) => r.id);
+    }
+
     async dispose() {
         await this.ctx.dispose();
     }

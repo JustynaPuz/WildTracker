@@ -1,9 +1,13 @@
+using System.Globalization;
+using System.Net;
 using NUnit.Framework;
 using WildTracker.Contracts.Common;
 using WildTracker.Contracts.DTOs;
 using WildTracker.Contracts.Requests;
 using WildTracker.Domain.Enums;
+using WildTracker.Integration.Tests.API.Assertions;
 using WildTracker.Integration.Tests.API.Builders;
+using WildTracker.Integration.Tests.API.Clients;
 
 namespace WildTracker.Integration.Tests.API.Tests.Reports;
 
@@ -118,6 +122,20 @@ public class ReportsSearchTests : ApiTestBase
     }
 
     [Test]
+    public async Task Date_without_time_as_upper_bound_includes_that_whole_day()
+    {
+        var animal = await Given.AnimalAsync();
+        var report = await ReportObservedAt(animal.Id, Today);
+        var day    = Today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        var viewer = await As(UserRole.Viewer);
+
+        var response = await ApiResponse<PagedResult<SightingReportDto>>.FromAsync(
+            await viewer.Http.GetAsync($"api/reports?animalId={animal.Id}&from={day}&to={day}"));
+
+        Assert.That(Ids(response.Body), Is.EqualTo(new[] { report.Id }));
+    }
+
+    [Test]
     public async Task Results_are_ordered_newest_observation_first_and_paged()
     {
         var animal = await Given.AnimalAsync();
@@ -165,5 +183,20 @@ public class ReportsSearchTests : ApiTestBase
     {
         var viewer = await As(UserRole.Viewer);
         return (await viewer.Reports.SearchAsync(request)).Body;
+    }
+
+    [Test]
+    public async Task Date_filter_without_offset_is_accepted()
+    {
+        var animal = await Given.AnimalAsync();
+        var inside = await ReportObservedAt(animal.Id, Today.AddDays(-2));
+        var viewer = await As(UserRole.Viewer);
+        var from   = Today.AddDays(-3).ToString("yyyy-MM-dd");
+
+        var response = await ApiResponse<PagedResult<SightingReportDto>>.FromAsync(
+            await viewer.Http.GetAsync($"api/reports?animalId={animal.Id}&from={from}"));
+
+        ApiAssert.Status(response, HttpStatusCode.OK);
+        Assert.That(Ids(response.Body), Is.EqualTo(new[] { inside.Id }));
     }
 }

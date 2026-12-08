@@ -7,7 +7,7 @@ public interface IUserService
 {
     Task<IReadOnlyList<AppUserDto>> GetAllAsync();
     Task<AppUserDto> GetByIdAsync(Guid id);
-    Task<AppUserDto> ChangeRoleAsync(Guid id, UserRole role);
+    Task<AppUserDto> ChangeRoleAsync(Guid id, UserRole role, Guid actingUserId);
     Task<AppUserDto> ActivateAsync(Guid id);
-    Task<AppUserDto> DeactivateAsync(Guid id);
+    Task<AppUserDto> DeactivateAsync(Guid id, Guid actingUserId);
 }

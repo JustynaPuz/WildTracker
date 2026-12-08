@@ -1,10 +1,13 @@
 import { useEffect, useState, useCallback, Fragment } from 'react';
 import { animalsApi } from '../api/animals';
 import { STATUS_COLOR } from '../constants';
+import { apiError } from '../api/errors';
+import { useSubmitOnce } from '../utils/useSubmitOnce';
 import { useAuth } from '../context/AuthContext';
 const SPECIES = ['Unknown', 'Wolf', 'Fox', 'Bear', 'Deer', 'Boar', 'Lynx', 'Moose', 'Bird', 'Other'];
 const HEALTH = ['Unknown', 'Healthy', 'Injured', 'Sick', 'Dead'];
 export default function AnimalsPage() {
+    const submitOnce = useSubmitOnce();
     const { user } = useAuth();
     const canWrite = user?.role === 'Ranger' || user?.role === 'Admin';
     const isAdmin = user?.role === 'Admin';
@@ -45,34 +48,45 @@ export default function AnimalsPage() {
             page,
             pageSize: PAGE_SIZE,
         })
-            .then((r) => { setAnimals(r.items); setTotal(r.totalCount); })
+            .then((r) => {
+                setAnimals(r.items);
+                setTotal(r.totalCount);
+                const lastPage = Math.max(1, Math.ceil(r.totalCount / PAGE_SIZE));
+                if (page > lastPage)
+                    setPage(lastPage);
+            })
             .catch(() => setError('Failed to load animals.'))
             .finally(() => setLoading(false));
     }, [filterSpecies, filterHealth, searchTerm, page]);
     useEffect(() => { load(); }, [load]);
     const handleCreate = async (e) => {
         e.preventDefault();
+        await submitOnce('create', createAnimal);
+    };
+    const createAnimal = async () => {
+        setError(null);
         try {
             await animalsApi.create(form);
             setShowForm(false);
             setForm({ identifier: '', name: '', species: 'Unknown', healthStatus: 'Unknown' });
             load();
         }
-        catch {
-            setError('Failed to create animal.');
+        catch (err) {
+            setError(apiError(err, 'Failed to create animal.'));
         }
     };
     const handleDelete = async (id) => {
         if (!confirm('Delete this animal?'))
             return;
+        setError(null);
         try {
             await animalsApi.delete(id);
             if (movementAnimalId === id)
                 setMovementAnimalId(null);
             load();
         }
-        catch {
-            setError('Failed to delete animal.');
+        catch (err) {
+            setError(apiError(err, 'Failed to delete animal.'));
         }
     };
     const openEdit = (a) => {
@@ -81,6 +95,7 @@ export default function AnimalsPage() {
         setMovementAnimalId(null);
     };
     const handleSaveEdit = async (id) => {
+        setError(null);
         try {
             await animalsApi.update(id, {
                 name: editForm.name,
@@ -91,8 +106,8 @@ export default function AnimalsPage() {
             setEditingId(null);
             load();
         }
-        catch {
-            setError('Failed to update animal.');
+        catch (err) {
+            setError(apiError(err, 'Failed to update animal.'));
         }
     };
     const toggleMovement = async (id) => {

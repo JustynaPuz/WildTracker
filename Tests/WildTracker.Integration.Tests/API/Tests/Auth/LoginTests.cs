@@ -77,4 +77,20 @@ public class LoginTests : ApiTestBase
 
         ApiAssert.Problem(response, HttpStatusCode.Unauthorized);
     }
+
+    [Test]
+    public async Task Deactivated_user_with_wrong_password_gets_the_generic_401()
+    {
+        var registration = new RegisterRequestBuilder().Build();
+        var user         = (await Anonymous.Auth.RegisterAsync(registration)).Body.User;
+        var admin        = await As(UserRole.Admin);
+        ApiAssert.Status(await admin.Users.DeactivateAsync(user.Id), HttpStatusCode.OK);
+
+        var deactivated = await Anonymous.Auth.LoginAsync(new LoginRequest { Email = registration.Email, Password = "Whatever123!" });
+        var wrongPw     = await Anonymous.Auth.LoginAsync(new LoginRequest { Email = TestUsers.For(UserRole.Ranger).Email, Password = "Whatever123!" });
+
+        ApiAssert.Problem(deactivated, HttpStatusCode.Unauthorized);
+        // without the right password the caller must not learn that the account exists but is deactivated
+        Assert.That(deactivated.Problem.Detail, Is.EqualTo(wrongPw.Problem.Detail));
+    }
 }

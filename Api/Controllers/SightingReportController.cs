@@ -4,6 +4,7 @@ using WildTracker.Application.Interfaces;
 using WildTracker.Contracts.Common;
 using WildTracker.Contracts.DTOs;
 using WildTracker.Contracts.Requests;
+using WildTracker.Domain.Entities;
 using WildTracker.Domain.Enums;
 
 namespace WildTracker.API.Controllers;
@@ -106,7 +107,6 @@ public class SightingReportController : ApiControllerBase
         var links = new List<Link>
         {
             MakeLink("self",   nameof(Get),    "GET",    new { id = dto.Id }),
-            MakeLink("update", nameof(Update), "PUT",    new { id = dto.Id }),
             MakeLink("delete", nameof(Delete), "DELETE", new { id = dto.Id }),
             MakeLink("animal", nameof(AnimalController.Get), "Animal", "GET", new { id = dto.AnimalId }),
             MakeLink("notes",  nameof(ObservationNoteController.GetByReport), "ObservationNote", "GET",
@@ -115,11 +115,12 @@ public class SightingReportController : ApiControllerBase
 
         if (dto.Status == ReportStatus.Pending)
         {
+            links.Add(MakeLink("update",  nameof(Update),  "PUT",  new { id = dto.Id }));
             links.Add(MakeLink("approve", nameof(Approve), "POST", new { id = dto.Id }));
             links.Add(MakeLink("reject",  nameof(Reject),  "POST", new { id = dto.Id }));
         }
 
-        if (dto.Status == ReportStatus.Verified)
+        if (dto.Status == ReportStatus.Verified && SightingReport.TypeRequiresAction(dto.ReportType))
             links.Add(MakeLink("resolve", nameof(Resolve), "POST", new { id = dto.Id }));
 
         return dto with { Links = links };

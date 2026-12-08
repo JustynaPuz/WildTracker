@@ -36,6 +36,13 @@ public class Animal : AuditableEntity
         MarkAsUpdated();
     }
 
+    // used when a report is deleted, rejected or moved: null means no observation is left
+    public void ResetLastSeen(DateTime? latestObservationUtc)
+    {
+        LastSeenAtUtc = latestObservationUtc;
+        MarkAsUpdated();
+    }
+
     public void MarkSeen(DateTime seenAtUtc)
     {
         LastSeenAtUtc = seenAtUtc;

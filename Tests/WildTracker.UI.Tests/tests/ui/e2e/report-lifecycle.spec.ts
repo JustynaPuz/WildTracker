@@ -4,7 +4,7 @@ import { generateTestRegion } from "../../../utils/testData";
 
 test.describe('E2E: report lifecycle across roles', () => {
 
-    test('Ranger reports a sighting, Admin verifies and resolves it, Viewer sees the outcome', async ({ pageAs }) => {
+    test('Ranger reports an injured animal, Admin verifies and resolves it, Viewer sees the outcome', async ({ pageAs }) => {
         const region = generateTestRegion();
 
         const rangerPage = await pageAs('Ranger');
@@ -15,6 +15,7 @@ test.describe('E2E: report lifecycle across roles', () => {
             latitude: 1.2345,
             longitude: 6.789,
             region,
+            reportType: 'Injury',   // an injury needs action, so after verification it can be resolved
         });
         await expect(await rangerReports.getReportRowByRegion(region)).toContainText('Pending');
 

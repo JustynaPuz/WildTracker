@@ -1,0 +1,7 @@
+ui/e2e/account-deactivation.spec.ts › E2E: account deactivation › A deactivated user cannot sign in until an Admin reactivates the account
+ui/e2e/admin-workflow.spec.ts › E2E: admin workflow › Admin creates an animal, reports a sighting of it, annotates and approves it, then cleans up
+ui/e2e/animal-lifecycle.spec.ts › E2E: animal lifecycle › Admin registers an animal and updates its health, a Ranger reports two sightings, the map reflects them, Admin retires the animal
+ui/e2e/new-user-journey.spec.ts › E2E: new user journey › Registers, browses as read-only Viewer, signs out and logs back in
+ui/e2e/report-lifecycle.spec.ts › E2E: report lifecycle across roles › Ranger reports an injured animal, Admin verifies and resolves it, Viewer sees the outcome
+ui/e2e/report-rejection.spec.ts › E2E: rejected report › Ranger reports a doubtful sighting, Admin explains in a note and rejects it, Ranger and Viewer see the decision
+ui/e2e/role-promotion.spec.ts › E2E: role promotion › A new Viewer cannot report sightings until an Admin promotes them to Ranger

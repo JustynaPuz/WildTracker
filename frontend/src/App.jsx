@@ -11,6 +11,7 @@ import ReportsPage from './pages/ReportsPage';
 import MapPage from './pages/MapPage';
 import StatsPage from './pages/StatsPage';
 import UsersPage from './pages/UsersPage';
+import NotFoundPage from './pages/NotFoundPage';
 export default function App() {
     return (<AuthProvider>
       <BrowserRouter>
@@ -25,6 +26,7 @@ export default function App() {
               <Route path="/reports" element={<ReportsPage />}/>
               <Route path="/map" element={<MapPage />}/>
               <Route path="/stats" element={<StatsPage />}/>
+              <Route path="*" element={<NotFoundPage />}/>
               <Route element={<AdminRoute />}>
                 <Route path="/users" element={<UsersPage />}/>
               </Route>

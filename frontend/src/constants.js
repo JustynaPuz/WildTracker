@@ -9,3 +9,5 @@ export const ROLE_COLOR = {
     Ranger: '#34d399',
     Admin: '#f87171',
 };
+// report types that need follow-up action; only these can be resolved after verification
+export const ACTION_REPORT_TYPES = ['Injury', 'Death', 'DangerousBehavior'];

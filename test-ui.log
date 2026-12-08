@@ -1,0 +1,13 @@
+
+Running 4 tests using 3 workers
+
+[1/4] [setup] › tests/auth.setup.ts:6:10 › authenticated as Ranger
+[2/4] [setup] › tests/auth.setup.ts:6:10 › authenticated as Viewer
+[3/4] [setup] › tests/auth.setup.ts:6:10 › authenticated as Admin
+[4/4] [chromium] › tests/ui/reports/reports.crud.spec.ts:50:9 › Reports edit in a time zone ahead of UTC › Saving an edit without changes keeps the observation time
+  4 passed (3.5s)
+
+To open last HTML report run:
+[36m[39m
+[36m  npx playwright show-report[39m
+[36m[39m

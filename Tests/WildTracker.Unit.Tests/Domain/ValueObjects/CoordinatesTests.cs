@@ -72,4 +72,33 @@ public class CoordinatesTests
 
         Assert.That(a, Is.Not.EqualTo(b));
     }
+
+    [Test]
+    public void Equals_WithNull_ReturnsFalse()
+    {
+        var a = new Coordinates(52.0, 19.0);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(a.Equals((Coordinates?)null), Is.False);
+            Assert.That(a.Equals((object?)null),      Is.False);
+        });
+    }
+
+    [Test]
+    public void Equals_WithObjectOfOtherType_ReturnsFalse()
+    {
+        var a = new Coordinates(52.0, 19.0);
+
+        Assert.That(a.Equals("52.0,19.0"), Is.False);
+    }
+
+    [Test]
+    public void GetHashCode_WithSameValues_ReturnsSameHash()
+    {
+        var a = new Coordinates(52.0, 19.0);
+        var b = new Coordinates(52.0, 19.0);
+
+        Assert.That(a.GetHashCode(), Is.EqualTo(b.GetHashCode()));
+    }
 }

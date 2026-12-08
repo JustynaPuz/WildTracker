@@ -13,6 +13,17 @@ const STATUS_FILL = {
 const STATUSES = ['Pending', 'Verified', 'Rejected', 'Resolved'];
 const DEFAULT_CENTER = [20, 0];
 const DEFAULT_ZOOM = 2;
+const PAGE_SIZE = 100; // the largest page the API returns
+
+async function fetchAllReports(params) {
+    const items = [];
+    for (let page = 1; ; page++) {
+        const result = await reportsApi.search({ ...params, page, pageSize: PAGE_SIZE });
+        items.push(...result.items);
+        if (result.items.length === 0 || items.length >= result.totalCount)
+            return items;
+    }
+}
 export default function MapPage() {
     const [reports, setReports] = useState([]);
     const [animals, setAnimals] = useState([]);
@@ -20,7 +31,6 @@ export default function MapPage() {
     const [filterStatus, setFilterStatus] = useState('');
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
-    const [totalFetched, setTotalFetched] = useState(0);
     // keep a stable animal lookup map
     const animalMap = useRef(new Map());
     useEffect(() => {
@@ -30,18 +40,15 @@ export default function MapPage() {
         setLoading(true);
         setError(null);
         try {
-            const [animalList, result] = await Promise.all([
+            const [animalList, allReports] = await Promise.all([
                 animalsApi.getAll(),
-                reportsApi.search({
+                fetchAllReports({
                     animalId: filterAnimal || undefined,
                     status: filterStatus || undefined,
-                    pageSize: 200,
-                    page: 1,
                 }),
             ]);
             setAnimals(animalList);
-            setReports(result.items);
-            setTotalFetched(result.totalCount);
+            setReports(allReports);
         }
         catch {
             setError('Failed to load map data.');
@@ -75,7 +82,7 @@ export default function MapPage() {
         </label>
 
         <span style={{ fontSize: '0.85rem', color: '#b3b3b3' }}>
-          {loading ? 'Loading…' : `${reports.length}${totalFetched > 200 ? '+' : ''} sighting${reports.length !== 1 ? 's' : ''}`}
+          {loading ? 'Loading…' : `${reports.length} sighting${reports.length !== 1 ? 's' : ''}`}
         </span>
       </div>
 

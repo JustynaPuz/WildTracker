@@ -169,7 +169,8 @@ public class StatsTests
     public async Task By_month_window_is_at_least_1_month()
     {
         var now = DateTime.UtcNow;
-        await SeedReportsObservedAtAsync([now.AddDays(-20), now.AddDays(-45)]);
+        var monthStart = new DateTime(now.Year, now.Month, 1, 0, 0, 0, DateTimeKind.Utc);
+        await SeedReportsObservedAtAsync([monthStart, monthStart.AddSeconds(-1)]);
 
         var rows = (await Viewer.Stats.GetByMonthAsync(months: 0)).Body.Items;
 
@@ -214,7 +215,7 @@ public class StatsTests
     {
         var report = new SightingReport(
             animalId, Guid.NewGuid(), observedAtUtc ?? DateTime.UtcNow.AddHours(-1),
-            ReportType.Sighting, SightingSource.Manual,
+            status == ReportStatus.Resolved ? ReportType.Injury : ReportType.Sighting, SightingSource.Manual,
             new LocationDetails(new Coordinates(52.7, 23.9)));
 
         switch (status)

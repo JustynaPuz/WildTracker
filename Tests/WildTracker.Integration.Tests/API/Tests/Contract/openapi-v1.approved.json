@@ -1673,6 +1673,10 @@
         }
       },
       "CreateSightingReportRequest": {
+        "required": [
+          "latitude",
+          "longitude"
+        ],
         "type": "object",
         "properties": {
           "animalId": {
@@ -2247,6 +2251,10 @@
         }
       },
       "UpdateSightingReportRequest": {
+        "required": [
+          "latitude",
+          "longitude"
+        ],
         "type": "object",
         "properties": {
           "observedAtUtc": {

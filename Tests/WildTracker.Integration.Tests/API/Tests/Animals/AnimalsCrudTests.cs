@@ -206,6 +206,17 @@ public class AnimalsCrudTests : ApiTestBase
     }
 
     [Test]
+    public async Task Animal_with_reports_cannot_be_deleted()
+    {
+        var report = await Given.ReportAsync();
+        var admin  = await As(UserRole.Admin);
+
+        ApiAssert.Problem(await admin.Animals.DeleteAsync(report.AnimalId), HttpStatusCode.Conflict);
+
+        ApiAssert.Status(await admin.Animals.GetAsync(report.AnimalId), HttpStatusCode.OK);
+    }
+
+    [Test]
     public async Task Delete_unknown_animal_returns_404()
     {
         var admin = await As(UserRole.Admin);
@@ -243,5 +254,35 @@ public class AnimalsCrudTests : ApiTestBase
         var response = await viewer.Animals.GetMovementAsync(Guid.NewGuid());
 
         ApiAssert.Problem(response, HttpStatusCode.NotFound);
+    }
+
+    [Test]
+    public async Task Create_with_identifier_differing_only_by_surrounding_spaces_returns_409()
+    {
+        var existing = await Given.AnimalAsync();
+        var ranger   = await As(UserRole.Ranger);
+
+        var response = await ranger.Animals.CreateAsync(
+            new CreateAnimalRequestBuilder().WithIdentifier($"  {existing.Identifier}  ").Build());
+
+        ApiAssert.Problem(response, HttpStatusCode.Conflict);
+    }
+
+    [Test]
+    public async Task Rejected_report_leaves_the_trail_and_last_seen()
+    {
+        var animal = await Given.AnimalAsync();
+        var report = await Given.ReportAsync(configure: r => r.ForAnimal(animal.Id));
+        var admin = await As(UserRole.Admin);
+
+        await admin.Reports.RejectAsync(report.Id);
+
+        var points = (await admin.Animals.GetMovementAsync(animal.Id)).Body.Items;
+        var after = (await admin.Animals.GetAsync(animal.Id)).Body;
+        Assert.Multiple(() =>
+        {
+            Assert.That(points, Is.Empty);
+            Assert.That(after.LastSeenAtUtc, Is.Null);
+        });
     }
 }

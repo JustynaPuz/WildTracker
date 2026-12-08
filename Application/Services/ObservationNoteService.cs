@@ -27,10 +27,14 @@ public class ObservationNoteService : IObservationNoteService
         return notes.Select(ObservationNoteMapper.ToDto).ToList();
     }
 
-    public async Task<ObservationNoteDto?> GetByIdAsync(Guid reportId, Guid noteId)
+    public async Task<ObservationNoteDto> GetByIdAsync(Guid reportId, Guid noteId)
     {
         var note = await _noteRepository.GetByIdAsync(noteId);
-        if (note is null || note.SightingReportId != reportId) return null;
+
+        // same 404 (and the same problem+json body) as update and delete, instead of a bare NotFound()
+        if (note is null || note.SightingReportId != reportId)
+            throw new NotFoundException($"Observation note with id '{noteId}' was not found.");
+
         return ObservationNoteMapper.ToDto(note);
     }
 

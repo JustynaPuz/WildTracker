@@ -10,6 +10,7 @@ public class PagingTests
     [TestCase(5,    5)]
     [TestCase(0,    1)]
     [TestCase(-3,   1)]
+    [TestCase(int.MaxValue, int.MaxValue / Paging.MaxPageSize)]
     public void Filters_normalize_page(int requested, int expected)
     {
         Assert.Multiple(() =>

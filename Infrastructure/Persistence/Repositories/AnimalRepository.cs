@@ -21,7 +21,7 @@ public class AnimalRepository : IAnimalRepository
         => await _context.Animals.AsNoTracking().OrderBy(a => a.Name).ToListAsync();
 
     public async Task<bool> ExistsByIdentifierAsync(string identifier)
-        => await _context.Animals.AnyAsync(a => a.Identifier == identifier);
+        => await _context.Animals.AnyAsync(a => a.Identifier.ToLower() == identifier.ToLower());
 
     public async Task<(IReadOnlyList<Animal> Items, int TotalCount)> SearchAsync(AnimalFilter filter)
     {

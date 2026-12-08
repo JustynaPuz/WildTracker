@@ -1,0 +1,19 @@
+{
+ "wariant": "W4",
+ "poziomy_dominujace": [
+  "unit",
+  "integration",
+  "api",
+  "e2e"
+ ],
+ "uzupelnienie": [
+  "ui"
+ ],
+ "testy": {
+  "unit": "*",
+  "integration": "*",
+  "api": "*",
+  "ui": [],
+  "e2e": "*"
+ }
+}

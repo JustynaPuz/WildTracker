@@ -1,0 +1,21 @@
+{
+ "wariant": "W3",
+ "poziomy_dominujace": [
+  "ui",
+  "e2e"
+ ],
+ "uzupelnienie": [
+  "api",
+  "integration",
+  "unit"
+ ],
+ "testy": {
+  "unit": [],
+  "integration": [
+   "WildTracker.Integration.Tests.Persistence.Tests.AnimalRepositoryTests.Add_then_GetById_returns_all_fields_from_the_database"
+  ],
+  "api": [],
+  "ui": "*",
+  "e2e": "*"
+ }
+}

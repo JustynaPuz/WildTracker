@@ -11,12 +11,24 @@ export default defineConfig({
   /* Opt out of parallel tests on CI. */
   workers: process.env.CI ? 1 : undefined,
   /* Reporter to use. See https://playwright.dev/docs/test-reporters */
-  /* On CI: inline annotations in the PR + an HTML report uploaded as an artifact */
-  reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : 'html',
+  /* On CI: one log line per test, inline annotations in the PR, an HTML report uploaded as an artifact,
+     and machine-readable results (JSON for the pipeline summary, JUnit for the check run). */
+  reporter: process.env.CI
+    ? [
+        ['list'],
+        ['github'],
+        ['html', { open: 'never' }],
+        ['json', { outputFile: 'results/results.json' }],
+        ['junit', { outputFile: 'results/junit.xml' }],
+      ]
+    : 'html',
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {
     baseURL: 'http://localhost:5173',
     trace: 'on-first-retry',
+    /* evidence for failed tests, uploaded by the pipeline */
+    screenshot: 'only-on-failure',
+    video: 'retain-on-failure',
   },
 
   /* Configure projects for major browsers */

@@ -47,11 +47,12 @@ public class SightingReportService : ISightingReportService
 
     public async Task<SightingReportDto> CreateAsync(CreateSightingReportRequest request, Guid reportedByUserId)
     {
-        _ = await _animalRepository.GetByIdAsync(request.AnimalId)
+        var animal = await _animalRepository.GetByIdAsync(request.AnimalId)
             ?? throw new NotFoundException($"Animal with id '{request.AnimalId}' was not found.");
 
         var entity = SightingReportMapper.ToEntity(request, reportedByUserId);
         await _reportRepository.AddAsync(entity);
+        await MarkAnimalSeenAsync(animal, entity.ObservedAtUtc);
         return SightingReportMapper.ToDto(entity);
     }
 
@@ -60,25 +61,38 @@ public class SightingReportService : ISightingReportService
         var entity = await _reportRepository.GetByIdAsync(id)
             ?? throw new NotFoundException($"Sighting report with id '{id}' was not found.");
 
-        entity.UpdateObservation(
-            request.ObservedAtUtc,
-            new LocationDetails(
-                new Coordinates(request.Latitude, request.Longitude),
-                request.Region,
-                request.ForestDistrict),
-            request.Description,
-            request.ReportType,
-            request.Source);
+        var location = new LocationDetails(
+            new Coordinates(request.Latitude, request.Longitude),
+            request.Region,
+            request.ForestDistrict);
+
+        try
+        {
+            entity.UpdateObservation(
+                request.ObservedAtUtc,
+                location,
+                request.Description,
+                request.ReportType,
+                request.Source);
+        }
+        catch (InvalidOperationException ex) { throw new ConflictException(ex.Message); }
 
         await _reportRepository.UpdateAsync(entity);
+
+        await RefreshLastSeenAsync(entity.AnimalId);
+
         return SightingReportMapper.ToDto(entity);
     }
 
     public Task<SightingReportDto> ApproveAsync(Guid id) =>
         TransitionStatusAsync(id, r => r.Approve());
 
-    public Task<SightingReportDto> RejectAsync(Guid id) =>
-        TransitionStatusAsync(id, r => r.Reject());
+    public async Task<SightingReportDto> RejectAsync(Guid id)
+    {
+        var dto = await TransitionStatusAsync(id, r => r.Reject());
+        await RefreshLastSeenAsync(dto.AnimalId);
+        return dto;
+    }
 
     public Task<SightingReportDto> ResolveAsync(Guid id) =>
         TransitionStatusAsync(id, r => r.Resolve());
@@ -89,6 +103,31 @@ public class SightingReportService : ISightingReportService
             ?? throw new NotFoundException($"Sighting report with id '{id}' was not found.");
 
         await _reportRepository.DeleteAsync(entity);
+        await RefreshLastSeenAsync(entity.AnimalId);
+    }
+
+    private async Task RefreshLastSeenAsync(Guid animalId)
+    {
+        var animal = await _animalRepository.GetByIdAsync(animalId);
+        if (animal is null)
+            return;
+
+        var latest = await _reportRepository.GetLatestObservedAtAsync(animalId);
+        if (animal.LastSeenAtUtc == latest)
+            return;
+
+        animal.ResetLastSeen(latest);
+        await _animalRepository.UpdateAsync(animal);
+    }
+
+    // keeps Animal.LastSeenAtUtc in line with its newest report (the seeder sets it the same way)
+    private async Task MarkAnimalSeenAsync(Animal animal, DateTime observedAtUtc)
+    {
+        if (animal.LastSeenAtUtc is not null && animal.LastSeenAtUtc >= observedAtUtc)
+            return;
+
+        animal.MarkSeen(observedAtUtc);
+        await _animalRepository.UpdateAsync(animal);
     }
 
     private async Task<SightingReportDto> TransitionStatusAsync(Guid id, Action<SightingReport> transition)

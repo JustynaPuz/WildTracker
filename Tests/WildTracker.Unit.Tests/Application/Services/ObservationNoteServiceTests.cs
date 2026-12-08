@@ -48,24 +48,24 @@ public class ObservationNoteServiceTests
     }
 
     [Test]
-    public async Task GetByIdAsync_WhenNoteNotFound_ReturnsNull()
+    public void GetByIdAsync_WhenNoteNotFound_ThrowsNotFoundException()
     {
         _noteRepo.GetByIdAsync(Arg.Any<Guid>()).Returns((ObservationNote?)null);
 
-        var result = await _service.GetByIdAsync(Guid.NewGuid(), Guid.NewGuid());
-
-        Assert.That(result, Is.Null);
+        Assert.That(
+            async () => await _service.GetByIdAsync(Guid.NewGuid(), Guid.NewGuid()),
+            Throws.TypeOf<NotFoundException>());
     }
 
     [Test]
-    public async Task GetByIdAsync_WhenNoteBelongsToDifferentReport_ReturnsNull()
+    public void GetByIdAsync_WhenNoteBelongsToDifferentReport_ThrowsNotFoundException()
     {
         var note = new ObservationNoteBuilder().Build();
         _noteRepo.GetByIdAsync(Arg.Any<Guid>()).Returns(note);
 
-        var result = await _service.GetByIdAsync(Guid.NewGuid(), note.Id);
-
-        Assert.That(result, Is.Null);
+        Assert.That(
+            async () => await _service.GetByIdAsync(Guid.NewGuid(), note.Id),
+            Throws.TypeOf<NotFoundException>());
     }
 
     [Test]

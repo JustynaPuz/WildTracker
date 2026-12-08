@@ -214,7 +214,7 @@ public class SightingReportServiceTests
     [Test]
     public async Task ResolveAsync_WhenReportIsVerified_ResolvesAndReturnsDto()
     {
-        var report = new SightingReportBuilder().Build();
+        var report = new SightingReportBuilder().WithReportType(ReportType.Injury).Build();
         report.Approve();
         _reportRepo.GetByIdAsync(Arg.Any<Guid>()).Returns(report);
 
@@ -222,6 +222,19 @@ public class SightingReportServiceTests
 
         await _reportRepo.Received(1).UpdateAsync(report);
         Assert.That(result.Status, Is.EqualTo(ReportStatus.Resolved));
+    }
+
+    [Test]
+    public void ResolveAsync_WhenReportTypeDoesNotRequireAction_ThrowsConflictAndDoesNotSave()
+    {
+        var report = new SightingReportBuilder().WithReportType(ReportType.Sighting).Build();
+        report.Approve();
+        _reportRepo.GetByIdAsync(Arg.Any<Guid>()).Returns(report);
+
+        Assert.That(
+            async () => await _service.ResolveAsync(report.Id),
+            Throws.TypeOf<ConflictException>());
+        _reportRepo.DidNotReceive().UpdateAsync(Arg.Any<SightingReport>());
     }
 
     [Test]
@@ -254,5 +267,126 @@ public class SightingReportServiceTests
         await _service.DeleteAsync(report.Id);
 
         await _reportRepo.Received(1).DeleteAsync(report);
+    }
+
+    [Test]
+    public async Task CreateAsync_WhenAnimalWasNeverSeen_SetsLastSeenAndSavesAnimal()
+    {
+        var animal     = new AnimalBuilder().Build();
+        var observedAt = new DateTime(2025, 6, 1, 12, 0, 0, DateTimeKind.Utc);
+        _animalRepo.GetByIdAsync(Arg.Any<Guid>()).Returns(animal);
+
+        await _service.CreateAsync(NewCreateRequest(observedAt), Guid.NewGuid());
+
+        Assert.That(animal.LastSeenAtUtc, Is.EqualTo(observedAt));
+        await _animalRepo.Received(1).UpdateAsync(animal);
+    }
+
+    [Test]
+    public async Task CreateAsync_WhenObservationIsOlderThanLastSeen_KeepsLastSeen()
+    {
+        var animal   = new AnimalBuilder().Build();
+        var lastSeen = new DateTime(2025, 7, 1, 12, 0, 0, DateTimeKind.Utc);
+        animal.MarkSeen(lastSeen);
+        _animalRepo.GetByIdAsync(Arg.Any<Guid>()).Returns(animal);
+
+        await _service.CreateAsync(NewCreateRequest(lastSeen.AddDays(-10)), Guid.NewGuid());
+
+        Assert.That(animal.LastSeenAtUtc, Is.EqualTo(lastSeen));
+        await _animalRepo.DidNotReceive().UpdateAsync(Arg.Any<Animal>());
+    }
+
+    [Test]
+    public async Task UpdateAsync_WhenObservationIsNewerThanLastSeen_UpdatesLastSeen()
+    {
+        var animal = new AnimalBuilder().Build();
+        animal.MarkSeen(new DateTime(2025, 1, 1, 0, 0, 0, DateTimeKind.Utc));
+        var report     = new SightingReportBuilder().WithAnimalId(animal.Id).Build();
+        var observedAt = new DateTime(2025, 6, 1, 12, 0, 0, DateTimeKind.Utc);
+        _reportRepo.GetByIdAsync(report.Id).Returns(report);
+        _animalRepo.GetByIdAsync(animal.Id).Returns(animal);
+        _reportRepo.GetLatestObservedAtAsync(animal.Id).Returns(observedAt);
+
+        await _service.UpdateAsync(report.Id, NewUpdateRequest(observedAt));
+
+        Assert.That(animal.LastSeenAtUtc, Is.EqualTo(observedAt));
+        await _animalRepo.Received(1).UpdateAsync(animal);
+    }
+
+    [Test]
+    public async Task UpdateAsync_WhenAnimalNoLongerExists_UpdatesReportOnly()
+    {
+        var report = new SightingReportBuilder().Build();
+        _reportRepo.GetByIdAsync(report.Id).Returns(report);
+        _animalRepo.GetByIdAsync(Arg.Any<Guid>()).Returns((Animal?)null);
+
+        await _service.UpdateAsync(report.Id, NewUpdateRequest(new DateTime(2025, 6, 1, 12, 0, 0, DateTimeKind.Utc)));
+
+        await _reportRepo.Received(1).UpdateAsync(report);
+        await _animalRepo.DidNotReceive().UpdateAsync(Arg.Any<Animal>());
+    }
+
+    [Test]
+    public async Task UpdateAsync_WhenReportIsNotPending_ThrowsConflictAndDoesNotSave()
+    {
+        var report = new SightingReportBuilder().Build();
+        report.Approve();
+        _reportRepo.GetByIdAsync(report.Id).Returns(report);
+
+        Assert.That(
+            async () => await _service.UpdateAsync(report.Id, NewUpdateRequest(new DateTime(2025, 6, 1, 12, 0, 0, DateTimeKind.Utc))),
+            Throws.TypeOf<ConflictException>());
+        await _reportRepo.DidNotReceive().UpdateAsync(Arg.Any<SightingReport>());
+    }
+
+    private static CreateSightingReportRequest NewCreateRequest(DateTime observedAt) => new()
+    {
+        AnimalId      = Guid.NewGuid(),
+        ObservedAtUtc = observedAt,
+        ReportType    = ReportType.Sighting,
+        Source        = SightingSource.Manual,
+        Latitude      = 52.0,
+        Longitude     = 19.0
+    };
+
+    private static UpdateSightingReportRequest NewUpdateRequest(DateTime observedAt) => new()
+    {
+        ObservedAtUtc = observedAt,
+        ReportType    = ReportType.Sighting,
+        Source        = SightingSource.Manual,
+        Latitude      = 52.0,
+        Longitude     = 19.0
+    };
+
+    [Test]
+    public async Task DeleteAsync_WhenNoReportIsLeft_ClearsLastSeen()
+    {
+        var animal = new AnimalBuilder().Build();
+        animal.MarkSeen(new DateTime(2025, 6, 1, 12, 0, 0, DateTimeKind.Utc));
+        var report = new SightingReportBuilder().WithAnimalId(animal.Id).Build();
+        _reportRepo.GetByIdAsync(report.Id).Returns(report);
+        _animalRepo.GetByIdAsync(animal.Id).Returns(animal);
+        _reportRepo.GetLatestObservedAtAsync(animal.Id).Returns((DateTime?)null);
+
+        await _service.DeleteAsync(report.Id);
+
+        Assert.That(animal.LastSeenAtUtc, Is.Null);
+        await _animalRepo.Received(1).UpdateAsync(animal);
+    }
+
+    [Test]
+    public async Task RejectAsync_MovesLastSeenBackToTheRemainingReport()
+    {
+        var animal = new AnimalBuilder().Build();
+        var older  = new DateTime(2025, 5, 1, 12, 0, 0, DateTimeKind.Utc);
+        animal.MarkSeen(older.AddDays(30));
+        var report = new SightingReportBuilder().WithAnimalId(animal.Id).Build();
+        _reportRepo.GetByIdAsync(report.Id).Returns(report);
+        _animalRepo.GetByIdAsync(animal.Id).Returns(animal);
+        _reportRepo.GetLatestObservedAtAsync(animal.Id).Returns(older);
+
+        await _service.RejectAsync(report.Id);
+
+        Assert.That(animal.LastSeenAtUtc, Is.EqualTo(older));
     }
 }

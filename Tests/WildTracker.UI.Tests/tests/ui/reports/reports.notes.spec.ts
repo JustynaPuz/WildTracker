@@ -1,4 +1,5 @@
 import { test, expect } from "../../../fixtures/fixtures";
+import { buildReport } from "../../../factories/reportFactory";
 import { buildNoteContent } from "../../../factories/noteFactory";
 
 test.describe('Report notes', () => {
@@ -48,5 +49,27 @@ test.describe('Report notes as Viewer', () => {
         await reportsPage.openNotes(seededReport.report.region);
 
         await expect(reportsPage.page.getByPlaceholder('Add a note…')).not.toBeVisible();
+    });
+});
+
+test.describe('Report note drafts', () => {
+
+    test('An unsent note stays with the report it was typed for', async ({ reportsPage, seededReport, adminApi }) => {
+        const other = buildReport(seededReport.animalId);
+        const otherId = await adminApi.createReport(other);
+        const draft = reportsPage.notesPanel().getByPlaceholder('Add a note…');
+        try {
+            await reportsPage.goTo();
+            await reportsPage.openNotes(seededReport.report.region);
+            await draft.fill('not sent yet');
+
+            await reportsPage.openNotes(other.region);
+            await expect(draft).toHaveValue('');
+
+            await reportsPage.openNotes(seededReport.report.region);
+            await expect(draft).toHaveValue('not sent yet');
+        } finally {
+            await adminApi.deleteReport(otherId).catch(() => {});
+        }
     });
 });

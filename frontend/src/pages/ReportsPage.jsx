@@ -2,7 +2,10 @@ import { useCallback, useRef, useEffect, useState, Fragment } from 'react';
 import { reportsApi } from '../api/reports';
 import { animalsApi } from '../api/animals';
 import { notesApi } from '../api/notes';
-import { STATUS_COLOR } from '../constants';
+import { apiError } from '../api/errors';
+import { toLocalInputValue } from '../utils/dates';
+import { useSubmitOnce } from '../utils/useSubmitOnce';
+import { STATUS_COLOR, ACTION_REPORT_TYPES } from '../constants';
 import { useAuth } from '../context/AuthContext';
 const REPORT_TYPES = ['Sighting', 'Injury', 'Death', 'DangerousBehavior', 'Other'];
 const SOURCES = ['Manual', 'CameraTrap', 'Drone', 'Sensor', 'Imported'];
@@ -14,16 +17,17 @@ const btn = (bg) => ({
 });
 const emptyForm = () => ({
     animalId: '',
-    observedAtUtc: new Date().toISOString().slice(0, 16),
+    observedAtUtc: toLocalInputValue(new Date()),
     reportType: 'Sighting',
     source: 'Manual',
-    latitude: 0,
-    longitude: 0,
+    latitude: '',
+    longitude: '',
     region: '',
     forestDistrict: '',
     description: '',
 });
 export default function ReportsPage() {
+    const submitOnce = useSubmitOnce();
     const { user } = useAuth();
     const canWrite = user?.role === 'Ranger' || user?.role === 'Admin';
     const isAdmin = user?.role === 'Admin';
@@ -44,7 +48,8 @@ export default function ReportsPage() {
     const [form, setForm] = useState(emptyForm());
     const [expandedId, setExpandedId] = useState(null);
     const [notes, setNotes] = useState({});
-    const [noteContent, setNoteContent] = useState('');
+    // reportId → unsent note text
+    const [noteDrafts, setNoteDrafts] = useState({});
     // per-note edit state: noteId → draft content (undefined = not editing)
     const [editingNote, setEditingNote] = useState({});
     // report edit state
@@ -69,7 +74,16 @@ export default function ReportsPage() {
             page,
             pageSize: PAGE_SIZE,
         })
-            .then((r) => { if (requestId === latestRequest.current) { setReports(r.items); setTotal(r.totalCount); } })
+            .then((r) => {
+                if (requestId !== latestRequest.current)
+                    return;
+                setReports(r.items);
+                setTotal(r.totalCount);
+                // the last item of the last page was removed, go back to the page that still exists
+                const lastPage = Math.max(1, Math.ceil(r.totalCount / PAGE_SIZE));
+                if (page > lastPage)
+                    setPage(lastPage);
+            })
             .catch(() => { if (requestId === latestRequest.current) setError('Failed to load reports.'); })
             .finally(() => { if (requestId === latestRequest.current) setLoading(false); });
     }, [filterAnimalTerm, filterStatus, filterSpecies, filterFrom, filterTo, page]);
@@ -77,10 +91,16 @@ export default function ReportsPage() {
     // ── report actions ────────────────────────────────────────────────────────
     const handleCreate = async (e) => {
         e.preventDefault();
+        await submitOnce('create', createReport);
+    };
+    const createReport = async () => {
+        setError(null);
         try {
             await reportsApi.create({
                 ...form,
                 observedAtUtc: new Date(form.observedAtUtc).toISOString(),
+                latitude: Number(form.latitude),
+                longitude: Number(form.longitude),
                 region: form.region || undefined,
                 forestDistrict: form.forestDistrict || undefined,
                 description: form.description || undefined,
@@ -89,52 +109,56 @@ export default function ReportsPage() {
             setForm(emptyForm());
             loadReports();
         }
-        catch {
-            setError('Failed to create report.');
+        catch (err) {
+            setError(apiError(err, 'Failed to create report.'));
         }
     };
     const handleApprove = async (id) => {
+        setError(null);
         try {
             await reportsApi.approve(id);
             loadReports();
         }
-        catch {
-            setError('Failed to approve.');
+        catch (err) {
+            setError(apiError(err, 'Failed to approve.'));
         }
     };
     const handleReject = async (id) => {
+        setError(null);
         try {
             await reportsApi.reject(id);
             loadReports();
         }
-        catch {
-            setError('Failed to reject.');
+        catch (err) {
+            setError(apiError(err, 'Failed to reject.'));
         }
     };
     const handleResolve = async (id) => {
+        setError(null);
         try {
             await reportsApi.resolve(id);
             loadReports();
         }
-        catch {
-            setError('Failed to resolve.');
+        catch (err) {
+            setError(apiError(err, 'Failed to resolve.'));
         }
     };
     const handleDeleteReport = async (id) => {
         if (!confirm('Delete this report?'))
             return;
+        setError(null);
         try {
             await reportsApi.delete(id);
             loadReports();
         }
-        catch {
-            setError('Failed to delete.');
+        catch (err) {
+            setError(apiError(err, 'Failed to delete.'));
         }
     };
     const openEditReport = (r) => {
         setEditingReportId(r.id);
         setEditReportForm({
-            observedAtUtc: new Date(r.observedAtUtc).toISOString().slice(0, 16),
+            observedAtUtc: toLocalInputValue(r.observedAtUtc),
             reportType: r.reportType,
             source: r.source,
             latitude: r.location.latitude,
@@ -146,6 +170,12 @@ export default function ReportsPage() {
         setExpandedId(null);
     };
     const handleSaveReport = async (id) => {
+        setError(null);
+        // Number('') is 0, so an emptied field must not reach the API
+        if (editReportForm.latitude === '' || editReportForm.longitude === '') {
+            setError('Latitude and longitude are required.');
+            return;
+        }
         try {
             await reportsApi.update(id, {
                 observedAtUtc: new Date(editReportForm.observedAtUtc).toISOString(),
@@ -160,8 +190,8 @@ export default function ReportsPage() {
             setEditingReportId(null);
             loadReports();
         }
-        catch {
-            setError('Failed to update report.');
+        catch (err) {
+            setError(apiError(err, 'Failed to update report.'));
         }
     };
     // ── note actions ──────────────────────────────────────────────────────────
@@ -180,15 +210,17 @@ export default function ReportsPage() {
             await reloadNotes(id);
     };
     const handleAddNote = async (reportId) => {
-        if (!noteContent.trim())
+        const content = noteDrafts[reportId] ?? '';
+        if (!content.trim())
             return;
+        setError(null);
         try {
-            await notesApi.create(reportId, { content: noteContent });
-            setNoteContent('');
+            await notesApi.create(reportId, { content });
+            setNoteDrafts((prev) => ({ ...prev, [reportId]: '' }));
             await reloadNotes(reportId);
         }
-        catch {
-            setError('Failed to add note.');
+        catch (err) {
+            setError(apiError(err, 'Failed to add note.'));
         }
     };
     const handleEditNote = (noteId, current) => setEditingNote((prev) => ({ ...prev, [noteId]: current }));
@@ -197,24 +229,26 @@ export default function ReportsPage() {
         const content = editingNote[noteId]?.trim();
         if (!content)
             return;
+        setError(null);
         try {
             await notesApi.update(reportId, noteId, { content });
             handleCancelEdit(noteId);
             await reloadNotes(reportId);
         }
-        catch {
-            setError('Failed to update note.');
+        catch (err) {
+            setError(apiError(err, 'Failed to update note.'));
         }
     };
     const handleDeleteNote = async (reportId, noteId) => {
         if (!confirm('Delete this note?'))
             return;
+        setError(null);
         try {
             await notesApi.delete(reportId, noteId);
             await reloadNotes(reportId);
         }
-        catch {
-            setError('Failed to delete note.');
+        catch (err) {
+            setError(apiError(err, 'Failed to delete note.'));
         }
     };
     // ── helpers ───────────────────────────────────────────────────────────────
@@ -292,11 +326,11 @@ export default function ReportsPage() {
           </label>
           <label>
             Latitude *
-            <input type="number" step="any" value={form.latitude} onChange={(e) => setForm((f) => ({ ...f, latitude: parseFloat(e.target.value) || 0 }))} required style={{ display: 'block', width: '100%', padding: '6px', marginTop: '2px', background: '#141414', color: '#e8e8e8', border: '1px solid #3a3a3a', borderRadius: '4px' }}/>
+            <input type="number" step="any" value={form.latitude} onChange={(e) => setForm((f) => ({ ...f, latitude: e.target.value }))} required style={{ display: 'block', width: '100%', padding: '6px', marginTop: '2px', background: '#141414', color: '#e8e8e8', border: '1px solid #3a3a3a', borderRadius: '4px' }}/>
           </label>
           <label>
             Longitude *
-            <input type="number" step="any" value={form.longitude} onChange={(e) => setForm((f) => ({ ...f, longitude: parseFloat(e.target.value) || 0 }))} required style={{ display: 'block', width: '100%', padding: '6px', marginTop: '2px', background: '#141414', color: '#e8e8e8', border: '1px solid #3a3a3a', borderRadius: '4px' }}/>
+            <input type="number" step="any" value={form.longitude} onChange={(e) => setForm((f) => ({ ...f, longitude: e.target.value }))} required style={{ display: 'block', width: '100%', padding: '6px', marginTop: '2px', background: '#141414', color: '#e8e8e8', border: '1px solid #3a3a3a', borderRadius: '4px' }}/>
           </label>
           <label>
             Region
@@ -344,8 +378,8 @@ export default function ReportsPage() {
                             <button onClick={() => handleApprove(r.id)} style={btn('#2d6a4f')}>Approve</button>
                             <button onClick={() => handleReject(r.id)} style={btn('#c53030')}>Reject</button>
                           </>)}
-                        {canWrite && r.status === 'Verified' && (<button onClick={() => handleResolve(r.id)} style={btn('#6b7280')}>Resolve</button>)}
-                        {canWrite && (<button onClick={() => editingReportId === r.id ? setEditingReportId(null) : openEditReport(r)} style={btn(editingReportId === r.id ? '#374151' : '#374151')}>
+                        {canWrite && r.status === 'Verified' && ACTION_REPORT_TYPES.includes(r.reportType) && (<button onClick={() => handleResolve(r.id)} style={btn('#6b7280')}>Resolve</button>)}
+                        {canWrite && r.status === 'Pending' && (<button onClick={() => editingReportId === r.id ? setEditingReportId(null) : openEditReport(r)} style={btn(editingReportId === r.id ? '#374151' : '#374151')}>
                           {editingReportId === r.id ? 'Cancel' : 'Edit'}
                         </button>)}
                         <button onClick={() => toggleNotes(r.id)} style={btn('#374151')}>
@@ -356,7 +390,7 @@ export default function ReportsPage() {
                     </td>
                   </tr>
 
-                  {editingReportId === r.id && (<tr>
+                  {editingReportId === r.id && r.status === 'Pending' && (<tr>
                       <td colSpan={7} style={{ padding: '0 12px 12px', background: '#181818', borderBottom: '1px solid #2a2a2a' }}>
                         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '0.75rem', paddingTop: '0.75rem' }}>
                           <label style={{ fontSize: '0.9rem' }}>
@@ -377,11 +411,11 @@ export default function ReportsPage() {
                           </label>
                           <label style={{ fontSize: '0.9rem' }}>
                             Latitude
-                            <input type="number" step="any" value={editReportForm.latitude ?? 0} onChange={e => setEditReportForm(f => ({ ...f, latitude: parseFloat(e.target.value) || 0 }))} style={{ display: 'block', width: '100%', padding: '6px', marginTop: '2px', borderRadius: '4px', border: '1px solid #3a3a3a', background: '#141414', color: '#e8e8e8' }}/>
+                            <input type="number" step="any" value={editReportForm.latitude ?? ''} onChange={e => setEditReportForm(f => ({ ...f, latitude: e.target.value }))} style={{ display: 'block', width: '100%', padding: '6px', marginTop: '2px', borderRadius: '4px', border: '1px solid #3a3a3a', background: '#141414', color: '#e8e8e8' }}/>
                           </label>
                           <label style={{ fontSize: '0.9rem' }}>
                             Longitude
-                            <input type="number" step="any" value={editReportForm.longitude ?? 0} onChange={e => setEditReportForm(f => ({ ...f, longitude: parseFloat(e.target.value) || 0 }))} style={{ display: 'block', width: '100%', padding: '6px', marginTop: '2px', borderRadius: '4px', border: '1px solid #3a3a3a', background: '#141414', color: '#e8e8e8' }}/>
+                            <input type="number" step="any" value={editReportForm.longitude ?? ''} onChange={e => setEditReportForm(f => ({ ...f, longitude: e.target.value }))} style={{ display: 'block', width: '100%', padding: '6px', marginTop: '2px', borderRadius: '4px', border: '1px solid #3a3a3a', background: '#141414', color: '#e8e8e8' }}/>
                           </label>
                           <label style={{ fontSize: '0.9rem' }}>
                             Region
@@ -441,9 +475,9 @@ export default function ReportsPage() {
                                 </div>))}
                           {/* add note */}
                           {canWrite && (<div style={{ display: 'flex', gap: '8px', marginTop: '8px' }}>
-                            <input placeholder="Add a note…" value={noteContent} onChange={(e) => setNoteContent(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter')
-                    handleAddNote(r.id); }} style={{ flex: 1, padding: '6px', borderRadius: '4px', border: '1px solid #3a3a3a', background: '#141414', color: '#e8e8e8' }}/>
-                            <button onClick={() => handleAddNote(r.id)} style={{ background: '#2d6a4f', color: '#fff', border: 'none', padding: '6px 14px', cursor: 'pointer', borderRadius: '4px' }}>
+                            <input placeholder="Add a note…" value={noteDrafts[r.id] ?? ''} onChange={(e) => setNoteDrafts((prev) => ({ ...prev, [r.id]: e.target.value }))} onKeyDown={(e) => { if (e.key === 'Enter')
+                    submitOnce(r.id, () => handleAddNote(r.id)); }} style={{ flex: 1, padding: '6px', borderRadius: '4px', border: '1px solid #3a3a3a', background: '#141414', color: '#e8e8e8' }}/>
+                            <button onClick={() => submitOnce(r.id, () => handleAddNote(r.id))} style={{ background: '#2d6a4f', color: '#fff', border: 'none', padding: '6px 14px', cursor: 'pointer', borderRadius: '4px' }}>
                               Add
                             </button>
                           </div>)}

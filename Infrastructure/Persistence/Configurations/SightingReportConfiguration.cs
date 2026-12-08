@@ -19,10 +19,13 @@ public class SightingReportConfiguration : IEntityTypeConfiguration<SightingRepo
             .HasConversion<string>()
             .HasMaxLength(50);
 
+        // an update or delete succeeds only if the status is still the one that was read,
+        // so two parallel reviews of the same report cannot both succeed
         builder.Property(x => x.Status)
             .IsRequired()
             .HasConversion<string>()
-            .HasMaxLength(50);
+            .HasMaxLength(50)
+            .IsConcurrencyToken();
 
         builder.Property(x => x.Source)
             .IsRequired()

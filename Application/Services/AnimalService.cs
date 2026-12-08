@@ -57,8 +57,10 @@ public class AnimalService : IAnimalService
         var (reports, _) = await _reportRepository.SearchAsync(new SightingReportFilter
         {
             AnimalId = id,
+            ExcludeRejected = true,
             Page     = 1,
-            PageSize = Math.Clamp(limit, 1, 500),
+            // the filter caps the page size anyway, so clamp to the same limit to keep the code honest
+            PageSize = Math.Clamp(limit, 1, Paging.MaxPageSize),
         });
 
         return reports.Select(SightingReportMapper.ToMovementPointDto).ToList();
@@ -66,8 +68,10 @@ public class AnimalService : IAnimalService
 
     public async Task<AnimalDto> CreateAsync(CreateAnimalRequest request)
     {
-        if (await _animalRepository.ExistsByIdentifierAsync(request.Identifier))
-            throw new ConflictException($"An animal with identifier '{request.Identifier}' already exists.");
+        // the entity trims the identifier, so the uniqueness check has to compare the trimmed value too
+        var identifier = request.Identifier.Trim();
+        if (await _animalRepository.ExistsByIdentifierAsync(identifier))
+            throw new ConflictException($"An animal with identifier '{identifier}' already exists.");
 
         var entity = AnimalMapper.ToEntity(request);
         await _animalRepository.AddAsync(entity);
@@ -88,6 +92,12 @@ public class AnimalService : IAnimalService
     {
         var entity = await _animalRepository.GetByIdAsync(id)
             ?? throw new NotFoundException($"Animal with id '{id}' was not found.");
+
+        // reports point at the animal, deleting it would leave them without one
+        var (_, reportCount) = await _reportRepository.SearchAsync(new SightingReportFilter { AnimalId = id, PageSize = 1 });
+        if (reportCount > 0)
+            throw new ConflictException(
+                $"Animal '{entity.Identifier}' has {reportCount} sighting report(s). Delete the reports first.");
 
         await _animalRepository.DeleteAsync(entity);
     }

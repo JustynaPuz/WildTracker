@@ -26,6 +26,7 @@ public class StatsRepository : IStatsRepository
     {
         var rows = await _context.SightingReports
             .AsNoTracking()
+            .Where(r => r.Status != ReportStatus.Rejected)
             .Join(_context.Animals,
                   r => r.AnimalId,
                   a => a.Id,
@@ -40,11 +41,13 @@ public class StatsRepository : IStatsRepository
 
     public async Task<IReadOnlyList<(int Year, int Month, int Count)>> GetReportsByMonthAsync(int months)
     {
-        var since = DateTime.UtcNow.AddMonths(-months);
+        // whole calendar months: the current one and the (months - 1) before it
+        var now   = DateTime.UtcNow;
+        var since = new DateTime(now.Year, now.Month, 1, 0, 0, 0, DateTimeKind.Utc).AddMonths(1 - months);
 
         var rows = await _context.SightingReports
             .AsNoTracking()
-            .Where(r => r.ObservedAtUtc >= since)
+            .Where(r => r.ObservedAtUtc >= since && r.Status != ReportStatus.Rejected)
             .GroupBy(r => new { r.ObservedAtUtc.Year, r.ObservedAtUtc.Month })
             .Select(g => new { g.Key.Year, g.Key.Month, Count = g.Count() })
             .OrderBy(x => x.Year).ThenBy(x => x.Month)

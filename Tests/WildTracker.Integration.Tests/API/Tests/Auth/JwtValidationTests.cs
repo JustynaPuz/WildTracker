@@ -1,5 +1,6 @@
 using System.Net;
 using NUnit.Framework;
+using WildTracker.Domain.Enums;
 using WildTracker.Integration.Tests.API.Assertions;
 
 namespace WildTracker.Integration.Tests.API.Tests.Auth;
@@ -16,7 +17,9 @@ public class JwtValidationTests : ApiTestBase
     [Test]
     public async Task Correctly_signed_token_is_accepted()
     {
-        var response = await WithToken(Jwt().Build()).Animals.GetAllAsync();
+        var viewer = await SessionOf(UserRole.Viewer);
+
+        var response = await WithToken(Jwt().WithSubject(viewer.User.Id).Build()).Animals.GetAllAsync();
 
         ApiAssert.Status(response, HttpStatusCode.OK);
     }
@@ -72,8 +75,18 @@ public class JwtValidationTests : ApiTestBase
     [Test]
     public async Task Valid_token_without_role_is_forbidden_on_role_protected_endpoint()
     {
-        var response = await WithToken(Jwt().WithRole(null).Build()).Users.GetAllAsync();
+        var viewer = await SessionOf(UserRole.Viewer);
+
+        var response = await WithToken(Jwt().WithSubject(viewer.User.Id).WithRole(null).Build()).Users.GetAllAsync();
 
         ApiAssert.Status(response, HttpStatusCode.Forbidden);
+    }
+
+    [Test]
+    public async Task Token_of_unknown_account_returns_401()
+    {
+        var response = await WithToken(Jwt().Build()).Animals.GetAllAsync();
+
+        ApiAssert.Status(response, HttpStatusCode.Unauthorized);
     }
 }

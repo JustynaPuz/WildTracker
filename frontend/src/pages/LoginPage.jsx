@@ -16,8 +16,11 @@ export default function LoginPage() {
             await login({ email, password });
             navigate('/dashboard', { replace: true });
         }
-        catch {
-            setError('Invalid email or password.');
+        catch (err) {
+            // 400 and 401 mean the credentials were refused; anything else is a problem on our side
+            setError([400, 401].includes(err?.response?.status)
+                ? 'Invalid email or password.'
+                : 'Sign in failed. Please try again later.');
         }
         finally {
             setLoading(false);

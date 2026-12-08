@@ -21,6 +21,15 @@ env:
   NODE_VERSION: "22"
   DOTNET_NOLOGO: true
   DOTNET_CLI_TELEMETRY_OPTOUT: true
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
+  # readable test logs: one line per test with its result and duration
+  TEST_LOGGERS: --logger "console;verbosity=normal"
+
+# Every test job leaves the same three things behind:
+#   * a section in the run summary (counts, failed tests with messages, flaky and slowest tests),
+#   * a check run with all test results (dorny/test-reporter),
+#   * the raw results (.trx / Playwright JSON) as an artifact, plus logs when something failed.
+# The last job combines the summaries and job durations into one regression report.
 
 jobs:
   # ── 1. Fast feedback: build + unit tests ──────────────────────────────────
@@ -43,14 +52,19 @@ jobs:
           restore-keys: nuget-${{ runner.os }}-
 
       - name: Build
-        run: dotnet build WildTracker.slnx --configuration Release
+        run: dotnet build WildTracker.slnx --configuration Release -clp:"Summary;ForceNoAlign"
 
       - name: Run unit tests
         run: >
           dotnet test Tests/WildTracker.Unit.Tests
           --no-build --configuration Release
+          ${{ env.TEST_LOGGERS }}
           --logger "trx;LogFileName=unit.trx"
           --results-directory TestResults
+
+      - name: Test summary
+        if: ${{ !cancelled() }}
+        run: python3 .github/scripts/test_report.py --level Unit --format trx --out summary/unit.json "TestResults/*.trx"
 
       - name: Publish test report
         if: ${{ !cancelled() }}
@@ -60,9 +74,24 @@ jobs:
           path: TestResults/*.trx
           reporter: dotnet-trx
 
-  # ── 2. API integration tests (in-process API + Postgres via Testcontainers) ─
+      - name: Upload test results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results-unit
+          path: TestResults/
+          retention-days: 14
+
+      - name: Upload test summary
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-summary-unit
+          path: summary/unit.json
+
+  # ── 2. Integration tests: repositories + EF Core on Postgres (Testcontainers), no HTTP ─
   integration-tests:
-    name: API integration tests
+    name: Integration tests
     runs-on: ubuntu-latest
     needs: unit-tests
     timeout-minutes: 15
@@ -84,16 +113,93 @@ jobs:
         run: >
           dotnet test Tests/WildTracker.Integration.Tests
           --configuration Release
+          --filter "FullyQualifiedName~WildTracker.Integration.Tests.Persistence"
+          ${{ env.TEST_LOGGERS }}
           --logger "trx;LogFileName=integration.trx"
           --results-directory TestResults
+
+      - name: Test summary
+        if: ${{ !cancelled() }}
+        run: python3 .github/scripts/test_report.py --level Integration --format trx --out summary/integration.json "TestResults/*.trx"
 
       - name: Publish test report
         if: ${{ !cancelled() }}
         uses: dorny/test-reporter@v1
         with:
-          name: API integration test results
+          name: Integration test results
           path: TestResults/*.trx
           reporter: dotnet-trx
+
+      - name: Upload test results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results-integration
+          path: TestResults/
+          retention-days: 14
+
+      - name: Upload test summary
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-summary-integration
+          path: summary/integration.json
+
+  # ── 3. API tests (in-process API over HTTP + Postgres via Testcontainers) ──
+  api-tests:
+    name: API tests
+    runs-on: ubuntu-latest
+    needs: unit-tests
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Cache NuGet packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj') }}
+          restore-keys: nuget-${{ runner.os }}-
+
+      - name: Run API tests
+        run: >
+          dotnet test Tests/WildTracker.Integration.Tests
+          --configuration Release
+          --filter "FullyQualifiedName~WildTracker.Integration.Tests.API"
+          ${{ env.TEST_LOGGERS }}
+          --logger "trx;LogFileName=api.trx"
+          --results-directory TestResults
+
+      - name: Test summary
+        if: ${{ !cancelled() }}
+        run: python3 .github/scripts/test_report.py --level API --format trx --out summary/api.json "TestResults/*.trx"
+
+      - name: Publish test report
+        if: ${{ !cancelled() }}
+        uses: dorny/test-reporter@v1
+        with:
+          name: API test results
+          path: TestResults/*.trx
+          reporter: dotnet-trx
+
+      - name: Upload test results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results-api
+          path: TestResults/
+          retention-days: 14
+
+      - name: Upload test summary
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-summary-api
+          path: summary/api.json
 
       # a changed API contract leaves openapi-v1.received.json behind: upload it so the diff can be reviewed
       - name: Upload unapproved snapshots
@@ -104,7 +210,7 @@ jobs:
           path: Tests/**/*.received.json
           if-no-files-found: ignore
 
-  # ── 3. Frontend build ─────────────────────────────────────────────────────
+  # ── 4. Frontend build ─────────────────────────────────────────────────────
   frontend-build:
     name: Frontend build
     runs-on: ubuntu-latest
@@ -121,13 +227,119 @@ jobs:
           cache: npm
           cache-dependency-path: frontend/package-lock.json
 
-      - run: npm ci
-      - run: npm run build
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
 
-  # ── 4. UI end-to-end tests against the full Docker Compose stack ──────────
+      - name: Build
+        run: npm run build
+
+  # ── 5. UI and end-to-end tests against the full Docker Compose stack ──────
   e2e:
     name: E2E
     needs: [unit-tests, frontend-build]
     uses: ./.github/workflows/e2e.yml
     with:
       browsers: chromium
+
+  # ── 6. Delivery (CD): every change on main that passed all tests becomes a release candidate ─
+  # The API and frontend images are pushed to GitHub Container Registry, tagged with the commit SHA
+  # and "latest". Releasing them to an environment is a separate, manual decision.
+  delivery:
+    name: Publish Docker images
+    if: ${{ github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master') }}
+    needs: [unit-tests, integration-tests, api-tests, frontend-build, e2e]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Image name prefix (registry names must be lowercase)
+        run: echo "IMAGE_PREFIX=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push API image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Api/Dockerfile
+          push: true
+          tags: |
+            ${{ env.IMAGE_PREFIX }}-api:${{ github.sha }}
+            ${{ env.IMAGE_PREFIX }}-api:latest
+
+      - name: Build and push frontend image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./frontend
+          file: frontend/Dockerfile
+          push: true
+          tags: |
+            ${{ env.IMAGE_PREFIX }}-frontend:${{ github.sha }}
+            ${{ env.IMAGE_PREFIX }}-frontend:latest
+
+      - name: Delivery summary
+        run: |
+          {
+            echo "## 📦 Published images"
+            echo
+            echo "| Image | Tags |"
+            echo "|---|---|"
+            echo "| \`${IMAGE_PREFIX}-api\` | \`${GITHUB_SHA}\`, \`latest\` |"
+            echo "| \`${IMAGE_PREFIX}-frontend\` | \`${GITHUB_SHA}\`, \`latest\` |"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  # ── 7. Regression report: test results of every level + duration of every job ─
+  regression-report:
+    name: Regression report
+    if: ${{ always() }}
+    needs: [unit-tests, integration-tests, api-tests, frontend-build, e2e, delivery]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/scripts
+
+      - name: Collect job durations
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --paginate "repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/attempts/${GITHUB_RUN_ATTEMPT}/jobs" \
+            --jq '.jobs[] | select(.conclusion != null and .conclusion != "skipped")
+                  | {name, conclusion, started_at, completed_at,
+                     seconds: ((.completed_at | fromdateiso8601) - (.started_at | fromdateiso8601))}' \
+            | jq -s '{run_id: env.GITHUB_RUN_ID, attempt: env.GITHUB_RUN_ATTEMPT, sha: env.GITHUB_SHA,
+                    wall_clock_seconds: ((map(.completed_at | fromdateiso8601) | max) - (map(.started_at | fromdateiso8601) | min)),
+                    jobs: .}' > timing.json
+
+      - name: Download test summaries
+        continue-on-error: true   # a level that never ran has no summary
+        uses: actions/download-artifact@v4
+        with:
+          pattern: test-summary-*
+          path: summaries
+          merge-multiple: true
+
+      - name: Build regression report
+        run: python3 .github/scripts/regression_report.py timing.json summaries regression-report.json
+
+      - name: Upload timing and report
+        uses: actions/upload-artifact@v4
+        with:
+          name: pipeline-timing-${{ github.run_attempt }}
+          path: |
+            timing.json
+            regression-report.json

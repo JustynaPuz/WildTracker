@@ -20,3 +20,8 @@ playwright/.auth/
 
 # Snapshot tests: unapproved output
 *.received.json
+
+# Experiment: state of an injected defect
+experiment/.applied-defect.json
+experiment/wyniki/tmp/
+experiment/__pycache__/

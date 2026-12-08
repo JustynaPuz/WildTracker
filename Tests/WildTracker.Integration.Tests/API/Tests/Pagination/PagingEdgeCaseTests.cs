@@ -112,6 +112,15 @@ public class PagingEdgeCaseTests : ApiTestBase
     }
 
     [Test]
+    public async Task Largest_possible_page_number_returns_an_empty_page([Values] Resource resource)
+    {
+        var page = await FetchAsync(resource, $"page={int.MaxValue}&pageSize=100");
+
+        ApiAssert.Status(page.Response, HttpStatusCode.OK);
+        Assert.That(page.ItemCount, Is.EqualTo(0));
+    }
+
+    [Test]
     public async Task Non_numeric_paging_values_return_validation_error(
         [Values] Resource resource,
         [Values("page", "pageSize")] string parameter)

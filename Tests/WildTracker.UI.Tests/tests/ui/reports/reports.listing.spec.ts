@@ -1,4 +1,5 @@
 import { test, expect } from "../../../fixtures/fixtures";
+import { buildReport } from "../../../factories/reportFactory";
 
 test.describe('Reports filters', () => {
 
@@ -42,5 +43,33 @@ test.describe('Reports pagination', () => {
 
         await reportsPage.prevButton.click();
         await expect(firstRow).toHaveText(firstPageText ?? '');
+    });
+});
+
+test.describe('Reports pagination after delete', () => {
+
+    test('Deleting the only report of the last page goes back to the previous page', async ({ reportsPage, seededAnimal, adminApi }) => {
+        // 13 reports with 12 per page; the oldest one is alone on page 2
+        const reports = Array.from({ length: 13 }, (_, i) => buildReport(seededAnimal.animalId, {
+            observedAtUtc: new Date(Date.UTC(2026, 0, 20 - i, 12)).toISOString(),
+        }));
+        const ids: string[] = [];
+        try {
+            for (const report of reports) {
+                ids.push(await adminApi.createReport(report));
+            }
+            await reportsPage.goTo();
+            await reportsPage.animalFilterInput.fill(seededAnimal.animal.name);
+            await expect(reportsPage.page.getByText('1 / 2')).toBeVisible();
+            await reportsPage.nextButton.click();
+
+            await reportsPage.deleteReport(reports[12].region);
+
+            await expect(reportsPage.page.locator('tbody').getByRole('row')).toHaveCount(12);
+        } finally {
+            for (const id of ids) {
+                await adminApi.deleteReport(id).catch(() => {});
+            }
+        }
     });
 });

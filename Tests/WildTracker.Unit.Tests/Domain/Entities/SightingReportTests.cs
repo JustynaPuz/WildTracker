@@ -107,6 +107,49 @@ public class SightingReportTests
         Assert.That(report.Status, Is.EqualTo(ReportStatus.Resolved));
     }
 
+    [TestCase(ReportType.Injury)]
+    [TestCase(ReportType.Death)]
+    [TestCase(ReportType.DangerousBehavior)]
+    public void Resolve_WhenVerifiedAndTypeRequiresAction_SetsStatusToResolved(ReportType type)
+    {
+        var report = InState(ReportStatus.Verified, type);
+
+        report.Resolve();
+
+        Assert.That(report.Status, Is.EqualTo(ReportStatus.Resolved));
+    }
+
+    [TestCase(ReportType.Sighting)]
+    [TestCase(ReportType.Other)]
+    public void Resolve_WhenTypeDoesNotRequireAction_ThrowsAndStaysVerified(ReportType type)
+    {
+        var report = InState(ReportStatus.Verified, type);
+
+        var ex = Assert.Throws<InvalidOperationException>(() => report.Resolve());
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(ex!.Message, Does.Contain($"Cannot resolve a report of type '{type}'"));
+            Assert.That(report.Status, Is.EqualTo(ReportStatus.Verified));
+        });
+    }
+
+    [TestCase(ReportType.Sighting, false)]
+    [TestCase(ReportType.Injury, true)]
+    [TestCase(ReportType.Death, true)]
+    [TestCase(ReportType.DangerousBehavior, true)]
+    [TestCase(ReportType.Other, false)]
+    public void TypeRequiresAction_ReturnsTrueOnlyForTypesThatNeedFollowUp(ReportType type, bool expected)
+    {
+        var report = new SightingReportBuilder().WithReportType(type).Build();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(SightingReport.TypeRequiresAction(type), Is.EqualTo(expected));
+            Assert.That(report.RequiresAction, Is.EqualTo(expected));
+        });
+    }
+
     [TestCase(ReportStatus.Pending)]
     [TestCase(ReportStatus.Rejected)]
     [TestCase(ReportStatus.Resolved)]
@@ -147,9 +190,24 @@ public class SightingReportTests
             report.UpdateObservation(DateTime.UtcNow, null!, null, ReportType.Sighting, SightingSource.Manual));
     }
 
-    private static SightingReport InState(ReportStatus status)
+    [TestCase(ReportStatus.Verified)]
+    [TestCase(ReportStatus.Rejected)]
+    [TestCase(ReportStatus.Resolved)]
+    public void UpdateObservation_WhenNotPending_Throws(ReportStatus status)
     {
-        var report = new SightingReportBuilder().Build();
+        var report = InState(status);
+
+        var ex = Assert.Throws<InvalidOperationException>(() =>
+            report.UpdateObservation(DateTime.UtcNow, new LocationDetails(new Coordinates(48.0, 21.0)), null,
+                ReportType.Sighting, SightingSource.Manual));
+
+        Assert.That(ex!.Message, Does.Contain("Cannot edit a report"));
+    }
+
+    // an Injury report by default, so that every status (including Resolved) can be reached
+    private static SightingReport InState(ReportStatus status, ReportType type = ReportType.Injury)
+    {
+        var report = new SightingReportBuilder().WithReportType(type).Build();
         switch (status)
         {
             case ReportStatus.Rejected: report.Reject(); break;
@@ -161,5 +219,49 @@ public class SightingReportTests
         }
 
         return report;
+    }
+
+    [Test]
+    public void Constructor_WithUnspecifiedKind_TreatsTimestampAsUtc()
+    {
+        var unspecified = new DateTime(2025, 6, 1, 12, 0, 0, DateTimeKind.Unspecified);
+
+        var report = new SightingReportBuilder().WithObservedAt(unspecified).Build();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(report.ObservedAtUtc.Kind, Is.EqualTo(DateTimeKind.Utc));
+            Assert.That(report.ObservedAtUtc.Ticks, Is.EqualTo(unspecified.Ticks));
+        });
+    }
+
+    [Test]
+    public void Constructor_WithLocalKind_ConvertsTimestampToUtc()
+    {
+        var local = new DateTime(2025, 6, 1, 12, 0, 0, DateTimeKind.Local);
+
+        var report = new SightingReportBuilder().WithObservedAt(local).Build();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(report.ObservedAtUtc.Kind, Is.EqualTo(DateTimeKind.Utc));
+            Assert.That(report.ObservedAtUtc, Is.EqualTo(local.ToUniversalTime()));
+        });
+    }
+
+    [Test]
+    public void UpdateObservation_WithUnspecifiedKind_TreatsTimestampAsUtc()
+    {
+        var report      = new SightingReportBuilder().Build();
+        var unspecified = new DateTime(2025, 6, 1, 12, 0, 0, DateTimeKind.Unspecified);
+
+        report.UpdateObservation(unspecified, new LocationDetails(new Coordinates(52.0, 19.0)), null,
+            ReportType.Sighting, SightingSource.Manual);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(report.ObservedAtUtc.Kind, Is.EqualTo(DateTimeKind.Utc));
+            Assert.That(report.ObservedAtUtc.Ticks, Is.EqualTo(unspecified.Ticks));
+        });
     }
 }

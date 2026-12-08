@@ -278,6 +278,47 @@ public class UsersTests : ApiTestBase
         ApiAssert.Problem(await admin.Users.DeactivateAsync(Guid.NewGuid()), HttpStatusCode.NotFound);
     }
 
+    // ── Tokens issued before an account change ───────────────────────────────
+
+    [Test]
+    public async Task Token_of_deactivated_user_stops_working()
+    {
+        var (_, target) = await Given.UserAsync();
+        var admin = await As(UserRole.Admin);
+        ApiAssert.Status(await WithToken(target.Token).Animals.GetAllAsync(), HttpStatusCode.OK);
+
+        await admin.Users.DeactivateAsync(target.User.Id);
+
+        ApiAssert.Status(await WithToken(target.Token).Animals.GetAllAsync(), HttpStatusCode.Unauthorized);
+    }
+
+    [Test]
+    public async Task Token_issued_before_role_change_stops_working()
+    {
+        var (_, target) = await Given.UserAsync();
+        var admin = await As(UserRole.Admin);
+
+        await admin.Users.ChangeRoleAsync(target.User.Id, RoleOf(UserRole.Ranger));
+
+        ApiAssert.Status(await WithToken(target.Token).Animals.GetAllAsync(), HttpStatusCode.Unauthorized);
+    }
+
+    [Test]
+    public async Task Admin_cannot_deactivate_or_demote_own_account()
+    {
+        var self = await SessionOf(UserRole.Admin);
+        var admin = await As(UserRole.Admin);
+
+        var deactivate = await admin.Users.DeactivateAsync(self.User.Id);
+        var demote = await admin.Users.ChangeRoleAsync(self.User.Id, RoleOf(UserRole.Viewer));
+
+        Assert.Multiple(() =>
+        {
+            ApiAssert.Problem(deactivate, HttpStatusCode.Conflict);
+            ApiAssert.Problem(demote, HttpStatusCode.Conflict);
+        });
+    }
+
     // ── HATEOAS ──────────────────────────────────────────────────────────────
 
     [Test]

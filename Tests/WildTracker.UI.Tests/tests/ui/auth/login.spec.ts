@@ -1,4 +1,5 @@
 import { test, expect } from "../../../fixtures/fixtures";
+import { CREDENTIALS } from "../../../utils/credentials";
 import { Locator } from '@playwright/test';
 
 test.describe('Login', () => {
@@ -39,5 +40,18 @@ test.describe('Login', () => {
 
         const links: Locator = page.getByRole('navigation');
         await expect(links.getByRole('link', { name: "Users" })).not.toBeVisible();
+    });
+});
+
+test.describe('Login when the server fails', () => {
+
+    test('A server error is not reported as wrong credentials', async ({ page, loginPage }) => {
+        await page.route('**/api/auth/login', route => route.fulfill({ status: 500 }));
+
+        await loginPage.goTo();
+        await loginPage.login(CREDENTIALS.Viewer.email, CREDENTIALS.Viewer.password);
+
+        await expect(page.getByText('Sign in failed')).toBeVisible();
+        await expect(loginPage.invalidEmailPasswordMessage).toBeHidden();
     });
 });

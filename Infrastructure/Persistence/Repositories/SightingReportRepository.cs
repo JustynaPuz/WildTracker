@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using WildTracker.Domain.Enums;
 using WildTracker.Domain.Entities;
 using WildTracker.Domain.Queries;
 using WildTracker.Domain.Repositories;
@@ -43,6 +44,9 @@ public class SightingReportRepository : ISightingReportRepository
         if (filter.Status.HasValue)
             query = query.Where(x => x.Status == filter.Status);
 
+        if (filter.ExcludeRejected)
+            query = query.Where(x => x.Status != ReportStatus.Rejected);
+
         if (filter.From.HasValue)
             query = query.Where(x => x.ObservedAtUtc >= filter.From);
 
@@ -59,6 +63,11 @@ public class SightingReportRepository : ISightingReportRepository
 
         return (items, total);
     }
+
+    public Task<DateTime?> GetLatestObservedAtAsync(Guid animalId)
+        => _context.SightingReports
+            .Where(x => x.AnimalId == animalId && x.Status != ReportStatus.Rejected)
+            .MaxAsync(x => (DateTime?)x.ObservedAtUtc);
 
     public async Task AddAsync(SightingReport entity)
     {

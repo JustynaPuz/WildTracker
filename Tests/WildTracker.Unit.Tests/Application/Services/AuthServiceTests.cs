@@ -43,10 +43,25 @@ public class AuthServiceTests
         var user = new AppUserBuilder().Build();
         user.Deactivate();
         _userRepo.GetByEmailAsync(Arg.Any<string>()).Returns(user);
+        _passwordHasher.Verify(Arg.Any<string>(), Arg.Any<string>()).Returns(true);
 
         Assert.That(
             async () => await _service.LoginAsync(new LoginRequest { Email = user.Email, Password = "pass" }),
-            Throws.TypeOf<UnauthorizedException>());
+            Throws.TypeOf<UnauthorizedException>().With.Message.EqualTo("Account is deactivated."));
+        _tokenService.DidNotReceive().GenerateToken(Arg.Any<AppUser>());
+    }
+
+    [Test]
+    public void LoginAsync_WhenUserIsDeactivatedAndPasswordIsWrong_DoesNotRevealAccountState()
+    {
+        var user = new AppUserBuilder().Build();
+        user.Deactivate();
+        _userRepo.GetByEmailAsync(Arg.Any<string>()).Returns(user);
+        _passwordHasher.Verify(Arg.Any<string>(), Arg.Any<string>()).Returns(false);
+
+        Assert.That(
+            async () => await _service.LoginAsync(new LoginRequest { Email = user.Email, Password = "wrong" }),
+            Throws.TypeOf<UnauthorizedException>().With.Message.EqualTo("Invalid credentials."));
     }
 
     [Test]

@@ -98,4 +98,44 @@ public class LocationDetailsTests
 
         Assert.That(a, Is.Not.EqualTo(b));
     }
+
+    [Test]
+    public void Equals_WithDifferentForestDistrict_ReturnsFalse()
+    {
+        var a = new LocationDetails(new Coordinates(52.0, 19.0), "Mazury", "Pisz");
+        var b = new LocationDetails(new Coordinates(52.0, 19.0), "Mazury", "Ruciane");
+
+        Assert.That(a, Is.Not.EqualTo(b));
+    }
+
+    [Test]
+    public void Equals_WithDifferentDescription_ReturnsFalse()
+    {
+        var a = new LocationDetails(new Coordinates(52.0, 19.0), description: "Polana");
+        var b = new LocationDetails(new Coordinates(52.0, 19.0), description: "Bagno");
+
+        Assert.That(a, Is.Not.EqualTo(b));
+    }
+
+    [Test]
+    public void Equals_WithNullOrOtherType_ReturnsFalse()
+    {
+        var a = new LocationDetails(new Coordinates(52.0, 19.0));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(a.Equals((LocationDetails?)null), Is.False);
+            Assert.That(a.Equals((object?)null),          Is.False);
+            Assert.That(a.Equals(new Coordinates(52.0, 19.0)), Is.False);
+        });
+    }
+
+    [Test]
+    public void GetHashCode_WithSameValues_ReturnsSameHash()
+    {
+        var a = new LocationDetails(new Coordinates(52.0, 19.0), "Mazury", "Pisz", "Polana");
+        var b = new LocationDetails(new Coordinates(52.0, 19.0), "Mazury", "Pisz", "Polana");
+
+        Assert.That(a.GetHashCode(), Is.EqualTo(b.GetHashCode()));
+    }
 }

@@ -1,8 +1,11 @@
 import { useEffect, useState } from 'react';
 import { usersApi } from '../api/users';
+import { apiError } from '../api/errors';
+import { useAuth } from '../context/AuthContext';
 import { ROLE_COLOR } from '../constants';
 const ROLES = ['Viewer', 'Ranger', 'Admin'];
 export default function UsersPage() {
+    const { user: currentUser } = useAuth();
     const [users, setUsers] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
@@ -26,13 +29,14 @@ export default function UsersPage() {
         if (!role)
             return;
         setSaving((prev) => ({ ...prev, [userId]: true }));
+        setError(null);
         try {
             await usersApi.changeRole(userId, { role });
             setPendingRole((prev) => { const next = { ...prev }; delete next[userId]; return next; });
             loadUsers();
         }
-        catch {
-            setError('Failed to change role.');
+        catch (err) {
+            setError(apiError(err, 'Failed to change role.'));
         }
         finally {
             setSaving((prev) => ({ ...prev, [userId]: false }));
@@ -40,12 +44,13 @@ export default function UsersPage() {
     };
     const handleToggleStatus = async (userId, isActive) => {
         setTogglingStatus((prev) => ({ ...prev, [userId]: true }));
+        setError(null);
         try {
             isActive ? await usersApi.deactivate(userId) : await usersApi.activate(userId);
             loadUsers();
         }
-        catch {
-            setError('Failed to update user status.');
+        catch (err) {
+            setError(apiError(err, 'Failed to update user status.'));
         }
         finally {
             setTogglingStatus((prev) => ({ ...prev, [userId]: false }));
@@ -70,6 +75,7 @@ export default function UsersPage() {
                 const current = pendingRole[u.id] ?? u.role;
                 const isDirty = pendingRole[u.id] !== undefined && pendingRole[u.id] !== u.role;
                 const isSaving = saving[u.id] ?? false;
+                const isSelf = u.id === currentUser?.id;
                 return (<tr key={u.id} style={{ borderBottom: '1px solid #2a2a2a' }}>
                   <td style={{ padding: '8px 12px' }}>{u.firstName} {u.lastName}</td>
                   <td style={{ padding: '8px 12px', color: '#b3b3b3' }}>{u.email}</td>
@@ -92,7 +98,7 @@ export default function UsersPage() {
                   </td>
                   <td style={{ padding: '8px 12px' }}>
                     <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
-                      <select value={current} onChange={(e) => handleRoleChange(u.id, e.target.value)} style={{ padding: '4px 8px', borderRadius: '4px', border: '1px solid #3a3a3a', background: '#141414', color: '#e8e8e8' }}>
+                      <select value={current} disabled={isSelf} title={isSelf ? 'You cannot change your own role' : undefined} onChange={(e) => handleRoleChange(u.id, e.target.value)} style={{ padding: '4px 8px', borderRadius: '4px', border: '1px solid #3a3a3a', background: '#141414', color: '#e8e8e8' }}>
                         {ROLES.map((r) => <option key={r} value={r}>{r}</option>)}
                       </select>
                       {isDirty && (<button onClick={() => handleSaveRole(u.id)} disabled={isSaving} style={{
@@ -104,7 +110,7 @@ export default function UsersPage() {
                     </div>
                   </td>
                   <td style={{ padding: '8px 12px' }}>
-                    <button onClick={() => handleToggleStatus(u.id, u.isActive)} disabled={togglingStatus[u.id]} style={{
+                    {isSelf ? <span style={{ color: '#8f8f8f', fontSize: '0.85rem' }}>You</span> : (<button onClick={() => handleToggleStatus(u.id, u.isActive)} disabled={togglingStatus[u.id]} style={{
                         background: u.isActive ? 'transparent' : '#2d6a4f',
                         color: u.isActive ? '#f87171' : '#fff',
                         border: `1px solid ${u.isActive ? '#f87171' : '#2d6a4f'}`,
@@ -112,7 +118,7 @@ export default function UsersPage() {
                         whiteSpace: 'nowrap',
                     }}>
                       {togglingStatus[u.id] ? '…' : u.isActive ? 'Deactivate' : 'Activate'}
-                    </button>
+                    </button>)}
                   </td>
                 </tr>);
             })}

@@ -1,0 +1,12 @@
+{
+ "_opis": "Badane warianty zbioru testów regresyjnych (strategie zaproponowane w ocenie promotora). W0 zawiera wszystkie testy. Skład W1–W5 wyznacza buduj_warianty.py: wszystkie testy poziomów dominujących oraz minimalne uzupełnienie innymi poziomami, tak aby każdy wariant sprawdzał wszystkie wymagania. W6 wyznacza dobor_testow.py. lista_testow: ścieżka względem katalogu experiment; \"*\" w liście oznacza cały poziom.",
+ "warianty": {
+  "W0": {"nazwa": "referencyjny: pełny zbiór testów", "poziomy": ["unit", "integration", "api", "ui", "e2e"]},
+  "W1": {"nazwa": "dominacja testów jednostkowych i integracyjnych", "poziomy": ["unit", "integration", "api", "ui", "e2e"], "lista_testow": "warianty/W1.json"},
+  "W2": {"nazwa": "dominacja testów API", "poziomy": ["unit", "integration", "api", "ui", "e2e"], "lista_testow": "warianty/W2.json"},
+  "W3": {"nazwa": "dominacja testów UI i E2E", "poziomy": ["unit", "integration", "api", "ui", "e2e"], "lista_testow": "warianty/W3.json"},
+  "W4": {"nazwa": "klasyczna piramida testów", "poziomy": ["unit", "integration", "api", "ui", "e2e"], "lista_testow": "warianty/W4.json"},
+  "W5": {"nazwa": "zrównoważony udział testów API i UI", "poziomy": ["unit", "integration", "api", "ui", "e2e"], "lista_testow": "warianty/W5.json"},
+  "W6": {"nazwa": "strategia wyznaczona algorytmem na podstawie macierzy wykrywalności", "poziomy": ["unit", "integration", "api", "ui", "e2e"], "lista_testow": "wyniki/W6-testy.json"}
+ }
+}

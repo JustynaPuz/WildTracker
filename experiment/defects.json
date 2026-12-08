@@ -1,0 +1,1172 @@
+{
+ "categories": {
+  "BL": "Logika biznesowa",
+  "VAL": "Walidacja danych",
+  "DB": "Dostęp do bazy i trwałość danych",
+  "AUTH": "Uwierzytelnianie i autoryzacja",
+  "API": "Obsługa żądań i odpowiedzi API",
+  "FE": "Logika frontendu",
+  "UI": "Interfejs użytkownika",
+  "INT": "Integracja frontendu z backendem"
+ },
+ "defects": [
+  {
+   "id": "D-BL01",
+   "category": "BL",
+   "file": "Domain/Entities/SightingReport.cs",
+   "find": "        if (Status != ReportStatus.Pending)\n            throw new InvalidOperationException(\n                $\"Cannot approve",
+   "replace": "        if (Status == ReportStatus.Verified)\n            throw new InvalidOperationException(\n                $\"Cannot approve",
+   "description": "Zatwierdzenie jest możliwe także dla zgłoszeń odrzuconych i zamkniętych (zła reguła przejścia)",
+   "zhao": "logic-control",
+   "severity": "P",
+   "reqs": [
+    "F12"
+   ],
+   "layer": "domena"
+  },
+  {
+   "id": "D-BL02",
+   "category": "BL",
+   "file": "Domain/Entities/SightingReport.cs",
+   "find": "Status = ReportStatus.Verified;",
+   "replace": "Status = ReportStatus.Resolved;",
+   "description": "Zatwierdzenie ustawia status Resolved zamiast Verified",
+   "zhao": "data",
+   "severity": "P",
+   "reqs": [
+    "F12"
+   ],
+   "layer": "domena"
+  },
+  {
+   "id": "D-BL03",
+   "category": "BL",
+   "file": "Domain/Entities/SightingReport.cs",
+   "find": "Status = ReportStatus.Rejected;",
+   "replace": "Status = ReportStatus.Pending;",
+   "description": "Odrzucenie nie zmienia statusu zgłoszenia",
+   "zhao": "data",
+   "severity": "P",
+   "reqs": [
+    "F12"
+   ],
+   "layer": "domena"
+  },
+  {
+   "id": "D-BL04",
+   "category": "BL",
+   "file": "Domain/Entities/SightingReport.cs",
+   "find": "if (Status != ReportStatus.Verified)",
+   "replace": "if (Status == ReportStatus.Rejected)",
+   "description": "Zamknięcie jest możliwe dla zgłoszeń oczekujących (pominięcie weryfikacji)",
+   "zhao": "logic-control",
+   "severity": "P",
+   "reqs": [
+    "F12"
+   ],
+   "layer": "domena"
+  },
+  {
+   "id": "D-BL05",
+   "category": "BL",
+   "file": "Application/Services/SightingReportService.cs",
+   "find": "animal.LastSeenAtUtc >= observedAtUtc",
+   "replace": "animal.LastSeenAtUtc <= observedAtUtc",
+   "description": "Data ostatniej obserwacji zwierzęcia cofa się do starszych zgłoszeń zamiast przesuwać do przodu",
+   "zhao": "computation",
+   "severity": "D",
+   "reqs": [
+    "F08"
+   ],
+   "layer": "aplikacja"
+  },
+  {
+   "id": "D-BL06",
+   "category": "BL",
+   "file": "Application/Services/SightingReportService.cs",
+   "find": "        await _reportRepository.UpdateAsync(entity);\n\n        await RefreshLastSeenAsync(entity.AnimalId);",
+   "replace": "        await _reportRepository.UpdateAsync(entity);",
+   "description": "Edycja zgłoszenia nie aktualizuje daty ostatniej obserwacji zwierzęcia",
+   "zhao": "logic-control",
+   "severity": "D",
+   "reqs": [
+    "F08",
+    "F10"
+   ],
+   "layer": "aplikacja"
+  },
+  {
+   "id": "D-BL07",
+   "category": "BL",
+   "file": "Application/Services/AnimalService.cs",
+   "find": "var identifier = request.Identifier.Trim();",
+   "replace": "var identifier = request.Identifier;",
+   "description": "Sprawdzenie unikalności identyfikatora pomija przycinanie spacji (duplikat wykrywa dopiero indeks w bazie)",
+   "zhao": "data",
+   "severity": "D",
+   "reqs": [
+    "F05"
+   ],
+   "layer": "aplikacja"
+  },
+  {
+   "id": "D-BL08",
+   "category": "BL",
+   "file": "Application/Services/StatsService.cs",
+   "find": "TotalReports    = pending + verified + rejected + resolved,",
+   "replace": "TotalReports    = pending + verified + rejected,",
+   "description": "Łączna liczba zgłoszeń w statystykach pomija zgłoszenia zamknięte",
+   "zhao": "computation",
+   "severity": "D",
+   "reqs": [
+    "F15"
+   ],
+   "layer": "aplikacja"
+  },
+  {
+   "id": "D-BL09",
+   "category": "BL",
+   "file": "Application/Services/StatsService.cs",
+   "find": "Math.Clamp(months, 1, 36)",
+   "replace": "Math.Clamp(months, 1, 12)",
+   "description": "Statystyki miesięczne obcinają okno do 12 miesięcy zamiast 36",
+   "zhao": "computation",
+   "severity": "D",
+   "reqs": [
+    "F15"
+   ],
+   "layer": "aplikacja"
+  },
+  {
+   "id": "D-BL10",
+   "category": "BL",
+   "file": "Application/Services/UserService.cs",
+   "find": "user.Activate();",
+   "replace": "user.Deactivate();",
+   "description": "Aktywacja konta dezaktywuje użytkownika",
+   "zhao": "logic-control",
+   "severity": "P",
+   "reqs": [
+    "F17"
+   ],
+   "layer": "aplikacja"
+  },
+  {
+   "id": "D-VAL01",
+   "category": "VAL",
+   "file": "Domain/ValueObjects/Coordinates.cs",
+   "find": "if (latitude < -90 || latitude > 90)",
+   "replace": "if (latitude < -90 || latitude > 180)",
+   "description": "Domena akceptuje szerokość geograficzną do 180°",
+   "zhao": "logic-control",
+   "severity": "D",
+   "reqs": [
+    "F09",
+    "F10"
+   ],
+   "layer": "domena"
+  },
+  {
+   "id": "D-VAL02",
+   "category": "VAL",
+   "file": "Domain/ValueObjects/Coordinates.cs",
+   "find": "if (longitude < -180 || longitude > 180)",
+   "replace": "if (longitude < 0 || longitude > 180)",
+   "description": "Domena odrzuca poprawne ujemne długości geograficzne (półkula zachodnia)",
+   "zhao": "logic-control",
+   "severity": "P",
+   "reqs": [
+    "F09",
+    "F10"
+   ],
+   "layer": "domena"
+  },
+  {
+   "id": "D-VAL03",
+   "category": "VAL",
+   "file": "Application/Validators/SightingReportValidators.cs",
+   "find": "        RuleFor(x => x.AnimalId).NotEmpty();\n        // Delegate so DateTime.UtcNow is evaluated at validation time, not at startup\n        RuleFor(x => x.ObservedAtUtc).NotEmpty().LessThanOrEqualTo(_ => DateTime.UtcNow);",
+   "replace": "        RuleFor(x => x.AnimalId).NotEmpty();\n        // Delegate so DateTime.UtcNow is evaluated at validation time, not at startup\n        RuleFor(x => x.ObservedAtUtc).NotEmpty();",
+   "description": "Tworzenie zgłoszenia akceptuje datę obserwacji z przyszłości",
+   "zhao": "logic-control",
+   "severity": "D",
+   "reqs": [
+    "F09"
+   ],
+   "layer": "aplikacja"
+  },
+  {
+   "id": "D-VAL04",
+   "category": "VAL",
+   "file": "Application/Validators/SightingReportValidators.cs",
+   "find": "    public UpdateSightingReportValidator()\n    {\n        RuleFor(x => x.ObservedAtUtc).NotEmpty().LessThanOrEqualTo(_ => DateTime.UtcNow);",
+   "replace": "    public UpdateSightingReportValidator()\n    {\n        RuleFor(x => x.ObservedAtUtc).NotEmpty();",
+   "description": "Edycja zgłoszenia akceptuje datę obserwacji z przyszłości",
+   "zhao": "logic-control",
+   "severity": "D",
+   "reqs": [
+    "F10"
+   ],
+   "layer": "aplikacja"
+  },
+  {
+   "id": "D-VAL05",
+   "category": "VAL",
+   "file": "Application/Validators/AuthValidators.cs",
+   "find": "RuleFor(x => x.Password).NotEmpty().MinimumLength(8).MaximumLength(100);",
+   "replace": "RuleFor(x => x.Password).NotEmpty().MinimumLength(6).MaximumLength(100);",
+   "description": "Rejestracja akceptuje hasło krótsze niż 8 znaków",
+   "zhao": "data",
+   "severity": "P",
+   "reqs": [
+    "F01"
+   ],
+   "layer": "aplikacja"
+  },
+  {
+   "id": "D-VAL06",
+   "category": "VAL",
+   "file": "Application/Validators/AnimalValidators.cs",
+   "find": "RuleFor(x => x.Identifier).NotEmpty().MaximumLength(50);",
+   "replace": "RuleFor(x => x.Identifier).MaximumLength(50);",
+   "description": "Brak walidacji pustego identyfikatora zwierzęcia (błąd wychodzi dopiero z domeny jako 500)",
+   "zhao": "logic-control",
+   "severity": "D",
+   "reqs": [
+    "F05",
+    "N2"
+   ],
+   "layer": "aplikacja"
+  },
+  {
+   "id": "D-VAL07",
+   "category": "VAL",
+   "file": "Domain/ValueObjects/LocationDetails.cs",
+   "find": "Region         = DomainGuard.OptionalString(region,         nameof(region),         100);",
+   "replace": "Region         = DomainGuard.OptionalString(region,         nameof(region),         10);",
+   "description": "Domena ogranicza nazwę regionu do 10 znaków zamiast 100",
+   "zhao": "data",
+   "severity": "P",
+   "reqs": [
+    "F09",
+    "F10"
+   ],
+   "layer": "domena"
+  },
+  {
+   "id": "D-VAL08",
+   "category": "VAL",
+   "file": "Domain/Common/DomainGuard.cs",
+   "find": "        if (string.IsNullOrWhiteSpace(value))\n            throw",
+   "replace": "        if (string.IsNullOrEmpty(value))\n            throw",
+   "description": "Pola wymagane przyjmują wartości złożone z samych spacji",
+   "zhao": "logic-control",
+   "severity": "D",
+   "reqs": [
+    "F01",
+    "F05",
+    "F06",
+    "F14"
+   ],
+   "layer": "domena"
+  },
+  {
+   "id": "D-VAL09",
+   "category": "VAL",
+   "file": "Application/Validators/UserValidators.cs",
+   "find": "RuleFor(x => x.Role).IsInEnum();",
+   "replace": "RuleFor(x => x.Role).NotNull();",
+   "description": "Zmiana roli przyjmuje nieistniejącą wartość roli",
+   "zhao": "logic-control",
+   "severity": "P",
+   "reqs": [
+    "F17"
+   ],
+   "layer": "aplikacja"
+  },
+  {
+   "id": "D-VAL10",
+   "category": "VAL",
+   "file": "frontend/src/pages/RegisterPage.jsx",
+   "find": "if (form.password !== form.confirm) {",
+   "replace": "if (false && form.password !== form.confirm) {",
+   "description": "Formularz rejestracji nie sprawdza zgodności hasła i jego powtórzenia",
+   "zhao": "logic-control",
+   "severity": "D",
+   "reqs": [
+    "F01"
+   ],
+   "layer": "frontend"
+  },
+  {
+   "id": "D-DB01",
+   "category": "DB",
+   "file": "Infrastructure/Persistence/Repositories/AnimalRepository.cs",
+   "find": "query = query.Where(a => a.Name.ToLower().Contains(term) || a.Identifier.ToLower().Contains(term));",
+   "replace": "query = query.Where(a => a.Name.ToLower().Contains(term));",
+   "description": "Wyszukiwanie zwierząt pomija identyfikator",
+   "zhao": "logic-control",
+   "severity": "D",
+   "reqs": [
+    "F04"
+   ],
+   "layer": "infrastruktura"
+  },
+  {
+   "id": "D-DB02",
+   "category": "DB",
+   "file": "Infrastructure/Persistence/Repositories/AnimalRepository.cs",
+   "find": "            .OrderBy(a => a.Name)\n            .Skip",
+   "replace": "            .OrderByDescending(a => a.Name)\n            .Skip",
+   "description": "Wyniki wyszukiwania zwierząt w odwrotnej kolejności alfabetycznej",
+   "zhao": "data",
+   "severity": "D",
+   "reqs": [
+    "F04"
+   ],
+   "layer": "infrastruktura"
+  },
+  {
+   "id": "D-DB03",
+   "category": "DB",
+   "file": "Infrastructure/Persistence/Repositories/AnimalRepository.cs",
+   "find": ".Skip((filter.Page - 1) * filter.PageSize)",
+   "replace": ".Skip(filter.Page * filter.PageSize)",
+   "description": "Stronicowanie zwierząt pomija pierwszą stronę wyników (błąd o jeden)",
+   "zhao": "computation",
+   "severity": "P",
+   "reqs": [
+    "F04"
+   ],
+   "layer": "infrastruktura"
+  },
+  {
+   "id": "D-DB04",
+   "category": "DB",
+   "file": "Infrastructure/Persistence/Repositories/SightingReportRepository.cs",
+   "find": "query = query.Where(x => x.ObservedAtUtc <= filter.To);",
+   "replace": "query = query.Where(x => x.ObservedAtUtc < filter.To);",
+   "description": "Górna granica zakresu dat zgłoszeń jest wyłączna zamiast włącznej",
+   "zhao": "logic-control",
+   "severity": "D",
+   "reqs": [
+    "F11"
+   ],
+   "layer": "infrastruktura"
+  },
+  {
+   "id": "D-DB05",
+   "category": "DB",
+   "file": "Infrastructure/Persistence/Repositories/SightingReportRepository.cs",
+   "find": "query = query.Where(x => x.Status == filter.Status);",
+   "replace": "query = query.Where(x => x.Status == filter.Status || x.Status == WildTracker.Domain.Enums.ReportStatus.Pending);",
+   "description": "Filtr statusu zawsze dołącza zgłoszenia oczekujące",
+   "zhao": "logic-control",
+   "severity": "P",
+   "reqs": [
+    "F11",
+    "F16"
+   ],
+   "layer": "infrastruktura"
+  },
+  {
+   "id": "D-DB06",
+   "category": "DB",
+   "file": "Infrastructure/Persistence/Repositories/SightingReportRepository.cs",
+   "find": ".OrderByDescending(x => x.ObservedAtUtc)",
+   "replace": ".OrderBy(x => x.ObservedAtUtc)",
+   "description": "Zgłoszenia sortowane od najstarszych zamiast od najnowszych",
+   "zhao": "data",
+   "severity": "P",
+   "reqs": [
+    "F11",
+    "F15"
+   ],
+   "layer": "infrastruktura"
+  },
+  {
+   "id": "D-DB07",
+   "category": "DB",
+   "file": "Infrastructure/Persistence/Repositories/AppUserRepository.cs",
+   "find": "FirstOrDefaultAsync(u => u.Email == email.ToLowerInvariant())",
+   "replace": "FirstOrDefaultAsync(u => u.Email == email)",
+   "description": "Wyszukiwanie użytkownika po e-mailu rozróżnia wielkość liter (logowanie wielkimi literami nie działa)",
+   "zhao": "data",
+   "severity": "P",
+   "reqs": [
+    "F01",
+    "F02"
+   ],
+   "layer": "infrastruktura"
+  },
+  {
+   "id": "D-DB08",
+   "category": "DB",
+   "file": "Infrastructure/Persistence/Repositories/ObservationNoteRepository.cs",
+   "find": ".OrderBy(x => x.CreatedAtUtc)",
+   "replace": ".OrderByDescending(x => x.CreatedAtUtc)",
+   "description": "Notatki zwracane od najnowszych zamiast w kolejności dodania",
+   "zhao": "data",
+   "severity": "D",
+   "reqs": [
+    "F14"
+   ],
+   "layer": "infrastruktura"
+  },
+  {
+   "id": "D-DB09",
+   "category": "DB",
+   "file": "Infrastructure/Persistence/Configurations/SightingReportConfiguration.cs",
+   "find": ".OnDelete(DeleteBehavior.Cascade);",
+   "replace": ".OnDelete(DeleteBehavior.Restrict);",
+   "description": "Usunięcie zgłoszenia z notatkami kończy się błędem klucza obcego zamiast usunięciem notatek",
+   "zhao": "interface",
+   "severity": "P",
+   "reqs": [
+    "F13",
+    "F14",
+    "N3"
+   ],
+   "layer": "infrastruktura"
+  },
+  {
+   "id": "D-DB10",
+   "category": "DB",
+   "file": "Infrastructure/Persistence/Configurations/AnimalConfiguration.cs",
+   "find": "        builder.HasIndex(x => x.Identifier)\n            .IsUnique();",
+   "replace": "        builder.HasIndex(x => x.Identifier);",
+   "description": "Brak unikalnego indeksu na identyfikatorze zwierzęcia",
+   "zhao": "data",
+   "severity": "D",
+   "reqs": [
+    "F05",
+    "N3"
+   ],
+   "layer": "infrastruktura"
+  },
+  {
+   "id": "D-AUTH01",
+   "category": "AUTH",
+   "file": "Api/Controllers/SightingReportController.cs",
+   "find": "    [HttpDelete(\"{id:guid}\")]\n    [Authorize(Roles = \"Admin\")]",
+   "replace": "    [HttpDelete(\"{id:guid}\")]\n    [Authorize(Roles = \"Ranger,Admin\")]",
+   "description": "Ranger może usuwać zgłoszenia",
+   "zhao": "interface",
+   "severity": "K",
+   "reqs": [
+    "F13",
+    "N1"
+   ],
+   "layer": "API"
+  },
+  {
+   "id": "D-AUTH02",
+   "category": "AUTH",
+   "file": "Api/Controllers/AnimalController.cs",
+   "find": "    [HttpDelete(\"{id:guid}\")]\n    [Authorize(Roles = \"Admin\")]",
+   "replace": "    [HttpDelete(\"{id:guid}\")]\n    [Authorize(Roles = \"Ranger,Admin\")]",
+   "description": "Ranger może usuwać zwierzęta",
+   "zhao": "interface",
+   "severity": "K",
+   "reqs": [
+    "F07",
+    "N1"
+   ],
+   "layer": "API"
+  },
+  {
+   "id": "D-AUTH03",
+   "category": "AUTH",
+   "file": "Api/Controllers/ObservationNoteController.cs",
+   "find": "    [HttpDelete(\"{noteId:guid}\")]\n    [Authorize(Roles = \"Admin\")]",
+   "replace": "    [HttpDelete(\"{noteId:guid}\")]\n    [Authorize(Roles = \"Ranger,Admin\")]",
+   "description": "Ranger może usuwać notatki",
+   "zhao": "interface",
+   "severity": "K",
+   "reqs": [
+    "F14",
+    "N1"
+   ],
+   "layer": "API"
+  },
+  {
+   "id": "D-AUTH04",
+   "category": "AUTH",
+   "file": "Api/Controllers/SightingReportController.cs",
+   "find": "    [HttpPost]\n    [Authorize(Roles = \"Ranger,Admin\")]",
+   "replace": "    [HttpPost]\n    [Authorize]",
+   "description": "Viewer może tworzyć zgłoszenia",
+   "zhao": "interface",
+   "severity": "K",
+   "reqs": [
+    "F09",
+    "N1"
+   ],
+   "layer": "API"
+  },
+  {
+   "id": "D-AUTH05",
+   "category": "AUTH",
+   "file": "Api/Controllers/UsersController.cs",
+   "find": "[Authorize(Roles = \"Admin\")]",
+   "replace": "[Authorize]",
+   "description": "Każdy zalogowany użytkownik może zarządzać kontami i rolami",
+   "zhao": "interface",
+   "severity": "K",
+   "reqs": [
+    "F17",
+    "N1"
+   ],
+   "layer": "API"
+  },
+  {
+   "id": "D-AUTH06",
+   "category": "AUTH",
+   "file": "Application/Services/AuthService.cs",
+   "find": "if (!user.IsActive)",
+   "replace": "if (false && !user.IsActive)",
+   "description": "Dezaktywowany użytkownik może się zalogować",
+   "zhao": "logic-control",
+   "severity": "K",
+   "reqs": [
+    "F02",
+    "F17"
+   ],
+   "layer": "aplikacja"
+  },
+  {
+   "id": "D-AUTH07",
+   "category": "AUTH",
+   "file": "Application/Services/AuthService.cs",
+   "find": "if (!_passwordHasher.Verify(request.Password, user.PasswordHash))",
+   "replace": "if (!_passwordHasher.Verify(request.Password, user.PasswordHash) && user.Role.ToString() != \"Admin\")",
+   "description": "Konto administratora loguje się z dowolnym hasłem",
+   "zhao": "logic-control",
+   "severity": "K",
+   "reqs": [
+    "F02"
+   ],
+   "layer": "aplikacja"
+  },
+  {
+   "id": "D-AUTH08",
+   "category": "AUTH",
+   "file": "Api/Program.cs",
+   "find": "ValidateLifetime         = true,",
+   "replace": "ValidateLifetime         = false,",
+   "description": "API akceptuje wygasłe tokeny JWT",
+   "zhao": "logic-control",
+   "severity": "K",
+   "reqs": [
+    "F03"
+   ],
+   "layer": "API"
+  },
+  {
+   "id": "D-AUTH09",
+   "category": "AUTH",
+   "file": "Application/Services/AuthService.cs",
+   "find": "var user         = new AppUser(request.FirstName, request.LastName, request.Email, passwordHash);",
+   "replace": "var user         = new AppUser(request.FirstName, request.LastName, request.Email, passwordHash, WildTracker.Domain.Enums.UserRole.Ranger);",
+   "description": "Nowo zarejestrowane konto otrzymuje rolę Ranger zamiast Viewer",
+   "zhao": "data",
+   "severity": "K",
+   "reqs": [
+    "F01",
+    "N1"
+   ],
+   "layer": "aplikacja"
+  },
+  {
+   "id": "D-AUTH10",
+   "category": "AUTH",
+   "file": "frontend/src/components/AdminRoute.jsx",
+   "find": "user?.role === 'Admin' ?",
+   "replace": "user ?",
+   "description": "Strona zarządzania użytkownikami dostępna w interfejsie dla każdego zalogowanego",
+   "zhao": "logic-control",
+   "severity": "P",
+   "reqs": [
+    "F17",
+    "N1"
+   ],
+   "layer": "frontend"
+  },
+  {
+   "id": "D-API01",
+   "category": "API",
+   "file": "Api/Middleware/ExceptionHandlingMiddleware.cs",
+   "find": "await WriteProblemAsync(context, StatusCodes.Status404NotFound, ex.Message);",
+   "replace": "await WriteProblemAsync(context, StatusCodes.Status400BadRequest, ex.Message);",
+   "description": "Brak zasobu zwracany jako 400 zamiast 404",
+   "zhao": "interface",
+   "severity": "P",
+   "reqs": [
+    "N2"
+   ],
+   "layer": "API"
+  },
+  {
+   "id": "D-API02",
+   "category": "API",
+   "file": "Api/Middleware/ExceptionHandlingMiddleware.cs",
+   "find": "await WriteProblemAsync(context, StatusCodes.Status409Conflict, ex.Message);",
+   "replace": "await WriteProblemAsync(context, StatusCodes.Status400BadRequest, ex.Message);",
+   "description": "Konflikt (duplikat, niedozwolone przejście statusu) zwracany jako 400 zamiast 409",
+   "zhao": "interface",
+   "severity": "P",
+   "reqs": [
+    "N2",
+    "F05",
+    "F12"
+   ],
+   "layer": "API"
+  },
+  {
+   "id": "D-API03",
+   "category": "API",
+   "file": "Api/Middleware/ExceptionHandlingMiddleware.cs",
+   "find": "context.Response.StatusCode = StatusCodes.Status400BadRequest;",
+   "replace": "context.Response.StatusCode = StatusCodes.Status422UnprocessableEntity;",
+   "description": "Błędy walidacji zwracane z kodem 422 zamiast 400",
+   "zhao": "interface",
+   "severity": "D",
+   "reqs": [
+    "N2"
+   ],
+   "layer": "API"
+  },
+  {
+   "id": "D-API04",
+   "category": "API",
+   "file": "Api/Controllers/AnimalController.cs",
+   "find": "return CreatedAtAction(nameof(Get), new { id = dto.Id }, WithLinks(dto));",
+   "replace": "return Ok(WithLinks(dto));",
+   "description": "Utworzenie zwierzęcia zwraca 200 bez nagłówka Location zamiast 201",
+   "zhao": "interface",
+   "severity": "D",
+   "reqs": [
+    "F05",
+    "N2"
+   ],
+   "layer": "API"
+  },
+  {
+   "id": "D-API05",
+   "category": "API",
+   "file": "Api/Controllers/SightingReportController.cs",
+   "find": "if (dto.Status == ReportStatus.Verified && SightingReport.TypeRequiresAction(dto.ReportType))\n            links.Add(MakeLink(\"resolve\"",
+   "replace": "if (dto.Status == ReportStatus.Pending && SightingReport.TypeRequiresAction(dto.ReportType))\n            links.Add(MakeLink(\"resolve\"",
+   "description": "Link HATEOAS \"resolve\" oferowany dla zgłoszeń oczekujących zamiast zatwierdzonych",
+   "zhao": "interface",
+   "severity": "D",
+   "reqs": [
+    "F12",
+    "N2"
+   ],
+   "layer": "API"
+  },
+  {
+   "id": "D-API06",
+   "category": "API",
+   "file": "Api/Controllers/SightingReportController.cs",
+   "find": "if (page < totalPages) links.Add(PageLink(\"next\", page + 1, req));",
+   "replace": "if (page < totalPages) links.Add(PageLink(\"next\", page + 2, req));",
+   "description": "Link do następnej strony zgłoszeń przeskakuje jedną stronę",
+   "zhao": "computation",
+   "severity": "D",
+   "reqs": [
+    "F11",
+    "N2"
+   ],
+   "layer": "API"
+  },
+  {
+   "id": "D-API07",
+   "category": "API",
+   "file": "Api/Controllers/AnimalController.cs",
+   "find": "Guid id, [FromQuery] int limit = 50)",
+   "replace": "Guid id, [FromQuery] int limit = 1)",
+   "description": "Trasa ruchu zwierzęcia domyślnie zwraca tylko jedną obserwację",
+   "zhao": "data",
+   "severity": "P",
+   "reqs": [
+    "F08"
+   ],
+   "layer": "API"
+  },
+  {
+   "id": "D-API08",
+   "category": "API",
+   "file": "Api/Controllers/StatsController.cs",
+   "find": "var items = await _service.GetByMonthAsync(months);",
+   "replace": "var items = await _service.GetByMonthAsync(12);",
+   "description": "Parametr months w statystykach miesięcznych jest ignorowany",
+   "zhao": "interface",
+   "severity": "D",
+   "reqs": [
+    "F15"
+   ],
+   "layer": "API"
+  },
+  {
+   "id": "D-API09",
+   "category": "API",
+   "file": "Application/Services/SightingReportService.cs",
+   "find": "            Page       = filter.Page,\n            PageSize   = filter.PageSize,",
+   "replace": "            Page       = request.Page,\n            PageSize   = request.PageSize,",
+   "description": "Metadane stronicowania zgłoszeń podają surowe zamiast znormalizowanych wartości strony",
+   "zhao": "interface",
+   "severity": "D",
+   "reqs": [
+    "F11",
+    "N2"
+   ],
+   "layer": "aplikacja"
+  },
+  {
+   "id": "D-API10",
+   "category": "API",
+   "file": "Application/Mappers/SightingReportMapper.cs",
+   "find": "            ForestDistrict = entity.Location.ForestDistrict,\n        },",
+   "replace": "            ForestDistrict = null,\n        },",
+   "description": "Odpowiedź API zgłoszenia nie zawiera nadleśnictwa",
+   "zhao": "data",
+   "severity": "D",
+   "reqs": [
+    "F09",
+    "F11"
+   ],
+   "layer": "aplikacja"
+  },
+  {
+   "id": "D-FE01",
+   "category": "FE",
+   "file": "frontend/src/pages/ReportsPage.jsx",
+   "find": "const canWrite = user?.role === 'Ranger' || user?.role === 'Admin';",
+   "replace": "const canWrite = !!user;",
+   "description": "Widok zgłoszeń traktuje Viewera jak użytkownika z prawem zapisu",
+   "zhao": "logic-control",
+   "severity": "P",
+   "reqs": [
+    "N1",
+    "F09",
+    "F10",
+    "F12"
+   ],
+   "layer": "frontend"
+  },
+  {
+   "id": "D-FE02",
+   "category": "FE",
+   "file": "frontend/src/pages/AnimalsPage.jsx",
+   "find": "const isAdmin = user?.role === 'Admin';",
+   "replace": "const isAdmin = user?.role === 'Admin' || user?.role === 'Ranger';",
+   "description": "Widok zwierząt traktuje Rangera jak administratora",
+   "zhao": "logic-control",
+   "severity": "P",
+   "reqs": [
+    "N1",
+    "F07"
+   ],
+   "layer": "frontend"
+  },
+  {
+   "id": "D-FE03",
+   "category": "FE",
+   "file": "frontend/src/pages/ReportsPage.jsx",
+   "find": "new Date(`${filterTo}T23:59:59`)",
+   "replace": "new Date(`${filterTo}T00:00:00`)",
+   "description": "Filtr „do daty” pomija zgłoszenia z ostatniego dnia zakresu",
+   "zhao": "computation",
+   "severity": "D",
+   "reqs": [
+    "F11"
+   ],
+   "layer": "frontend"
+  },
+  {
+   "id": "D-FE04",
+   "category": "FE",
+   "file": "frontend/src/pages/ReportsPage.jsx",
+   "find": "onChange={(e) => { setFilterStatus(e.target.value); setPage(1); }}",
+   "replace": "onChange={(e) => { setFilterStatus(e.target.value); }}",
+   "description": "Zmiana filtra statusu nie wraca do pierwszej strony wyników",
+   "zhao": "logic-control",
+   "severity": "D",
+   "reqs": [
+    "F11"
+   ],
+   "layer": "frontend"
+  },
+  {
+   "id": "D-FE05",
+   "category": "FE",
+   "file": "frontend/src/pages/ReportsPage.jsx",
+   "find": "const totalPages = Math.ceil(total / PAGE_SIZE);",
+   "replace": "const totalPages = Math.floor(total / PAGE_SIZE);",
+   "description": "Liczba stron zgłoszeń zaokrąglana w dół (ostatnia niepełna strona niedostępna)",
+   "zhao": "computation",
+   "severity": "P",
+   "reqs": [
+    "F11"
+   ],
+   "layer": "frontend"
+  },
+  {
+   "id": "D-FE06",
+   "category": "FE",
+   "file": "frontend/src/pages/AnimalsPage.jsx",
+   "find": "healthStatus: filterHealth || undefined,",
+   "replace": "healthStatus: undefined,",
+   "description": "Filtr stanu zdrowia zwierząt jest ignorowany",
+   "zhao": "logic-control",
+   "severity": "P",
+   "reqs": [
+    "F04"
+   ],
+   "layer": "frontend"
+  },
+  {
+   "id": "D-FE07",
+   "category": "FE",
+   "file": "frontend/src/pages/MapPage.jsx",
+   "find": "status: filterStatus || undefined,",
+   "replace": "status: undefined,",
+   "description": "Filtr statusu na mapie jest ignorowany",
+   "zhao": "logic-control",
+   "severity": "P",
+   "reqs": [
+    "F16"
+   ],
+   "layer": "frontend"
+  },
+  {
+   "id": "D-FE08",
+   "category": "FE",
+   "file": "frontend/src/pages/DashboardPage.jsx",
+   "find": "reportsApi.search({ page: 1, pageSize: 5 }),",
+   "replace": "reportsApi.search({ page: 2, pageSize: 5 }),",
+   "description": "Pulpit pokazuje drugą zamiast pierwszej piątki ostatnich obserwacji",
+   "zhao": "computation",
+   "severity": "D",
+   "reqs": [
+    "F15"
+   ],
+   "layer": "frontend"
+  },
+  {
+   "id": "D-FE09",
+   "category": "FE",
+   "file": "frontend/src/context/AuthContext.jsx",
+   "find": "        localStorage.removeItem(TOKEN_KEY);\n        localStorage.removeItem(USER_KEY);\n        setUser(null);",
+   "replace": "        localStorage.removeItem(USER_KEY);\n        setUser(null);",
+   "description": "Wylogowanie nie usuwa tokenu z pamięci przeglądarki",
+   "zhao": "data",
+   "severity": "K",
+   "reqs": [
+    "F02"
+   ],
+   "layer": "frontend"
+  },
+  {
+   "id": "D-FE10",
+   "category": "FE",
+   "file": "frontend/src/pages/AnimalsPage.jsx",
+   "find": "                description: editForm.description || undefined,",
+   "replace": "                description: undefined,",
+   "description": "Zapis edycji zwierzęcia kasuje jego opis",
+   "zhao": "data",
+   "severity": "P",
+   "reqs": [
+    "F06"
+   ],
+   "layer": "frontend"
+  },
+  {
+   "id": "D-UI01",
+   "category": "UI",
+   "file": "frontend/src/pages/ReportsPage.jsx",
+   "find": "{canWrite && r.status === 'Pending' && (<>",
+   "replace": "{canWrite && r.status !== 'Resolved' && (<>",
+   "description": "Przyciski Approve/Reject widoczne także dla zgłoszeń zatwierdzonych i odrzuconych",
+   "zhao": "logic-control",
+   "severity": "D",
+   "reqs": [
+    "F12"
+   ],
+   "layer": "frontend"
+  },
+  {
+   "id": "D-UI02",
+   "category": "UI",
+   "file": "frontend/src/pages/ReportsPage.jsx",
+   "find": "{canWrite && r.status === 'Verified' && ACTION_REPORT_TYPES.includes(r.reportType) && (<button",
+   "replace": "{canWrite && r.status === 'Resolved' && ACTION_REPORT_TYPES.includes(r.reportType) && (<button",
+   "description": "Przycisk Resolve nie pojawia się dla zgłoszeń zatwierdzonych",
+   "zhao": "logic-control",
+   "severity": "P",
+   "reqs": [
+    "F12"
+   ],
+   "layer": "frontend"
+  },
+  {
+   "id": "D-UI03",
+   "category": "UI",
+   "file": "frontend/src/pages/ReportsPage.jsx",
+   "find": "{isAdmin && <button onClick={() => handleDeleteNote(r.id, n.id)}",
+   "replace": "{canWrite && <button onClick={() => handleDeleteNote(r.id, n.id)}",
+   "description": "Przycisk usuwania notatki widoczny dla Rangera",
+   "zhao": "logic-control",
+   "severity": "D",
+   "reqs": [
+    "F14",
+    "N1"
+   ],
+   "layer": "frontend"
+  },
+  {
+   "id": "D-UI04",
+   "category": "UI",
+   "file": "frontend/src/pages/ReportsPage.jsx",
+   "find": "{canWrite && (<div style={{ display: 'flex', gap: '8px', marginTop: '8px' }}>",
+   "replace": "{(<div style={{ display: 'flex', gap: '8px', marginTop: '8px' }}>",
+   "description": "Pole dodawania notatki widoczne dla Viewera",
+   "zhao": "logic-control",
+   "severity": "D",
+   "reqs": [
+    "F14",
+    "N1"
+   ],
+   "layer": "frontend"
+  },
+  {
+   "id": "D-UI05",
+   "category": "UI",
+   "file": "frontend/src/pages/ReportsPage.jsx",
+   "find": "const animalName = (id) => animals.find((a) => a.id === id)?.name ?? id.slice(0, 8);",
+   "replace": "const animalName = (id) => animals.find((a) => a.id === id)?.identifier ?? id.slice(0, 8);",
+   "description": "Lista zgłoszeń pokazuje identyfikator zamiast nazwy zwierzęcia",
+   "zhao": "data",
+   "severity": "D",
+   "reqs": [
+    "F11"
+   ],
+   "layer": "frontend"
+  },
+  {
+   "id": "D-UI06",
+   "category": "UI",
+   "file": "frontend/src/components/Layout.jsx",
+   "find": "{user?.role === 'Admin' && (",
+   "replace": "{user && (",
+   "description": "Link „Users” w menu widoczny dla wszystkich ról",
+   "zhao": "logic-control",
+   "severity": "D",
+   "reqs": [
+    "F17",
+    "N1"
+   ],
+   "layer": "frontend"
+  },
+  {
+   "id": "D-UI07",
+   "category": "UI",
+   "file": "frontend/src/pages/StatsPage.jsx",
+   "find": "<Card label=\"Pending\" value={summary.pendingReports}",
+   "replace": "<Card label=\"Pending\" value={summary.verifiedReports}",
+   "description": "Karta „Pending” w statystykach pokazuje liczbę zatwierdzonych zgłoszeń",
+   "zhao": "data",
+   "severity": "D",
+   "reqs": [
+    "F15"
+   ],
+   "layer": "frontend"
+  },
+  {
+   "id": "D-UI08",
+   "category": "UI",
+   "file": "frontend/src/pages/AnimalsPage.jsx",
+   "find": "{isAdmin && (<button onClick={() => handleDelete(a.id)}",
+   "replace": "{canWrite && (<button onClick={() => handleDelete(a.id)}",
+   "description": "Przycisk usuwania zwierzęcia widoczny dla Rangera",
+   "zhao": "logic-control",
+   "severity": "D",
+   "reqs": [
+    "F07",
+    "N1"
+   ],
+   "layer": "frontend"
+  },
+  {
+   "id": "D-UI09",
+   "category": "UI",
+   "file": "frontend/src/pages/UsersPage.jsx",
+   "find": "{u.isActive ? 'Active' : 'Inactive'}",
+   "replace": "{u.isActive ? 'Inactive' : 'Active'}",
+   "description": "Status konta w panelu użytkowników wyświetlany odwrotnie",
+   "zhao": "logic-control",
+   "severity": "P",
+   "reqs": [
+    "F17"
+   ],
+   "layer": "frontend"
+  },
+  {
+   "id": "D-UI10",
+   "category": "UI",
+   "file": "frontend/src/components/Layout.jsx",
+   "find": "({user?.role})",
+   "replace": "({user?.firstName})",
+   "description": "Nagłówek pokazuje imię zamiast roli zalogowanego użytkownika",
+   "zhao": "data",
+   "severity": "D",
+   "reqs": [
+    "F02"
+   ],
+   "layer": "frontend"
+  },
+  {
+   "id": "D-INT01",
+   "category": "INT",
+   "file": "frontend/src/api/reports.js",
+   "find": "approve: (id) => client.post(`/reports/${id}/approve`),",
+   "replace": "approve: (id) => client.post(`/reports/${id}/approved`),",
+   "description": "Frontend wywołuje nieistniejący punkt końcowy zatwierdzania",
+   "zhao": "interface",
+   "severity": "P",
+   "reqs": [
+    "F12"
+   ],
+   "layer": "integracja"
+  },
+  {
+   "id": "D-INT02",
+   "category": "INT",
+   "file": "frontend/src/api/notes.js",
+   "find": "update: (reportId, noteId, request) => client.put(",
+   "replace": "update: (reportId, noteId, request) => client.post(",
+   "description": "Edycja notatki wysyła POST zamiast PUT",
+   "zhao": "interface",
+   "severity": "P",
+   "reqs": [
+    "F14"
+   ],
+   "layer": "integracja"
+  },
+  {
+   "id": "D-INT03",
+   "category": "INT",
+   "file": "frontend/src/api/animals.js",
+   "find": "client.get(`/animals/${id}/movement`",
+   "replace": "client.get(`/animals/${id}/movements`",
+   "description": "Trasa ruchu pobierana ze złego adresu",
+   "zhao": "interface",
+   "severity": "P",
+   "reqs": [
+    "F08"
+   ],
+   "layer": "integracja"
+  },
+  {
+   "id": "D-INT04",
+   "category": "INT",
+   "file": "frontend/src/api/client.js",
+   "find": "config.headers.Authorization = `Bearer ${token}`;",
+   "replace": "config.headers.Authorization = token;",
+   "description": "Nagłówek Authorization bez schematu Bearer",
+   "zhao": "interface",
+   "severity": "K",
+   "reqs": [
+    "F02",
+    "F03"
+   ],
+   "layer": "integracja"
+  },
+  {
+   "id": "D-INT05",
+   "category": "INT",
+   "file": "frontend/src/pages/ReportsPage.jsx",
+   "find": "observedAtUtc: new Date(form.observedAtUtc).toISOString(),",
+   "replace": "observedAtUtc: form.observedAtUtc,",
+   "description": "Czas obserwacji wysyłany jako czas lokalny bez strefy (przesunięcie o różnicę stref; zależne od strefy czasowej środowiska)",
+   "zhao": "data",
+   "severity": "P",
+   "reqs": [
+    "F09"
+   ],
+   "layer": "integracja"
+  },
+  {
+   "id": "D-INT06",
+   "category": "INT",
+   "file": "frontend/src/pages/UsersPage.jsx",
+   "find": "await usersApi.changeRole(userId, { role });",
+   "replace": "await usersApi.changeRole(userId, { newRole: role });",
+   "description": "Zmiana roli wysyła pole o złej nazwie (rola nie jest zmieniana zgodnie z wyborem)",
+   "zhao": "interface",
+   "severity": "P",
+   "reqs": [
+    "F17"
+   ],
+   "layer": "integracja"
+  },
+  {
+   "id": "D-INT07",
+   "category": "INT",
+   "file": "frontend/src/pages/ReportsPage.jsx",
+   "find": "animalSearchTerm: filterAnimalTerm || undefined,",
+   "replace": "searchTerm: filterAnimalTerm || undefined,",
+   "description": "Wyszukiwanie zgłoszeń po zwierzęciu wysyła parametr, którego API nie zna",
+   "zhao": "interface",
+   "severity": "P",
+   "reqs": [
+    "F11"
+   ],
+   "layer": "integracja"
+  },
+  {
+   "id": "D-INT08",
+   "category": "INT",
+   "file": "frontend/src/pages/AnimalsPage.jsx",
+   "find": "pageSize: PAGE_SIZE,",
+   "replace": "size: PAGE_SIZE,",
+   "description": "Lista zwierząt wysyła parametr rozmiaru strony pod złą nazwą (niezgodne stronicowanie)",
+   "zhao": "interface",
+   "severity": "D",
+   "reqs": [
+    "F04"
+   ],
+   "layer": "integracja"
+  },
+  {
+   "id": "D-INT09",
+   "category": "INT",
+   "file": "frontend/src/api/stats.js",
+   "find": "getBySpecies: () => client.get('/stats/by-species').then((r) => r.data.items),",
+   "replace": "getBySpecies: () => client.get('/stats/by-species').then((r) => r.data),",
+   "description": "Frontend odczytuje statystyki wg gatunku ze złego pola odpowiedzi",
+   "zhao": "interface",
+   "severity": "P",
+   "reqs": [
+    "F15"
+   ],
+   "layer": "integracja"
+  },
+  {
+   "id": "D-INT10",
+   "category": "INT",
+   "file": "frontend/src/api/client.js",
+   "find": "if (error.response?.status === 401 && !isAuthEndpoint) {",
+   "replace": "if (error.response?.status === 403 && !isAuthEndpoint) {",
+   "description": "Wygasła lub nieważna sesja (401) nie przekierowuje do logowania",
+   "zhao": "interface",
+   "severity": "P",
+   "reqs": [
+    "F03"
+   ],
+   "layer": "integracja"
+  }
+ ]
+}

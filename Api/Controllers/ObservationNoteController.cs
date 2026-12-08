@@ -39,7 +39,6 @@ public class ObservationNoteController : ApiControllerBase
     public async Task<ActionResult<ObservationNoteDto>> GetById(Guid reportId, Guid noteId)
     {
         var dto = await _service.GetByIdAsync(reportId, noteId);
-        if (dto is null) return NotFound();
         return Ok(WithLinks(dto, reportId));
     }
 
