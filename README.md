@@ -25,7 +25,7 @@ WildTracker lets users:
 ### Backend
 - **.NET (C#)** — ASP.NET Core Web API  
 - **PostgreSQL**
-- **Entity Framework Core** + migrations
+- **Entity Framework Core** (schema created on startup with `EnsureCreated`; no migrations yet)
 - **JWT authentication** + role-based access control (RBAC)
 - **OpenAPI** document with **Scalar** UI for API documentation
 
@@ -48,7 +48,7 @@ WildTracker lets users:
 WildTracker is designed to be close to what you see in commercial projects:
 - separate frontend + backend,
 - authentication and permissions,
-- database migrations,
+- a database schema created and seeded automatically on startup,
 - repeatable environment with Docker,
 - automated tests executed in CI/CD.
 

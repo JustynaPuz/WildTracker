@@ -46,10 +46,14 @@ public class ReportsRbacTests : ApiTestBase
     {
         var animal = await Given.AnimalAsync();
         var client = await As(role);
+        var admin  = await As(UserRole.Admin);
 
         var response = await client.Reports.CreateAsync(new CreateSightingReportRequestBuilder().ForAnimal(animal.Id).Build());
 
         ApiAssert.Status(response, expected);
+        var stored = (await admin.Reports.SearchAsync(new SightingReportSearchRequest { AnimalId = animal.Id })).Body.Items;
+        Assert.That(stored, Has.Count.EqualTo(ApiAssert.IsSuccess(expected) ? 1 : 0),
+            "an allowed caller creates the report, a forbidden one must not");
     }
 
     [TestCase(null,            HttpStatusCode.Unauthorized)]
@@ -60,10 +64,13 @@ public class ReportsRbacTests : ApiTestBase
     {
         var report = await Given.ReportAsync(ReportStatus.Pending);
         var client = await As(role);
+        var admin  = await As(UserRole.Admin);
 
         var response = await client.Reports.ApproveAsync(report.Id);
 
         ApiAssert.Status(response, expected);
+        Assert.That((await admin.Reports.GetAsync(report.Id)).Body.Status,
+            Is.EqualTo(ApiAssert.IsSuccess(expected) ? ReportStatus.Verified : ReportStatus.Pending));
     }
 
     [TestCase(null,            HttpStatusCode.Unauthorized)]
@@ -74,10 +81,47 @@ public class ReportsRbacTests : ApiTestBase
     {
         var report = await Given.ReportAsync();
         var client = await As(role);
+        var admin  = await As(UserRole.Admin);
 
         var response = await client.Reports.DeleteAsync(report.Id);
 
         ApiAssert.Status(response, expected);
+        ApiAssert.Status(await admin.Reports.GetAsync(report.Id),
+            ApiAssert.IsSuccess(expected) ? HttpStatusCode.NotFound : HttpStatusCode.OK);
+    }
+
+    [TestCase(null,            HttpStatusCode.Unauthorized)]
+    [TestCase(UserRole.Viewer, HttpStatusCode.Forbidden)]
+    [TestCase(UserRole.Ranger, HttpStatusCode.OK)]
+    [TestCase(UserRole.Admin,  HttpStatusCode.OK)]
+    public async Task Reject(UserRole? role, HttpStatusCode expected)
+    {
+        var report = await Given.ReportAsync(ReportStatus.Pending);
+        var client = await As(role);
+        var admin  = await As(UserRole.Admin);
+
+        var response = await client.Reports.RejectAsync(report.Id);
+
+        ApiAssert.Status(response, expected);
+        Assert.That((await admin.Reports.GetAsync(report.Id)).Body.Status,
+            Is.EqualTo(ApiAssert.IsSuccess(expected) ? ReportStatus.Rejected : ReportStatus.Pending));
+    }
+
+    [TestCase(null,            HttpStatusCode.Unauthorized)]
+    [TestCase(UserRole.Viewer, HttpStatusCode.Forbidden)]
+    [TestCase(UserRole.Ranger, HttpStatusCode.OK)]
+    [TestCase(UserRole.Admin,  HttpStatusCode.OK)]
+    public async Task Resolve(UserRole? role, HttpStatusCode expected)
+    {
+        var report = await Given.ReportAsync(ReportStatus.Verified, b => b.WithReportType(ReportType.Injury));
+        var client = await As(role);
+        var admin  = await As(UserRole.Admin);
+
+        var response = await client.Reports.ResolveAsync(report.Id);
+
+        ApiAssert.Status(response, expected);
+        Assert.That((await admin.Reports.GetAsync(report.Id)).Body.Status,
+            Is.EqualTo(ApiAssert.IsSuccess(expected) ? ReportStatus.Resolved : ReportStatus.Verified));
     }
 
     [Test]

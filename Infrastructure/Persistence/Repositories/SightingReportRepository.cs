@@ -15,10 +15,10 @@ public class SightingReportRepository : ISightingReportRepository
         _context = context;
     }
 
-    public async Task<SightingReport?> GetByIdAsync(Guid id)
-        => await _context.SightingReports.FindAsync(id);
+    public async Task<SightingReport?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
+        => await _context.SightingReports.FindAsync([id], cancellationToken);
 
-    public async Task<(IReadOnlyList<SightingReport> Items, int TotalCount)> SearchAsync(SightingReportFilter filter)
+    public async Task<(IReadOnlyList<SightingReport> Items, int TotalCount)> SearchAsync(SightingReportFilter filter, CancellationToken cancellationToken = default)
     {
         var query = _context.SightingReports.AsNoTracking().AsQueryable();
 
@@ -53,37 +53,50 @@ public class SightingReportRepository : ISightingReportRepository
         if (filter.To.HasValue)
             query = query.Where(x => x.ObservedAtUtc <= filter.To);
 
-        var total = await query.CountAsync();
+        var total = await query.CountAsync(cancellationToken);
 
         var items = await query
             .OrderByDescending(x => x.ObservedAtUtc)
             .Skip((filter.Page - 1) * filter.PageSize)
             .Take(filter.PageSize)
-            .ToListAsync();
+            .ToListAsync(cancellationToken);
 
         return (items, total);
     }
 
-    public Task<DateTime?> GetLatestObservedAtAsync(Guid animalId)
+    public Task<int> CountByAnimalAsync(Guid animalId, CancellationToken cancellationToken = default)
+        => _context.SightingReports.CountAsync(x => x.AnimalId == animalId, cancellationToken);
+
+    public async Task<IReadOnlyList<SightingReport>> GetLatestByAnimalAsync(Guid animalId, int limit, CancellationToken cancellationToken = default)
+        => await _context.SightingReports
+            .AsNoTracking()
+            .Where(x => x.AnimalId == animalId && x.Status != ReportStatus.Rejected)
+            .OrderByDescending(x => x.ObservedAtUtc)
+            .Take(limit)
+            .ToListAsync(cancellationToken);
+
+    public Task<DateTime?> GetLatestObservedAtAsync(Guid animalId, CancellationToken cancellationToken = default)
         => _context.SightingReports
             .Where(x => x.AnimalId == animalId && x.Status != ReportStatus.Rejected)
-            .MaxAsync(x => (DateTime?)x.ObservedAtUtc);
+            .MaxAsync(x => (DateTime?)x.ObservedAtUtc, cancellationToken);
 
-    public async Task AddAsync(SightingReport entity)
+    public async Task AddAsync(SightingReport entity, CancellationToken cancellationToken = default)
     {
-        await _context.SightingReports.AddAsync(entity);
-        await _context.SaveChangesAsync();
+        await _context.SightingReports.AddAsync(entity, cancellationToken);
+        await _context.SaveChangesAsync(cancellationToken);
     }
 
-    public async Task UpdateAsync(SightingReport entity)
+    public async Task UpdateAsync(SightingReport entity, CancellationToken cancellationToken = default)
     {
-        _context.SightingReports.Update(entity);
-        await _context.SaveChangesAsync();
+        if (_context.Entry(entity).State == EntityState.Detached)
+            _context.SightingReports.Update(entity);
+
+        await _context.SaveChangesAsync(cancellationToken);
     }
 
-    public async Task DeleteAsync(SightingReport entity)
+    public async Task DeleteAsync(SightingReport entity, CancellationToken cancellationToken = default)
     {
         _context.SightingReports.Remove(entity);
-        await _context.SaveChangesAsync();
+        await _context.SaveChangesAsync(cancellationToken);
     }
 }

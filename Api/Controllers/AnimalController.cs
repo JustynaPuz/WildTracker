@@ -5,7 +5,7 @@ using WildTracker.Contracts.Common;
 using WildTracker.Contracts.DTOs;
 using WildTracker.Contracts.Requests;
 
-namespace WildTracker.API.Controllers;
+namespace WildTracker.Api.Controllers;
 
 [Route("api/animals")]
 [Authorize]
@@ -17,9 +17,9 @@ public class AnimalController : ApiControllerBase
 
     [HttpGet]
     [ProducesResponseType(typeof(CollectionResponse<AnimalDto>), StatusCodes.Status200OK)]
-    public async Task<ActionResult<CollectionResponse<AnimalDto>>> GetAll()
+    public async Task<ActionResult<CollectionResponse<AnimalDto>>> GetAll(CancellationToken cancellationToken)
     {
-        var animals = await _service.GetAllAsync();
+        var animals = await _service.GetAllAsync(cancellationToken);
         return Ok(new CollectionResponse<AnimalDto>
         {
             Items = animals.Select(WithLinks).ToList(),
@@ -34,22 +34,22 @@ public class AnimalController : ApiControllerBase
 
     [HttpGet("search")]
     [ProducesResponseType(typeof(PagedResult<AnimalDto>), StatusCodes.Status200OK)]
-    public async Task<ActionResult<PagedResult<AnimalDto>>> Search([FromQuery] AnimalSearchRequest request)
+    public async Task<ActionResult<PagedResult<AnimalDto>>> Search([FromQuery] AnimalSearchRequest request, CancellationToken cancellationToken)
     {
-        var result = await _service.SearchAsync(request);
+        var result = await _service.SearchAsync(request, cancellationToken);
         return Ok(result with
         {
             Items = result.Items.Select(WithLinks).ToList(),
-            Links = PaginationLinks(result.Page, result.TotalPages, request),
+            Links = BuildPaginationLinks(result.Page, result.TotalPages, (rel, page) => PageLink(rel, page, request)),
         });
     }
 
     [HttpGet("{id:guid}")]
     [ProducesResponseType(typeof(AnimalDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<ActionResult<AnimalDto>> Get(Guid id)
+    public async Task<ActionResult<AnimalDto>> Get(Guid id, CancellationToken cancellationToken)
     {
-        var dto = await _service.GetByIdAsync(id);
+        var dto = await _service.GetByIdAsync(id, cancellationToken);
         return Ok(WithLinks(dto));
     }
 
@@ -57,9 +57,9 @@ public class AnimalController : ApiControllerBase
     [Authorize(Roles = "Ranger,Admin")]
     [ProducesResponseType(typeof(AnimalDto), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    public async Task<ActionResult<AnimalDto>> Create(CreateAnimalRequest request)
+    public async Task<ActionResult<AnimalDto>> Create(CreateAnimalRequest request, CancellationToken cancellationToken)
     {
-        var dto = await _service.CreateAsync(request);
+        var dto = await _service.CreateAsync(request, cancellationToken);
         return CreatedAtAction(nameof(Get), new { id = dto.Id }, WithLinks(dto));
     }
 
@@ -68,9 +68,9 @@ public class AnimalController : ApiControllerBase
     [ProducesResponseType(typeof(AnimalDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<ActionResult<AnimalDto>> Update(Guid id, UpdateAnimalRequest request)
+    public async Task<ActionResult<AnimalDto>> Update(Guid id, UpdateAnimalRequest request, CancellationToken cancellationToken)
     {
-        var dto = await _service.UpdateAsync(id, request);
+        var dto = await _service.UpdateAsync(id, request, cancellationToken);
         return Ok(WithLinks(dto));
     }
 
@@ -78,9 +78,9 @@ public class AnimalController : ApiControllerBase
     [ProducesResponseType(typeof(CollectionResponse<MovementPointDto>), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<CollectionResponse<MovementPointDto>>> GetMovement(
-        Guid id, [FromQuery] int limit = 50)
+        Guid id, [FromQuery] int limit = 50, CancellationToken cancellationToken = default)
     {
-        var points = await _service.GetMovementAsync(id, limit);
+        var points = await _service.GetMovementAsync(id, limit, cancellationToken);
         return Ok(new CollectionResponse<MovementPointDto>
         {
             Items = points.Select(p => p with
@@ -103,9 +103,9 @@ public class AnimalController : ApiControllerBase
     [Authorize(Roles = "Admin")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> Delete(Guid id)
+    public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken)
     {
-        await _service.DeleteAsync(id);
+        await _service.DeleteAsync(id, cancellationToken);
         return NoContent();
     }
 
@@ -121,19 +121,6 @@ public class AnimalController : ApiControllerBase
                 new { animalId = dto.Id }),
         ],
     };
-
-    private IReadOnlyList<Link> PaginationLinks(int page, int totalPages, AnimalSearchRequest req)
-    {
-        var links = new List<Link>
-        {
-            PageLink("self",  page,                    req),
-            PageLink("first", 1,                       req),
-            PageLink("last",  Math.Max(totalPages, 1), req),
-        };
-        if (page > 1)          links.Add(PageLink("prev", page - 1, req));
-        if (page < totalPages) links.Add(PageLink("next", page + 1, req));
-        return links;
-    }
 
     private Link PageLink(string rel, int page, AnimalSearchRequest req) =>
         MakeLink(rel, nameof(Search), "GET", new

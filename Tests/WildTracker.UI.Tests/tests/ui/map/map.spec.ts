@@ -11,6 +11,37 @@ test.describe('Map', () => {
         await expect(mapPage.sightingCount).not.toHaveText(before ?? '');
     });
 
+    test('Status filter shows exactly the sightings of that status', async ({ mapPage }) => {
+        // fixed data, so the expected counts do not depend on what the database or other tests hold
+        const reports = [['Pending', 1], ['Pending', 2], ['Verified', 3], ['Rejected', 4]].map(([status, n]) => ({
+            id: `report-${n}`,
+            animalId: '00000000-0000-0000-0000-000000000001',
+            status,
+            reportType: 'Sighting',
+            source: 'Manual',
+            observedAtUtc: '2026-05-10T10:00:00Z',
+            location: { latitude: Number(n) * 0.5, longitude: 20 },
+        }));
+        // the filter is applied by the API, so the stub has to apply it too
+        await mapPage.page.route(/\/api\/reports(\?|$)/, route => {
+            const status = new URL(route.request().url()).searchParams.get('status');
+            const items = status ? reports.filter(r => r.status === status) : reports;
+            return route.fulfill({ json: { items, totalCount: items.length } });
+        });
+
+        await mapPage.goTo();
+        await expect(mapPage.sightingCount).toHaveText('4 sightings');
+
+        await mapPage.statusFilter.selectOption('Pending');
+        await expect(mapPage.sightingCount).toHaveText('2 sightings');
+
+        await mapPage.statusFilter.selectOption('Verified');
+        await expect(mapPage.sightingCount).toHaveText('1 sighting');
+
+        await mapPage.statusFilter.selectOption('Resolved');
+        await expect(mapPage.sightingCount).toHaveText('0 sightings');
+    });
+
     test('Legend shows all four statuses', async ({ mapPage }) => {
         await mapPage.goTo();
         await expect(mapPage.legendItem('Pending')).toBeVisible();

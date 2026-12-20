@@ -45,10 +45,10 @@ public static class SightingReportMapper
         request.ObservedAtUtc,
         request.ReportType,
         request.Source,
-        new LocationDetails(
-            new Coordinates(request.Latitude, request.Longitude),
-            request.Region,
-            request.ForestDistrict),
+        ToLocation(request.Latitude, request.Longitude, request.Region, request.ForestDistrict),
         request.Description
     );
+
+    public static LocationDetails ToLocation(double latitude, double longitude, string? region, string? forestDistrict) =>
+        new(new Coordinates(latitude, longitude), region, forestDistrict);
 }

@@ -1,15 +1,21 @@
-using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using WildTracker.Application.Exceptions;
 
-namespace WildTracker.API.Middleware;
+namespace WildTracker.Api.Middleware;
 
+/// <summary>
+/// Turns exceptions into RFC 9457 problem+json. Request-body validation errors never get here:
+/// FluentValidation's auto-validation reports them through the ModelState (see Program.cs).
+/// </summary>
 public class ExceptionHandlingMiddleware
 {
     private const string ProblemJson = "application/problem+json";
+
+    // nginx convention for "the client closed the request"
+    private const int ClientClosedRequest = 499;
 
     private readonly RequestDelegate _next;
     private readonly ILogger<ExceptionHandlingMiddleware> _logger;
@@ -26,46 +32,45 @@ public class ExceptionHandlingMiddleware
         {
             await _next(context);
         }
-        catch (NotFoundException ex)
+        // the client went away: nothing to report and nobody to report it to
+        catch (OperationCanceledException) when (context.RequestAborted.IsCancellationRequested)
         {
-            await WriteProblemAsync(context, StatusCodes.Status404NotFound, ex.Message);
+            if (!context.Response.HasStarted)
+                context.Response.StatusCode = ClientClosedRequest;
         }
-        catch (ConflictException ex)
+        // once the body has started, a problem response can no longer be written
+        catch (Exception ex) when (!context.Response.HasStarted)
         {
-            await WriteProblemAsync(context, StatusCodes.Status409Conflict, ex.Message);
-        }
-        catch (UnauthorizedException ex)
-        {
-            await WriteProblemAsync(context, StatusCodes.Status401Unauthorized, ex.Message);
-        }
-        catch (ValidationException ex)
-        {
-            await WriteValidationProblemAsync(context, ex);
-        }
-        catch (DbUpdateConcurrencyException)
-        {
-            // another request changed or deleted the row between reading and saving it
-            await WriteProblemAsync(context, StatusCodes.Status409Conflict,
-                "The resource was changed or deleted by another request.");
-        }
-        catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
-        {
-            // two requests passed the "already exists" check at the same time; the unique index stopped the second one
-            await WriteProblemAsync(context, StatusCodes.Status409Conflict,
-                "A resource with the same unique value already exists.");
-        }
-        catch (Exception ex)
-        {
-            // once the body has started, a problem response can no longer be written
-            if (context.Response.HasStarted) throw;
+            var (status, detail) = Map(ex);
 
-            _logger.LogError(ex, "Unhandled exception processing {Method} {Path}",
-                context.Request.Method, context.Request.Path);
+            if (status >= StatusCodes.Status500InternalServerError)
+                _logger.LogError(ex, "Unhandled exception processing {Method} {Path}",
+                    context.Request.Method, context.Request.Path);
 
-            await WriteProblemAsync(context, StatusCodes.Status500InternalServerError,
-                "An unexpected error occurred. Please try again later.");
+            await WriteProblemAsync(context, status, detail);
         }
     }
+
+    private static (int Status, string Detail) Map(Exception ex) => ex switch
+    {
+        NotFoundException     => (StatusCodes.Status404NotFound, ex.Message),
+        ConflictException     => (StatusCodes.Status409Conflict, ex.Message),
+        UnauthorizedException => (StatusCodes.Status401Unauthorized, ex.Message),
+
+        // another request changed or deleted the row between reading and saving it
+        DbUpdateConcurrencyException =>
+            (StatusCodes.Status409Conflict, "The resource was changed or deleted by another request."),
+
+        // two requests passed the "already exists" check at the same time; the unique index stopped the second one
+        DbUpdateException { InnerException: PostgresException { SqlState: PostgresErrorCodes.UniqueViolation } } =>
+            (StatusCodes.Status409Conflict, "A resource with the same unique value already exists."),
+
+        // deleting something that other rows still point to (e.g. a user who wrote reports)
+        DbUpdateException { InnerException: PostgresException { SqlState: PostgresErrorCodes.ForeignKeyViolation } } =>
+            (StatusCodes.Status409Conflict, "The operation conflicts with related data."),
+
+        _ => (StatusCodes.Status500InternalServerError, "An unexpected error occurred. Please try again later."),
+    };
 
     private static Task WriteProblemAsync(HttpContext context, int status, string detail)
     {
@@ -82,25 +87,6 @@ public class ExceptionHandlingMiddleware
 
         context.Response.StatusCode = status;
         // WriteAsJsonAsync overwrites Response.ContentType, so the problem type has to be passed in here
-        return context.Response.WriteAsJsonAsync(problem, options: null, contentType: ProblemJson);
-    }
-
-    private static Task WriteValidationProblemAsync(HttpContext context, ValidationException ex)
-    {
-        var errors = ex.Errors
-            .GroupBy(e => e.PropertyName)
-            .ToDictionary(
-                g => g.Key,
-                g => g.Select(e => e.ErrorMessage).ToArray());
-
-        var problem = new ValidationProblemDetails(errors)
-        {
-            Type   = "https://tools.ietf.org/html/rfc9110#section-15.5.1",
-            Title  = "One or more validation errors occurred.",
-            Status = StatusCodes.Status400BadRequest,
-        };
-
-        context.Response.StatusCode = StatusCodes.Status400BadRequest;
         return context.Response.WriteAsJsonAsync(problem, options: null, contentType: ProblemJson);
     }
 }

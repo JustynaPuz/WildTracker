@@ -8,21 +8,19 @@ public class LocationDetailsTests
 {
     private const int MaxRegionLength        = 100;
     private const int MaxForestDistrictLength = 100;
-    private const int MaxDescriptionLength   = 300;
 
     private static readonly Coordinates ValidCoordinates = new(52.0, 19.0);
 
     [Test]
     public void Constructor_WithValidData_SetsProperties()
     {
-        var location = new LocationDetails(ValidCoordinates, "Mazury", "Forest District A", "desc");
+        var location = new LocationDetails(ValidCoordinates, "Mazury", "Forest District A");
 
         Assert.Multiple(() =>
         {
             Assert.That(location.Coordinates,    Is.EqualTo(ValidCoordinates));
             Assert.That(location.Region,          Is.EqualTo("Mazury"));
             Assert.That(location.ForestDistrict,  Is.EqualTo("Forest District A"));
-            Assert.That(location.Description,     Is.EqualTo("desc"));
         });
     }
 
@@ -35,7 +33,6 @@ public class LocationDetailsTests
         {
             Assert.That(location.Region,         Is.Null);
             Assert.That(location.ForestDistrict, Is.Null);
-            Assert.That(location.Description,    Is.Null);
         });
     }
 
@@ -61,15 +58,6 @@ public class LocationDetailsTests
             _ = new LocationDetails(ValidCoordinates, forestDistrict: new string('a', MaxForestDistrictLength + 1)));
 
         Assert.That(ex!.Message, Does.Contain($"Value cannot exceed {MaxForestDistrictLength} characters."));
-    }
-
-    [Test]
-    public void Constructor_WithDescriptionExceedingMaxLength_ThrowsArgumentException()
-    {
-        var ex = Assert.Throws<ArgumentException>(() =>
-            _ = new LocationDetails(ValidCoordinates, description: new string('a', MaxDescriptionLength + 1)));
-
-        Assert.That(ex!.Message, Does.Contain($"Value cannot exceed {MaxDescriptionLength} characters."));
     }
 
     [Test]
@@ -109,15 +97,6 @@ public class LocationDetailsTests
     }
 
     [Test]
-    public void Equals_WithDifferentDescription_ReturnsFalse()
-    {
-        var a = new LocationDetails(new Coordinates(52.0, 19.0), description: "Polana");
-        var b = new LocationDetails(new Coordinates(52.0, 19.0), description: "Bagno");
-
-        Assert.That(a, Is.Not.EqualTo(b));
-    }
-
-    [Test]
     public void Equals_WithNullOrOtherType_ReturnsFalse()
     {
         var a = new LocationDetails(new Coordinates(52.0, 19.0));
@@ -133,8 +112,8 @@ public class LocationDetailsTests
     [Test]
     public void GetHashCode_WithSameValues_ReturnsSameHash()
     {
-        var a = new LocationDetails(new Coordinates(52.0, 19.0), "Mazury", "Pisz", "Polana");
-        var b = new LocationDetails(new Coordinates(52.0, 19.0), "Mazury", "Pisz", "Polana");
+        var a = new LocationDetails(new Coordinates(52.0, 19.0), "Mazury", "Pisz");
+        var b = new LocationDetails(new Coordinates(52.0, 19.0), "Mazury", "Pisz");
 
         Assert.That(a.GetHashCode(), Is.EqualTo(b.GetHashCode()));
     }

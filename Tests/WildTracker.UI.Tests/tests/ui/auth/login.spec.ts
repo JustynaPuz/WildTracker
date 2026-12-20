@@ -39,6 +39,7 @@ test.describe('Login', () => {
         await expect(page).toHaveURL('/dashboard');
 
         const links: Locator = page.getByRole('navigation');
+        await expect(links.getByRole('link', { name: "Animals" })).toBeVisible();   // the nav has rendered
         await expect(links.getByRole('link', { name: "Users" })).not.toBeVisible();
     });
 });

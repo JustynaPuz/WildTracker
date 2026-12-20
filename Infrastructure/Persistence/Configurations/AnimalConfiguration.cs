@@ -12,7 +12,8 @@ public class AnimalConfiguration : IEntityTypeConfiguration<Animal>
 
         builder.Property(x => x.Identifier)
             .IsRequired()
-            .HasMaxLength(50);
+            .HasMaxLength(50)
+            .HasColumnType("citext");   // case-insensitive text: "wolf-1" and "WOLF-1" are the same identifier
 
         builder.HasIndex(x => x.Identifier)
             .IsUnique();

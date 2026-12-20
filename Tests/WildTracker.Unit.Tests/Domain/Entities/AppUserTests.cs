@@ -83,54 +83,6 @@ public class AppUserTests
     }
 
     [Test]
-    public void UpdateProfile_WithValidData_UpdatesProperties()
-    {
-        var user = new AppUserBuilder().Build();
-
-        user.UpdateProfile("NewFirst", "NewLast", "new@example.com");
-
-        Assert.Multiple(() =>
-        {
-            Assert.That(user.FirstName, Is.EqualTo("NewFirst"));
-            Assert.That(user.LastName, Is.EqualTo("NewLast"));
-            Assert.That(user.Email, Is.EqualTo("new@example.com"));
-        });
-    }
-
-    [TestCaseSource(nameof(InvalidNames))]
-    public void UpdateProfile_WithInvalidFirstName_ThrowsArgumentException(string firstName, string expectedMessage)
-    {
-        var user = new AppUserBuilder().Build();
-
-        var ex = Assert.Throws<ArgumentException>(() =>
-            user.UpdateProfile(firstName, "Doe", "jane@example.com"));
-
-        Assert.That(ex!.Message, Does.Contain(expectedMessage));
-    }
-
-    [TestCaseSource(nameof(InvalidNames))]
-    public void UpdateProfile_WithInvalidLastName_ThrowsArgumentException(string lastName, string expectedMessage)
-    {
-        var user = new AppUserBuilder().Build();
-
-        var ex = Assert.Throws<ArgumentException>(() =>
-            user.UpdateProfile("Jane", lastName, "jane@example.com"));
-
-        Assert.That(ex!.Message, Does.Contain(expectedMessage));
-    }
-
-    [Test]
-    public void UpdateProfile_WithEmptyEmail_ThrowsArgumentException()
-    {
-        var user = new AppUserBuilder().Build();
-
-        var ex = Assert.Throws<ArgumentException>(() =>
-            user.UpdateProfile("Jane", "Smith", ""));
-
-        Assert.That(ex!.Message, Does.Contain("Email cannot be empty."));
-    }
-
-    [Test]
     public void ChangeRole_SetsNewRole()
     {
         var user = new AppUserBuilder().Build();

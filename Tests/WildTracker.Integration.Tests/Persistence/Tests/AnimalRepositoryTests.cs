@@ -67,6 +67,19 @@ public class AnimalRepositoryTests : PersistenceTestBase
     }
 
     [Test]
+    public async Task Identifiers_differing_only_in_letter_case_are_duplicates()
+    {
+        await using (var context = Database.CreateContext())
+            await new AnimalRepository(context).AddAsync(TestData.Animal("DEER-T-777", "First"));
+
+        await using var second = Database.CreateContext();
+        var ex = Assert.ThrowsAsync<DbUpdateException>(
+            () => new AnimalRepository(second).AddAsync(TestData.Animal("deer-t-777", "Second")));
+
+        Assert.That(((PostgresException)ex!.InnerException!).SqlState, Is.EqualTo(PostgresErrorCodes.UniqueViolation));
+    }
+
+    [Test]
     public async Task ExistsByIdentifier_ignores_letter_case()
     {
         await using (var context = Database.CreateContext())

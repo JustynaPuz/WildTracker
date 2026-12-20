@@ -29,7 +29,7 @@ public sealed class TestDatabase
         var database = new TestDatabase(
             new NpgsqlConnectionStringBuilder(shared.ConnectionString) { Database = databaseName }.ConnectionString);
 
-        await using (var context = database.CreateContext())
+        await using (var context = database.CreateContext(autoParents: false))
             await context.Database.EnsureCreatedAsync();
 
         await using var connection = await database.OpenConnectionAsync();
@@ -42,8 +42,15 @@ public sealed class TestDatabase
     }
 
     /// <summary>A new context: use one for the arrange/act step and a fresh one to read back, so nothing comes from the change tracker.</summary>
-    public AppDbContext CreateContext() =>
-        new(new DbContextOptionsBuilder<AppDbContext>().UseNpgsql(_connectionString).Options);
+    /// <param name="autoParents">When true (the default) missing animals and users that reports or notes point to are inserted
+    /// automatically; pass false to see the real foreign-key behaviour.</param>
+    public AppDbContext CreateContext(bool autoParents = true)
+    {
+        var options = new DbContextOptionsBuilder<AppDbContext>().UseNpgsql(_connectionString);
+        if (autoParents)
+            options.AddInterceptors(new AutoParentsInterceptor());
+        return new AppDbContext(options.Options);
+    }
 
     public async Task ResetAsync()
     {

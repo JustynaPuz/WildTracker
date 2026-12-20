@@ -7,7 +7,9 @@ async function openSeededNote({ reportsPage, seededReport, adminApi }: any) {
     await reportsPage.goTo();
     await reportsPage.openNotes(seededReport.report.region);
     await expect(reportsPage.notesPanel()).toContainText(content);
-    return reportsPage.noteCard(content);
+    const card = reportsPage.noteCard(content);
+    await expect(card).toBeVisible();
+    return card;
 }
 
 test.describe('Notes permissions: Viewer', () => {

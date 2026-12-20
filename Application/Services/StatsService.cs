@@ -11,16 +11,18 @@ public class StatsService : IStatsService
 
     public StatsService(IStatsRepository repo) => _repo = repo;
 
-    public async Task<StatsSummaryDto> GetSummaryAsync()
+    public async Task<StatsSummaryDto> GetSummaryAsync(CancellationToken cancellationToken = default)
     {
         // Sequential — EF Core's scoped DbContext does not support concurrent operations
-        var totalAnimals = await _repo.CountAnimalsAsync();
-        var totalUsers   = await _repo.CountUsersAsync();
-        var totalNotes   = await _repo.CountNotesAsync();
-        var pending      = await _repo.CountReportsByStatusAsync(ReportStatus.Pending);
-        var verified     = await _repo.CountReportsByStatusAsync(ReportStatus.Verified);
-        var rejected     = await _repo.CountReportsByStatusAsync(ReportStatus.Rejected);
-        var resolved     = await _repo.CountReportsByStatusAsync(ReportStatus.Resolved);
+        var totalAnimals = await _repo.CountAnimalsAsync(cancellationToken);
+        var totalUsers   = await _repo.CountUsersAsync(cancellationToken);
+        var totalNotes   = await _repo.CountNotesAsync(cancellationToken);
+        var byStatus     = await _repo.GetReportCountsByStatusAsync(cancellationToken);
+
+        var pending  = byStatus.GetValueOrDefault(ReportStatus.Pending);
+        var verified = byStatus.GetValueOrDefault(ReportStatus.Verified);
+        var rejected = byStatus.GetValueOrDefault(ReportStatus.Rejected);
+        var resolved = byStatus.GetValueOrDefault(ReportStatus.Resolved);
 
         return new StatsSummaryDto
         {
@@ -35,16 +37,16 @@ public class StatsService : IStatsService
         };
     }
 
-    public async Task<IReadOnlyList<SightingsBySpeciesDto>> GetBySpeciesAsync()
+    public async Task<IReadOnlyList<SightingsBySpeciesDto>> GetBySpeciesAsync(CancellationToken cancellationToken = default)
     {
-        var rows = await _repo.GetReportsBySpeciesAsync();
+        var rows = await _repo.GetReportsBySpeciesAsync(cancellationToken);
         return rows.Select(r => new SightingsBySpeciesDto { Species = r.Species, Count = r.Count })
                    .ToList();
     }
 
-    public async Task<IReadOnlyList<SightingsByMonthDto>> GetByMonthAsync(int months = 12)
+    public async Task<IReadOnlyList<SightingsByMonthDto>> GetByMonthAsync(int months = 12, CancellationToken cancellationToken = default)
     {
-        var rows = await _repo.GetReportsByMonthAsync(Math.Clamp(months, 1, 36));
+        var rows = await _repo.GetReportsByMonthAsync(Math.Clamp(months, 1, 36), cancellationToken);
         return rows.Select(r => new SightingsByMonthDto { Year = r.Year, Month = r.Month, Count = r.Count })
                    .ToList();
     }

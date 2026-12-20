@@ -5,7 +5,7 @@ using WildTracker.Contracts.Common;
 using WildTracker.Contracts.DTOs;
 using WildTracker.Contracts.Requests;
 
-namespace WildTracker.API.Controllers;
+namespace WildTracker.Api.Controllers;
 
 [Route("api/users")]
 [Authorize(Roles = "Admin")]
@@ -17,9 +17,9 @@ public class UsersController : ApiControllerBase
 
     [HttpGet]
     [ProducesResponseType(typeof(CollectionResponse<AppUserDto>), StatusCodes.Status200OK)]
-    public async Task<ActionResult<CollectionResponse<AppUserDto>>> GetAll()
+    public async Task<ActionResult<CollectionResponse<AppUserDto>>> GetAll(CancellationToken cancellationToken)
     {
-        var users = await _service.GetAllAsync();
+        var users = await _service.GetAllAsync(cancellationToken);
         return Ok(new CollectionResponse<AppUserDto>
         {
             Items = users.Select(WithLinks).ToList(),
@@ -33,9 +33,9 @@ public class UsersController : ApiControllerBase
     [HttpGet("{id:guid}")]
     [ProducesResponseType(typeof(AppUserDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<ActionResult<AppUserDto>> Get(Guid id)
+    public async Task<ActionResult<AppUserDto>> Get(Guid id, CancellationToken cancellationToken)
     {
-        var dto = await _service.GetByIdAsync(id);
+        var dto = await _service.GetByIdAsync(id, cancellationToken);
         return Ok(WithLinks(dto));
     }
 
@@ -43,27 +43,27 @@ public class UsersController : ApiControllerBase
     [ProducesResponseType(typeof(AppUserDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<ActionResult<AppUserDto>> ChangeRole(Guid id, UpdateUserRoleRequest request)
+    public async Task<ActionResult<AppUserDto>> ChangeRole(Guid id, UpdateUserRoleRequest request, CancellationToken cancellationToken)
     {
-        var dto = await _service.ChangeRoleAsync(id, request.Role, CurrentUserId);
+        var dto = await _service.ChangeRoleAsync(id, request.Role, CurrentUserId, cancellationToken);
         return Ok(WithLinks(dto));
     }
 
     [HttpPost("{id:guid}/activate")]
     [ProducesResponseType(typeof(AppUserDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<ActionResult<AppUserDto>> Activate(Guid id)
+    public async Task<ActionResult<AppUserDto>> Activate(Guid id, CancellationToken cancellationToken)
     {
-        var dto = await _service.ActivateAsync(id);
+        var dto = await _service.ActivateAsync(id, cancellationToken);
         return Ok(WithLinks(dto));
     }
 
     [HttpPost("{id:guid}/deactivate")]
     [ProducesResponseType(typeof(AppUserDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<ActionResult<AppUserDto>> Deactivate(Guid id)
+    public async Task<ActionResult<AppUserDto>> Deactivate(Guid id, CancellationToken cancellationToken)
     {
-        var dto = await _service.DeactivateAsync(id, CurrentUserId);
+        var dto = await _service.DeactivateAsync(id, CurrentUserId, cancellationToken);
         return Ok(WithLinks(dto));
     }
 

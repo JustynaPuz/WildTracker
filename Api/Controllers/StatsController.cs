@@ -4,7 +4,7 @@ using WildTracker.Application.Interfaces;
 using WildTracker.Contracts.Common;
 using WildTracker.Contracts.DTOs;
 
-namespace WildTracker.API.Controllers;
+namespace WildTracker.Api.Controllers;
 
 [Route("api/stats")]
 [Authorize]
@@ -16,9 +16,9 @@ public class StatsController : ApiControllerBase
 
     [HttpGet("summary")]
     [ProducesResponseType(typeof(StatsSummaryDto), StatusCodes.Status200OK)]
-    public async Task<ActionResult<StatsSummaryDto>> GetSummary()
+    public async Task<ActionResult<StatsSummaryDto>> GetSummary(CancellationToken cancellationToken)
     {
-        var dto = await _service.GetSummaryAsync();
+        var dto = await _service.GetSummaryAsync(cancellationToken);
         return Ok(dto with
         {
             Links =
@@ -32,9 +32,9 @@ public class StatsController : ApiControllerBase
 
     [HttpGet("by-species")]
     [ProducesResponseType(typeof(CollectionResponse<SightingsBySpeciesDto>), StatusCodes.Status200OK)]
-    public async Task<ActionResult<CollectionResponse<SightingsBySpeciesDto>>> GetBySpecies()
+    public async Task<ActionResult<CollectionResponse<SightingsBySpeciesDto>>> GetBySpecies(CancellationToken cancellationToken)
     {
-        var items = await _service.GetBySpeciesAsync();
+        var items = await _service.GetBySpeciesAsync(cancellationToken);
         return Ok(new CollectionResponse<SightingsBySpeciesDto>
         {
             Items = items,
@@ -49,9 +49,9 @@ public class StatsController : ApiControllerBase
     [HttpGet("by-month")]
     [ProducesResponseType(typeof(CollectionResponse<SightingsByMonthDto>), StatusCodes.Status200OK)]
     public async Task<ActionResult<CollectionResponse<SightingsByMonthDto>>> GetByMonth(
-        [FromQuery] int months = 12)
+        [FromQuery] int months = 12, CancellationToken cancellationToken = default)
     {
-        var items = await _service.GetByMonthAsync(months);
+        var items = await _service.GetByMonthAsync(months, cancellationToken);
         return Ok(new CollectionResponse<SightingsByMonthDto>
         {
             Items = items,

@@ -1,4 +1,5 @@
 using NUnit.Framework;
+using WildTracker.Domain.Entities;
 using WildTracker.Domain.Enums;
 using WildTracker.Infrastructure.Persistence.Repositories;
 using WildTracker.Integration.Tests.Persistence.Support;
@@ -12,20 +13,21 @@ public class StatsRepositoryTests : PersistenceTestBase
     public async Task Counts_rows_and_reports_by_status()
     {
         var wolf = TestData.Animal("WOLF-T-1", "Wolf");
-        var pending  = TestData.Report(wolf.Id);
-        var verified = TestData.Report(wolf.Id);
+        var user = TestData.User();
+        var pending  = TestData.Report(wolf.Id, user.Id);
+        var verified = TestData.Report(wolf.Id, user.Id);
         verified.Approve();
-        var rejected = TestData.Report(wolf.Id);
+        var rejected = TestData.Report(wolf.Id, user.Id);
         rejected.Reject();
 
         await using (var context = Database.CreateContext())
         {
             await new AnimalRepository(context).AddAsync(wolf);
-            await new AppUserRepository(context).AddAsync(TestData.User());
+            await new AppUserRepository(context).AddAsync(user);
             var reports = new SightingReportRepository(context);
             foreach (var report in new[] { pending, verified, rejected })
                 await reports.AddAsync(report);
-            await new ObservationNoteRepository(context).AddAsync(TestData.Note(pending.Id));
+            await new ObservationNoteRepository(context).AddAsync(new ObservationNote(pending.Id, user.Id, "Test note."));
         }
 
         await using var read = Database.CreateContext();
@@ -33,9 +35,11 @@ public class StatsRepositoryTests : PersistenceTestBase
         var animals = await stats.CountAnimalsAsync();
         var users   = await stats.CountUsersAsync();
         var notes   = await stats.CountNotesAsync();
-        var pendingCount  = await stats.CountReportsByStatusAsync(ReportStatus.Pending);
-        var verifiedCount = await stats.CountReportsByStatusAsync(ReportStatus.Verified);
-        var resolvedCount = await stats.CountReportsByStatusAsync(ReportStatus.Resolved);
+        var byStatus = await stats.GetReportCountsByStatusAsync();
+        var pendingCount  = byStatus.GetValueOrDefault(ReportStatus.Pending);
+        var verifiedCount = byStatus.GetValueOrDefault(ReportStatus.Verified);
+        var rejectedCount = byStatus.GetValueOrDefault(ReportStatus.Rejected);
+        var resolvedCount = byStatus.GetValueOrDefault(ReportStatus.Resolved);
 
         Assert.Multiple(() =>
         {
@@ -44,6 +48,7 @@ public class StatsRepositoryTests : PersistenceTestBase
             Assert.That(notes, Is.EqualTo(1));
             Assert.That(pendingCount, Is.EqualTo(1));
             Assert.That(verifiedCount, Is.EqualTo(1));
+            Assert.That(rejectedCount, Is.EqualTo(1));
             Assert.That(resolvedCount, Is.EqualTo(0));
         });
     }

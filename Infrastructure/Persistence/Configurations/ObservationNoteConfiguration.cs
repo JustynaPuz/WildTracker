@@ -18,5 +18,12 @@ public class ObservationNoteConfiguration : IEntityTypeConfiguration<Observation
             .HasMaxLength(1000);
 
         builder.HasIndex(x => x.SightingReportId);
+        builder.HasIndex(x => x.AuthorUserId);
+
+        // a user who wrote notes cannot be deleted (users are deactivated instead)
+        builder.HasOne<AppUser>()
+            .WithMany()
+            .HasForeignKey(x => x.AuthorUserId)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }

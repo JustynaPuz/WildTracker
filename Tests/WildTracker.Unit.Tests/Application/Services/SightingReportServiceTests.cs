@@ -8,6 +8,7 @@ using WildTracker.Domain.Enums;
 using WildTracker.Domain.Queries;
 using WildTracker.Domain.Repositories;
 using WildTracker.Unit.Tests.Builders;
+using WildTracker.Unit.Tests.Fakes;
 
 namespace WildTracker.Unit.Tests.Application.Services;
 
@@ -16,6 +17,7 @@ public class SightingReportServiceTests
 {
     private ISightingReportRepository _reportRepo = null!;
     private IAnimalRepository _animalRepo = null!;
+    private PassThroughUnitOfWork _unitOfWork = null!;
     private SightingReportService _service = null!;
 
     [SetUp]
@@ -23,7 +25,8 @@ public class SightingReportServiceTests
     {
         _reportRepo = Substitute.For<ISightingReportRepository>();
         _animalRepo = Substitute.For<IAnimalRepository>();
-        _service    = new SightingReportService(_reportRepo, _animalRepo);
+        _unitOfWork = new PassThroughUnitOfWork();
+        _service    = new SightingReportService(_reportRepo, _animalRepo, _unitOfWork);
     }
 
     [Test]
@@ -40,7 +43,7 @@ public class SightingReportServiceTests
     public async Task GetByIdAsync_WhenReportFound_ReturnsMappedDto()
     {
         var report = new SightingReportBuilder().Build();
-        _reportRepo.GetByIdAsync(Arg.Any<Guid>()).Returns(report);
+        _reportRepo.GetByIdAsync(report.Id).Returns(report);
 
         var result = await _service.GetByIdAsync(report.Id);
 
@@ -81,7 +84,13 @@ public class SightingReportServiceTests
 
         var result = await _service.CreateAsync(request, userId);
 
-        await _reportRepo.Received(1).AddAsync(Arg.Any<SightingReport>());
+        await _reportRepo.Received(1).AddAsync(Arg.Is<SightingReport>(r =>
+            r.AnimalId == request.AnimalId
+            && r.ReportedByUserId == userId
+            && r.Status == ReportStatus.Pending
+            && r.ObservedAtUtc == request.ObservedAtUtc
+            && r.Location.Coordinates.Latitude == 52.0
+            && r.Location.Coordinates.Longitude == 19.0));
         Assert.Multiple(() =>
         {
             Assert.That(result.ReportedByUserId, Is.EqualTo(userId));
@@ -138,7 +147,7 @@ public class SightingReportServiceTests
             Longitude     = 21.0,
             Region        = "Tatry"
         };
-        _reportRepo.GetByIdAsync(Arg.Any<Guid>()).Returns(report);
+        _reportRepo.GetByIdAsync(report.Id).Returns(report);
 
         var result = await _service.UpdateAsync(report.Id, request);
 
@@ -167,7 +176,7 @@ public class SightingReportServiceTests
     public async Task ApproveAsync_WhenReportIsPending_ApprovesAndReturnsDto()
     {
         var report = new SightingReportBuilder().Build();
-        _reportRepo.GetByIdAsync(Arg.Any<Guid>()).Returns(report);
+        _reportRepo.GetByIdAsync(report.Id).Returns(report);
 
         var result = await _service.ApproveAsync(report.Id);
 
@@ -180,7 +189,7 @@ public class SightingReportServiceTests
     {
         var report = new SightingReportBuilder().Build();
         report.Reject();
-        _reportRepo.GetByIdAsync(Arg.Any<Guid>()).Returns(report);
+        _reportRepo.GetByIdAsync(report.Id).Returns(report);
 
         Assert.That(
             async () => await _service.ApproveAsync(report.Id),
@@ -191,7 +200,7 @@ public class SightingReportServiceTests
     public async Task RejectAsync_WhenReportIsPending_RejectsAndReturnsDto()
     {
         var report = new SightingReportBuilder().Build();
-        _reportRepo.GetByIdAsync(Arg.Any<Guid>()).Returns(report);
+        _reportRepo.GetByIdAsync(report.Id).Returns(report);
 
         var result = await _service.RejectAsync(report.Id);
 
@@ -204,7 +213,7 @@ public class SightingReportServiceTests
     {
         var report = new SightingReportBuilder().Build();
         report.Approve();
-        _reportRepo.GetByIdAsync(Arg.Any<Guid>()).Returns(report);
+        _reportRepo.GetByIdAsync(report.Id).Returns(report);
 
         Assert.That(
             async () => await _service.RejectAsync(report.Id),
@@ -216,7 +225,7 @@ public class SightingReportServiceTests
     {
         var report = new SightingReportBuilder().WithReportType(ReportType.Injury).Build();
         report.Approve();
-        _reportRepo.GetByIdAsync(Arg.Any<Guid>()).Returns(report);
+        _reportRepo.GetByIdAsync(report.Id).Returns(report);
 
         var result = await _service.ResolveAsync(report.Id);
 
@@ -229,7 +238,7 @@ public class SightingReportServiceTests
     {
         var report = new SightingReportBuilder().WithReportType(ReportType.Sighting).Build();
         report.Approve();
-        _reportRepo.GetByIdAsync(Arg.Any<Guid>()).Returns(report);
+        _reportRepo.GetByIdAsync(report.Id).Returns(report);
 
         Assert.That(
             async () => await _service.ResolveAsync(report.Id),
@@ -241,7 +250,7 @@ public class SightingReportServiceTests
     public void ResolveAsync_WhenReportIsNotVerified_ThrowsConflictException()
     {
         var report = new SightingReportBuilder().Build();
-        _reportRepo.GetByIdAsync(Arg.Any<Guid>()).Returns(report);
+        _reportRepo.GetByIdAsync(report.Id).Returns(report);
 
         Assert.That(
             async () => await _service.ResolveAsync(report.Id),
@@ -262,7 +271,7 @@ public class SightingReportServiceTests
     public async Task DeleteAsync_WhenReportFound_DeletesReport()
     {
         var report = new SightingReportBuilder().Build();
-        _reportRepo.GetByIdAsync(Arg.Any<Guid>()).Returns(report);
+        _reportRepo.GetByIdAsync(report.Id).Returns(report);
 
         await _service.DeleteAsync(report.Id);
 
@@ -274,9 +283,9 @@ public class SightingReportServiceTests
     {
         var animal     = new AnimalBuilder().Build();
         var observedAt = new DateTime(2025, 6, 1, 12, 0, 0, DateTimeKind.Utc);
-        _animalRepo.GetByIdAsync(Arg.Any<Guid>()).Returns(animal);
+        _animalRepo.GetByIdAsync(animal.Id).Returns(animal);
 
-        await _service.CreateAsync(NewCreateRequest(observedAt), Guid.NewGuid());
+        await _service.CreateAsync(NewCreateRequest(observedAt, animal.Id), Guid.NewGuid());
 
         Assert.That(animal.LastSeenAtUtc, Is.EqualTo(observedAt));
         await _animalRepo.Received(1).UpdateAsync(animal);
@@ -287,10 +296,10 @@ public class SightingReportServiceTests
     {
         var animal   = new AnimalBuilder().Build();
         var lastSeen = new DateTime(2025, 7, 1, 12, 0, 0, DateTimeKind.Utc);
-        animal.MarkSeen(lastSeen);
-        _animalRepo.GetByIdAsync(Arg.Any<Guid>()).Returns(animal);
+        animal.SetLastSeen(lastSeen);
+        _animalRepo.GetByIdAsync(animal.Id).Returns(animal);
 
-        await _service.CreateAsync(NewCreateRequest(lastSeen.AddDays(-10)), Guid.NewGuid());
+        await _service.CreateAsync(NewCreateRequest(lastSeen.AddDays(-10), animal.Id), Guid.NewGuid());
 
         Assert.That(animal.LastSeenAtUtc, Is.EqualTo(lastSeen));
         await _animalRepo.DidNotReceive().UpdateAsync(Arg.Any<Animal>());
@@ -300,7 +309,7 @@ public class SightingReportServiceTests
     public async Task UpdateAsync_WhenObservationIsNewerThanLastSeen_UpdatesLastSeen()
     {
         var animal = new AnimalBuilder().Build();
-        animal.MarkSeen(new DateTime(2025, 1, 1, 0, 0, 0, DateTimeKind.Utc));
+        animal.SetLastSeen(new DateTime(2025, 1, 1, 0, 0, 0, DateTimeKind.Utc));
         var report     = new SightingReportBuilder().WithAnimalId(animal.Id).Build();
         var observedAt = new DateTime(2025, 6, 1, 12, 0, 0, DateTimeKind.Utc);
         _reportRepo.GetByIdAsync(report.Id).Returns(report);
@@ -339,9 +348,9 @@ public class SightingReportServiceTests
         await _reportRepo.DidNotReceive().UpdateAsync(Arg.Any<SightingReport>());
     }
 
-    private static CreateSightingReportRequest NewCreateRequest(DateTime observedAt) => new()
+    private static CreateSightingReportRequest NewCreateRequest(DateTime observedAt, Guid? animalId = null) => new()
     {
-        AnimalId      = Guid.NewGuid(),
+        AnimalId      = animalId ?? Guid.NewGuid(),
         ObservedAtUtc = observedAt,
         ReportType    = ReportType.Sighting,
         Source        = SightingSource.Manual,
@@ -362,7 +371,7 @@ public class SightingReportServiceTests
     public async Task DeleteAsync_WhenNoReportIsLeft_ClearsLastSeen()
     {
         var animal = new AnimalBuilder().Build();
-        animal.MarkSeen(new DateTime(2025, 6, 1, 12, 0, 0, DateTimeKind.Utc));
+        animal.SetLastSeen(new DateTime(2025, 6, 1, 12, 0, 0, DateTimeKind.Utc));
         var report = new SightingReportBuilder().WithAnimalId(animal.Id).Build();
         _reportRepo.GetByIdAsync(report.Id).Returns(report);
         _animalRepo.GetByIdAsync(animal.Id).Returns(animal);
@@ -379,7 +388,7 @@ public class SightingReportServiceTests
     {
         var animal = new AnimalBuilder().Build();
         var older  = new DateTime(2025, 5, 1, 12, 0, 0, DateTimeKind.Utc);
-        animal.MarkSeen(older.AddDays(30));
+        animal.SetLastSeen(older.AddDays(30));
         var report = new SightingReportBuilder().WithAnimalId(animal.Id).Build();
         _reportRepo.GetByIdAsync(report.Id).Returns(report);
         _animalRepo.GetByIdAsync(animal.Id).Returns(animal);

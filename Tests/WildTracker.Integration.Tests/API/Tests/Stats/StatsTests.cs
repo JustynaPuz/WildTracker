@@ -70,20 +70,24 @@ public class StatsTests
     {
         var wolf = NewAnimal(Species.Wolf);
         var bear = NewAnimal(Species.Bear);
+        // every report and note points to an existing user, so the user count is exactly these two
+        var reporter = NewUser();
+        var author   = NewUser();
         var reports = new[]
         {
-            NewReport(wolf.Id, ReportStatus.Pending),
-            NewReport(wolf.Id, ReportStatus.Pending),
-            NewReport(wolf.Id, ReportStatus.Verified),
-            NewReport(bear.Id, ReportStatus.Rejected),
-            NewReport(bear.Id, ReportStatus.Resolved),
+            NewReport(wolf.Id, ReportStatus.Pending,  reporterId: reporter.Id),
+            NewReport(wolf.Id, ReportStatus.Pending,  reporterId: reporter.Id),
+            NewReport(wolf.Id, ReportStatus.Verified, reporterId: reporter.Id),
+            NewReport(bear.Id, ReportStatus.Rejected, reporterId: reporter.Id),
+            NewReport(bear.Id, ReportStatus.Resolved, reporterId: reporter.Id),
         };
         await _api.SeedAsync(db =>
         {
             db.Animals.AddRange(wolf, bear, NewAnimal(Species.Lynx));
             db.SightingReports.AddRange(reports);
-            db.ObservationNotes.AddRange(NewNote(reports[0].Id), NewNote(reports[0].Id), NewNote(reports[3].Id));
-            db.Users.AddRange(NewUser(), NewUser());
+            db.ObservationNotes.AddRange(
+                NewNote(reports[0].Id, author.Id), NewNote(reports[0].Id, author.Id), NewNote(reports[3].Id, author.Id));
+            db.Users.AddRange(reporter, author);
         });
 
         var summary = (await Viewer.Stats.GetSummaryAsync()).Body;
@@ -211,10 +215,10 @@ public class StatsTests
         new(Unique.AnimalIdentifier("STATS"), $"Stats {species}", species, AnimalHealthStatus.Healthy);
 
     private static SightingReport NewReport(
-        Guid animalId, ReportStatus status = ReportStatus.Pending, DateTime? observedAtUtc = null)
+        Guid animalId, ReportStatus status = ReportStatus.Pending, DateTime? observedAtUtc = null, Guid? reporterId = null)
     {
         var report = new SightingReport(
-            animalId, Guid.NewGuid(), observedAtUtc ?? DateTime.UtcNow.AddHours(-1),
+            animalId, reporterId ?? Guid.NewGuid(), observedAtUtc ?? DateTime.UtcNow.AddHours(-1),
             status == ReportStatus.Resolved ? ReportType.Injury : ReportType.Sighting, SightingSource.Manual,
             new LocationDetails(new Coordinates(52.7, 23.9)));
 
@@ -227,7 +231,7 @@ public class StatsTests
         return report;
     }
 
-    private static ObservationNote NewNote(Guid reportId) => new(reportId, Guid.NewGuid(), "Stats note");
+    private static ObservationNote NewNote(Guid reportId, Guid authorId) => new(reportId, authorId, "Stats note");
 
     private static AppUser NewUser() => new("Stats", "User", Unique.Email(), "not-a-real-hash");
 }

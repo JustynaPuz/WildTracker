@@ -41,6 +41,28 @@ public class BcryptPasswordHasherTests
     }
 
     [Test]
+    public void Hash_IsNeverThePlainPassword_AndHasBcryptFormat()
+    {
+        var hash = _hasher.Hash("password123");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(hash, Does.Not.Contain("password123"));
+            Assert.That(hash, Does.Match(@"^\$2[abxy]\$\d{2}\$.{53}$"));
+        });
+    }
+
+    [TestCase("Password123")]
+    [TestCase("password123 ")]
+    [TestCase("")]
+    public void Verify_IsExactAndCaseSensitive(string attempt)
+    {
+        var hash = _hasher.Hash("password123");
+
+        Assert.That(_hasher.Verify(attempt, hash), Is.False);
+    }
+
+    [Test]
     public void Verify_WithWrongPassword_ReturnsFalse()
     {
         var hash   = _hasher.Hash("password123");

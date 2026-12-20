@@ -61,7 +61,7 @@ public class ObservationNoteServiceTests
     public void GetByIdAsync_WhenNoteBelongsToDifferentReport_ThrowsNotFoundException()
     {
         var note = new ObservationNoteBuilder().Build();
-        _noteRepo.GetByIdAsync(Arg.Any<Guid>()).Returns(note);
+        _noteRepo.GetByIdAsync(note.Id).Returns(note);
 
         Assert.That(
             async () => await _service.GetByIdAsync(Guid.NewGuid(), note.Id),
@@ -73,7 +73,7 @@ public class ObservationNoteServiceTests
     {
         var reportId = Guid.NewGuid();
         var note     = new ObservationNoteBuilder().WithReportId(reportId).WithContent("test content").Build();
-        _noteRepo.GetByIdAsync(Arg.Any<Guid>()).Returns(note);
+        _noteRepo.GetByIdAsync(note.Id).Returns(note);
 
         var result = await _service.GetByIdAsync(reportId, note.Id);
 
@@ -100,7 +100,8 @@ public class ObservationNoteServiceTests
 
         var result = await _service.CreateAsync(reportId, "test content", authorId);
 
-        await _noteRepo.Received(1).AddAsync(Arg.Any<ObservationNote>());
+        await _noteRepo.Received(1).AddAsync(Arg.Is<ObservationNote>(n =>
+            n.SightingReportId == reportId && n.AuthorUserId == authorId && n.Content == "test content"));
         Assert.Multiple(() =>
         {
             Assert.That(result.Content,          Is.EqualTo("test content"));
@@ -123,7 +124,7 @@ public class ObservationNoteServiceTests
     public void UpdateAsync_WhenNoteBelongsToDifferentReport_ThrowsNotFoundException()
     {
         var note = new ObservationNoteBuilder().Build();
-        _noteRepo.GetByIdAsync(Arg.Any<Guid>()).Returns(note);
+        _noteRepo.GetByIdAsync(note.Id).Returns(note);
 
         Assert.That(
             async () => await _service.UpdateAsync(Guid.NewGuid(), note.Id, "content"),
@@ -135,7 +136,7 @@ public class ObservationNoteServiceTests
     {
         var reportId = Guid.NewGuid();
         var note     = new ObservationNoteBuilder().WithReportId(reportId).Build();
-        _noteRepo.GetByIdAsync(Arg.Any<Guid>()).Returns(note);
+        _noteRepo.GetByIdAsync(note.Id).Returns(note);
 
         var result = await _service.UpdateAsync(reportId, note.Id, "updated content");
 
@@ -157,7 +158,7 @@ public class ObservationNoteServiceTests
     public void DeleteAsync_WhenNoteBelongsToDifferentReport_ThrowsNotFoundException()
     {
         var note = new ObservationNoteBuilder().Build();
-        _noteRepo.GetByIdAsync(Arg.Any<Guid>()).Returns(note);
+        _noteRepo.GetByIdAsync(note.Id).Returns(note);
 
         Assert.That(
             async () => await _service.DeleteAsync(Guid.NewGuid(), note.Id),
@@ -169,7 +170,7 @@ public class ObservationNoteServiceTests
     {
         var reportId = Guid.NewGuid();
         var note     = new ObservationNoteBuilder().WithReportId(reportId).Build();
-        _noteRepo.GetByIdAsync(Arg.Any<Guid>()).Returns(note);
+        _noteRepo.GetByIdAsync(note.Id).Returns(note);
 
         await _service.DeleteAsync(reportId, note.Id);
 

@@ -29,21 +29,19 @@ public class Animal : AuditableEntity
 
     public void UpdateDetails(string name, Species species, AnimalHealthStatus healthStatus, string? description)
     {
-        Name = DomainGuard.RequiredString(name, nameof(name), 100);
+        // validate everything first: a rejected update must not leave the animal half changed
+        var newName        = DomainGuard.RequiredString(name, nameof(name), 100);
+        var newDescription = DomainGuard.OptionalString(description, nameof(description), 1000);
+
+        Name = newName;
         Species = species;
         HealthStatus = healthStatus;
-        Description = DomainGuard.OptionalString(description, nameof(description), 1000);
+        Description = newDescription;
         MarkAsUpdated();
     }
 
-    // used when a report is deleted, rejected or moved: null means no observation is left
-    public void ResetLastSeen(DateTime? latestObservationUtc)
-    {
-        LastSeenAtUtc = latestObservationUtc;
-        MarkAsUpdated();
-    }
-
-    public void MarkSeen(DateTime seenAtUtc)
+    // null means no observation is left (e.g. the only report was deleted or rejected)
+    public void SetLastSeen(DateTime? seenAtUtc)
     {
         LastSeenAtUtc = seenAtUtc;
         MarkAsUpdated();

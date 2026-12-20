@@ -40,11 +40,15 @@ test.describe('Users management', () => {
     });
 });
 
-test.describe('Users access control', () => {
-    test.use({ role: 'Viewer' });
+for (const role of ['Viewer', 'Ranger'] as const) {
+    test.describe(`Users access control: ${role}`, () => {
+        test.use({ role });
 
-    test('Non-admin navigating directly to /users is redirected', async ({ authenticatedPage }) => {
-        await authenticatedPage.goto('/users');
-        await expect(authenticatedPage).toHaveURL('/dashboard');
+        test('Navigating directly to /users is redirected and shows no user data', async ({ authenticatedPage }) => {
+            await authenticatedPage.goto('/users');
+            await expect(authenticatedPage).toHaveURL('/dashboard');
+            await expect(authenticatedPage.getByRole('heading', { name: 'Dashboard', exact: true })).toBeVisible();
+            await expect(authenticatedPage.getByText(ROLE_TEST_USER)).not.toBeVisible();
+        });
     });
-});
+}

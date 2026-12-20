@@ -55,18 +55,27 @@ public class SightingReportConfiguration : IEntityTypeConfiguration<SightingRepo
             location.Property(l => l.ForestDistrict)
                 .HasMaxLength(100)
                 .HasColumnName("ForestDistrict");
-
-            location.Property(l => l.Description)
-                .HasMaxLength(300)
-                .HasColumnName("LocationDescription");
         });
 
-        builder.HasMany(x => x.Notes)
+        builder.HasMany<ObservationNote>()
             .WithOne()
             .HasForeignKey(n => n.SightingReportId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        builder.HasIndex(x => x.AnimalId);
+        // an animal or a user that has reports cannot be deleted
+        builder.HasOne<Animal>()
+            .WithMany()
+            .HasForeignKey(x => x.AnimalId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne<AppUser>()
+            .WithMany()
+            .HasForeignKey(x => x.ReportedByUserId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        // serves "latest reports of an animal" and the per-animal filters
+        builder.HasIndex(x => new { x.AnimalId, x.ObservedAtUtc });
+        builder.HasIndex(x => x.ReportedByUserId);
         builder.HasIndex(x => x.ObservedAtUtc);
         builder.HasIndex(x => x.Status);
     }
