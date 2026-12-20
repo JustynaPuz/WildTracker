@@ -106,6 +106,7 @@ def run_ui(results, steps, log, workers):
 def one_run(defect, args, baseline_backend):
     """One full run of the tests for the code with a defect (or without one when defect is None)."""
     os.makedirs(TMP, exist_ok=True)
+    os.makedirs(OUT, exist_ok=True)   # the log is written before the first result is saved
     log = os.path.join(OUT, f'{defect["id"] if defect else "baseline"}.log')
     results, steps, status = {}, {}, {}
     frontend_only = defect is not None and defect['file'].startswith('frontend/')

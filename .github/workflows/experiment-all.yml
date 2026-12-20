@@ -50,7 +50,7 @@ jobs:
           --ref "${{ github.ref_name }}"
           -f defects="${{ inputs.defects }}" -f baseline_runs="${{ inputs.baseline_runs }}"
           --title "Defect detection ${{ inputs.defects || '(all)' }}"
-          --download "detection-matrix" --out experiment/results
+          --download "detection-matrix" --out experiment/results --strict
       - uses: actions/upload-artifact@v4
         with:
           name: results-detection
