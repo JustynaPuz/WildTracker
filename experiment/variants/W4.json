@@ -1,15 +1,15 @@
 {
- "wariant": "W4",
- "poziomy_dominujace": [
+ "variant": "W4",
+ "dominant_levels": [
   "unit",
   "integration",
   "api",
   "e2e"
  ],
- "uzupelnienie": [
+ "supplement_order": [
   "ui"
  ],
- "testy": {
+ "tests": {
   "unit": "*",
   "integration": "*",
   "api": "*",

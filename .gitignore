@@ -23,5 +23,5 @@ playwright/.auth/
 
 # Experiment: state of an injected defect
 experiment/.applied-defect.json
-experiment/wyniki/tmp/
+experiment/results/tmp/
 experiment/__pycache__/

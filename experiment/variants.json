@@ -1,0 +1,81 @@
+{
+ "_description": "Variants of the regression test suite under study (strategies proposed in the supervisor's review). W0 contains all tests. The composition of W1-W5 is determined by build_variants.py: all tests of the dominant levels plus a minimal supplement from other levels, so that every variant checks all requirements. W6 is determined by select_tests.py. test_list: path relative to the experiment directory; \"*\" in the list means the whole level.",
+ "variants": {
+  "W0": {
+   "name": "reference: the full test suite",
+   "levels": [
+    "unit",
+    "integration",
+    "api",
+    "ui",
+    "e2e"
+   ]
+  },
+  "W1": {
+   "name": "unit and integration tests dominate",
+   "levels": [
+    "unit",
+    "integration",
+    "api",
+    "ui",
+    "e2e"
+   ],
+   "test_list": "variants/W1.json"
+  },
+  "W2": {
+   "name": "API tests dominate",
+   "levels": [
+    "unit",
+    "integration",
+    "api",
+    "ui",
+    "e2e"
+   ],
+   "test_list": "variants/W2.json"
+  },
+  "W3": {
+   "name": "UI and E2E tests dominate",
+   "levels": [
+    "unit",
+    "integration",
+    "api",
+    "ui",
+    "e2e"
+   ],
+   "test_list": "variants/W3.json"
+  },
+  "W4": {
+   "name": "classic test pyramid",
+   "levels": [
+    "unit",
+    "integration",
+    "api",
+    "ui",
+    "e2e"
+   ],
+   "test_list": "variants/W4.json"
+  },
+  "W5": {
+   "name": "balanced share of API and UI tests",
+   "levels": [
+    "unit",
+    "integration",
+    "api",
+    "ui",
+    "e2e"
+   ],
+   "test_list": "variants/W5.json"
+  },
+  "W6": {
+   "name": "strategy selected by an algorithm from the detection matrix",
+   "levels": [
+    "unit",
+    "integration",
+    "api",
+    "ui",
+    "e2e"
+   ],
+   "test_list": "results/W6-tests.json"
+  }
+ }
+}

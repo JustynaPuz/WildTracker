@@ -1,8 +1,8 @@
-"""Lista wszystkich testów WildTracker z poziomem i liczbą przypadków -> tests.json.
+"""List of all WildTracker tests with their level and number of cases -> tests.json.
 
-Uruchamiać z katalogu głównego repozytorium:  python3 experiment/wyodrebnij_testy.py
-Testy .NET są czytane ze źródeł (atrybuty [Test], [TestCase], [TestCaseSource]),
-testy Playwright z `playwright test --list` (wymaga zainstalowanych node_modules).
+Run from the repository root:  python3 experiment/extract_tests.py
+.NET tests are read from the sources ([Test], [TestCase], [TestCaseSource] attributes),
+Playwright tests from `playwright test --list` (requires installed node_modules).
 """
 import json, os, re, subprocess
 
@@ -12,7 +12,7 @@ UI = os.path.join(TESTS, 'WildTracker.UI.Tests')
 
 
 def values_cases(src, start):
-    """Liczba kombinacji parametrów z [Values] (NUnit); start = pozycja za '(' sygnatury."""
+    """Number of parameter combinations from [Values] (NUnit); start = position after the '(' of the signature."""
     depth, i = 1, start
     while depth and i < len(src):
         depth += {'(': 1, ')': -1}.get(src[i], 0)
@@ -26,7 +26,7 @@ def values_cases(src, start):
         else:
             members = re.search(r'enum\s+' + kind + r'\s*\{([^}]*)\}', src)
             if not members:
-                raise SystemExit(f'Nie znaleziono enum {kind} dla [Values]')
+                raise SystemExit(f'Enum {kind} not found for [Values]')
             total *= len([x for x in members.group(1).split(',') if x.strip()])
     return total
 
@@ -82,4 +82,4 @@ if __name__ == '__main__':
     totals = {}
     for r in rows:
         totals[r['level']] = totals.get(r['level'], 0) + r['cases']
-    print(totals, 'razem:', sum(totals.values()))
+    print(totals, 'total:', sum(totals.values()))

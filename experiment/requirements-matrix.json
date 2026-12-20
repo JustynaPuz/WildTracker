@@ -1,38 +1,38 @@
 {
  "F01": {
-  "unit": 31,
+  "unit": 34,
   "integration": 3,
-  "api": 4,
+  "api": 7,
   "ui": 4,
   "e2e": 3
  },
  "F02": {
-  "unit": 17,
+  "unit": 27,
   "api": 10,
   "ui": 8,
   "e2e": 3
  },
  "F03": {
-  "unit": 4,
+  "unit": 9,
   "api": 9,
   "ui": 7
  },
  "F04": {
   "unit": 28,
   "integration": 6,
-  "api": 44,
+  "api": 47,
   "ui": 4,
   "e2e": 1
  },
  "F05": {
-  "unit": 16,
-  "integration": 5,
-  "api": 13,
+  "unit": 26,
+  "integration": 6,
+  "api": 14,
   "ui": 8,
   "e2e": 2
  },
  "F06": {
-  "unit": 9,
+  "unit": 19,
   "integration": 1,
   "api": 8,
   "ui": 4,
@@ -47,30 +47,30 @@
  },
  "F08": {
   "unit": 13,
-  "api": 8,
+  "api": 17,
   "ui": 3
  },
  "F09": {
-  "unit": 49,
+  "unit": 79,
   "api": 14,
   "e2e": 5,
   "ui": 8
  },
  "F10": {
-  "unit": 42,
+  "unit": 67,
   "api": 16,
   "ui": 5
  },
  "F11": {
   "unit": 28,
   "integration": 6,
-  "api": 41,
+  "api": 42,
   "ui": 9
  },
  "F12": {
-  "unit": 32,
+  "unit": 44,
   "integration": 2,
-  "api": 32,
+  "api": 40,
   "e2e": 4,
   "ui": 8
  },
@@ -82,41 +82,42 @@
   "ui": 4
  },
  "F14": {
-  "unit": 28,
+  "unit": 32,
   "integration": 2,
-  "api": 38,
+  "api": 39,
   "e2e": 2,
   "ui": 8
  },
  "F15": {
-  "unit": 8,
+  "unit": 9,
   "integration": 5,
   "api": 13,
-  "ui": 4,
+  "ui": 10,
   "e2e": 1
  },
  "F16": {
   "e2e": 1,
-  "ui": 3
+  "ui": 4
  },
  "F17": {
   "unit": 21,
   "integration": 1,
   "api": 41,
-  "ui": 7,
+  "ui": 8,
   "e2e": 2
  },
  "N1": {
-  "api": 107,
-  "ui": 31,
+  "integration": 1,
+  "api": 116,
+  "ui": 32,
   "e2e": 5
  },
  "N2": {
   "unit": 17,
-  "api": 101,
+  "api": 112,
   "ui": 2
  },
  "N3": {
-  "integration": 32
+  "integration": 59
  }
 }

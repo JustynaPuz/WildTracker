@@ -1,20 +1,20 @@
-"""Powtarzane pomiary czasu regresji wariantów w GitHub Actions i ich analiza.
+"""Repeated measurements of the regression time of the variants in GitHub Actions, and their analysis.
 
-Wymaga zalogowanego GitHub CLI (gh auth login) i workflow eksperyment-czas.yml w gałęzi domyślnej.
+Requires a logged-in GitHub CLI (gh auth login) and the experiment-timing.yml workflow on the default branch.
 
-  python3 experiment/pomiary_czasu.py uruchom --powtorzenia 25                 # wszystkie warianty
-  python3 experiment/pomiary_czasu.py uruchom --warianty W0,W2 --powtorzenia 25 --ref eksperyment
-  python3 experiment/pomiary_czasu.py analiza
+  python3 experiment/timing.py run --repetitions 25                 # all variants
+  python3 experiment/timing.py run --variants W0,W2 --repetitions 25 --ref develop
+  python3 experiment/timing.py analyze
 
-Przed serią każdy wariant jest uruchamiany raz jako rozgrzewka (powtórzenie 0, np. wypełnienie pamięci
-podręcznej pakietów NuGet i npm); rozgrzewka nie wchodzi do analizy.
-Analiza: mediana z 95% przedziałem ufności (bootstrap), porównanie każdego wariantu z W0 testem
-Manna-Whitneya (przybliżenie normalne, poprawka Holma) i miarą efektu A12 Varghi-Delaneya.
+Before the series every variant is run once as a warm-up (repetition 0, e.g. to fill the NuGet and npm
+package caches); the warm-up is not part of the analysis.
+Analysis: median with a 95% confidence interval (bootstrap), comparison of every variant with W0 using the
+Mann-Whitney test (normal approximation, Holm correction) and the Vargha-Delaney A12 effect size.
 
-Uruchomienia idą jedno po drugim (następne startuje po zakończeniu poprzedniego), a w każdej rundzie
-warianty mają losową kolejność, żeby zmiany obciążenia runnerów w czasie nie faworyzowały żadnego wariantu.
-Każdy wynik trafia do experiment/wyniki/czas/<wariant>-<powtórzenie>.json; przerwaną serię można wznowić.
-Do analizy brane są tylko uruchomienia, w których wszystkie zadania zakończyły się powodzeniem.
+The runs go one after another (the next starts when the previous one has finished) and in every round
+the variants are in random order, so that changes of the runner load over time do not favour any variant.
+Every result goes to experiment/results/timing/<variant>-<repetition>.json; an interrupted series can be resumed.
+Only the runs in which all jobs succeeded are used in the analysis.
 """
 import argparse
 import glob
@@ -30,10 +30,10 @@ import time
 from collections import Counter
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from wspolne import EXP, load_variants  # noqa: E402
+from common import EXP, load_variants  # noqa: E402
 
-OUT = os.path.join(EXP, 'wyniki', 'czas')
-WORKFLOW = 'eksperyment-czas.yml'
+OUT = os.path.join(EXP, 'results', 'timing')
+WORKFLOW = 'experiment-timing.yml'
 
 
 def gh(*args):
@@ -43,12 +43,12 @@ def gh(*args):
 def dispatch_and_wait(variant, rep, ref):
     before = {r['databaseId'] for r in json.loads(gh('run', 'list', '--workflow', WORKFLOW, '--limit', '20',
                                                       '--json', 'databaseId'))}
-    args = ['workflow', 'run', WORKFLOW, '-f', f'wariant={variant}', '-f', f'powtorzenie={rep}']
+    args = ['workflow', 'run', WORKFLOW, '-f', f'variant={variant}', '-f', f'repetition={rep}']
     if ref:
         args += ['--ref', ref]
     gh(*args)
     run_id = None
-    for _ in range(60):   # nowe uruchomienie pojawia się na liście po kilku sekundach
+    for _ in range(60):   # the new run appears in the list after a few seconds
         time.sleep(5)
         runs = json.loads(gh('run', 'list', '--workflow', WORKFLOW, '--limit', '20', '--json', 'databaseId'))
         new = [r['databaseId'] for r in runs if r['databaseId'] not in before]
@@ -56,10 +56,10 @@ def dispatch_and_wait(variant, rep, ref):
             run_id = max(new)
             break
     if run_id is None:
-        raise RuntimeError('Nie znaleziono uruchomienia workflow')
+        raise RuntimeError('The workflow run was not found')
     subprocess.run(['gh', 'run', 'watch', str(run_id), '--interval', '30'], stdout=subprocess.DEVNULL)
     with tempfile.TemporaryDirectory() as tmp:
-        gh('run', 'download', str(run_id), '--pattern', 'czas-*', '--dir', tmp)
+        gh('run', 'download', str(run_id), '--pattern', 'timing-*', '--dir', tmp)
         path = glob.glob(os.path.join(tmp, '**', 'timing.json'), recursive=True)[0]
         data = json.load(open(path, encoding='utf-8'))
     json.dump(data, open(os.path.join(OUT, f'{variant}-{rep}.json'), 'w', encoding='utf-8'), indent=1)
@@ -68,16 +68,16 @@ def dispatch_and_wait(variant, rep, ref):
 
 def run(args):
     os.makedirs(OUT, exist_ok=True)
-    variants = args.warianty.split(',') if args.warianty else list(load_variants())
-    rng = random.Random(args.ziarno)
-    for rep in range(0, args.powtorzenia + 1):   # 0 = rozgrzewka
+    variants = args.variants.split(',') if args.variants else list(load_variants())
+    rng = random.Random(args.seed)
+    for rep in range(0, args.repetitions + 1):   # 0 = warm-up
         order = variants[:]
         rng.shuffle(order)
         for v in order:
             if os.path.exists(os.path.join(OUT, f'{v}-{rep}.json')):
                 continue
             data = dispatch_and_wait(v, rep, args.ref)
-            ok = 'OK' if data['all_passed'] else 'NIEPOWODZENIE'
+            ok = 'OK' if data['all_passed'] else 'FAILED'
             print(f'{v} #{rep}: {data["wall_clock_seconds"]} s ({ok}, run {data["run_id"]})', flush=True)
 
 
@@ -88,7 +88,7 @@ def bootstrap_ci(values, stat=statistics.median, n=5000, seed=1):
 
 
 def mann_whitney(a, b):
-    """Dwustronny test Manna-Whitneya (przybliżenie normalne z poprawką na rangi wiązane) i A12."""
+    """Two-sided Mann-Whitney test (normal approximation with a tie correction) and A12."""
     pooled = sorted((v, i) for i, v in enumerate(a + b))
     ranks = [0.0] * len(pooled)
     i = 0
@@ -106,7 +106,7 @@ def mann_whitney(a, b):
     var = n1 * n2 / 12 * ((n + 1) - sum(t ** 3 - t for t in ties.values()) / (n * (n - 1)))
     z = (u1 - n1 * n2 / 2) / math.sqrt(var) if var > 0 else 0.0
     p = math.erfc(abs(z) / math.sqrt(2))
-    a12 = u1 / (n1 * n2)   # prawdopodobieństwo, że losowy czas z a jest większy niż z b
+    a12 = u1 / (n1 * n2)   # probability that a random time from a is greater than one from b
     return p, a12
 
 
@@ -120,13 +120,13 @@ def holm(pvalues):
 
 
 def analyse():
-    rows, L = [], ['# Czas wykonania testów regresyjnych — podsumowanie', '',
-                   '| Wariant | n | Mediana [s] | 95% CI mediany [s] | Q1–Q3 [s] | Średnia [s] | Odch. std. [s] |',
+    rows, L = [], ['# Regression time - summary', '',
+                   '| Variant | n | Median [s] | 95% CI of the median [s] | Q1-Q3 [s] | Mean [s] | Std. dev. [s] |',
                    '|---|---|---|---|---|---|---|']
     per_job = {}
     for v in load_variants():
         data = [json.load(open(f, encoding='utf-8')) for f in sorted(glob.glob(os.path.join(OUT, f'{v}-*.json')))
-                if not f.endswith(f'{v}-0.json')]   # bez rozgrzewki
+                if not f.endswith(f'{v}-0.json')]   # without the warm-up
         ok = [d for d in data if d['all_passed']]
         if not ok:
             L.append(f'| {v} | 0 | | | | | |')
@@ -138,8 +138,8 @@ def analyse():
         L.append(f'| {v} | {len(t)} | {statistics.median(t):.0f} | {lo:.0f}–{hi:.0f} | {q[0]:.0f}–{q[2]:.0f} | '
                  f'{statistics.mean(t):.0f} | {sd:.0f} |')
         if len(data) > len(ok):
-            L.append(f'|  | pominięte uruchomienia z niepowodzeniem: {len(data) - len(ok)} | | | | | |')
-        rows += [(v, d['powtorzenie'], d['run_id'], d['wall_clock_seconds']) for d in ok]
+            L.append(f'|  | skipped failed runs: {len(data) - len(ok)} | | | | | |')
+        rows += [(v, d['repetition'], d['run_id'], d['wall_clock_seconds']) for d in ok]
         jobs = {}
         for d in ok:
             for j in d['jobs']:
@@ -149,35 +149,35 @@ def analyse():
     if len(times.get('W0', [])) > 1:
         tests = {v: mann_whitney(t, times['W0']) for v, t in times.items() if v != 'W0' and len(t) > 1}
         adj = holm({v: x[0] for v, x in tests.items()})
-        L += ['', '## Porównanie z wariantem W0', '',
-              '| Wariant | Różnica median [s] | Zmiana [%] | p (Holm) | A12 |', '|---|---|---|---|---|']
+        L += ['', '## Comparison with variant W0', '',
+              '| Variant | Median difference [s] | Change [%] | p (Holm) | A12 |', '|---|---|---|---|---|']
         m0 = statistics.median(times['W0'])
         for v, (p, a12) in tests.items():
             m = statistics.median(times[v])
             L.append(f'| {v} | {m - m0:+.0f} | {(m - m0) / m0:+.1%} | {adj[v]:.4f} | {a12:.2f} |')
-        L += ['', 'A12 < 0,5 oznacza, że wariant wykonuje się zwykle krócej niż W0 (0,5: brak różnicy).']
-    L += ['', '## Mediana czasu zadań pipeline’u [s]', '']
+        L += ['', 'A12 < 0.5 means that the variant is usually faster than W0 (0.5: no difference).']
+    L += ['', '## Median duration of the pipeline jobs [s]', '']
     names = sorted({k for x in per_job.values() for k in x})
-    L += ['| Wariant | ' + ' | '.join(names) + ' |', '|---' * (len(names) + 1) + '|']
+    L += ['| Variant | ' + ' | '.join(names) + ' |', '|---' * (len(names) + 1) + '|']
     for v, x in per_job.items():
         L.append(f'| {v} | ' + ' | '.join(f'{x[k]:.0f}' if k in x else '–' for k in names) + ' |')
-    os.makedirs(os.path.join(EXP, 'wyniki'), exist_ok=True)
-    with open(os.path.join(EXP, 'wyniki', 'czas.csv'), 'w', encoding='utf-8') as f:
-        f.write('wariant,powtorzenie,run_id,czas_s\n')
+    os.makedirs(os.path.join(EXP, 'results'), exist_ok=True)
+    with open(os.path.join(EXP, 'results', 'timing.csv'), 'w', encoding='utf-8') as f:
+        f.write('variant,repetition,run_id,seconds\n')
         f.writelines(f'{a},{b},{c},{d}\n' for a, b, c, d in rows)
-    open(os.path.join(EXP, 'wyniki', 'czas-podsumowanie.md'), 'w', encoding='utf-8').write('\n'.join(L) + '\n')
+    open(os.path.join(EXP, 'results', 'timing-summary.md'), 'w', encoding='utf-8').write('\n'.join(L) + '\n')
     print('\n'.join(L))
 
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument('tryb', choices=['uruchom', 'analiza'])
-    p.add_argument('--warianty', help='np. W0,W2 (domyślnie wszystkie z warianty.json)')
-    p.add_argument('--powtorzenia', type=int, default=25)
-    p.add_argument('--ref', help='gałąź z kodem do zmierzenia (domyślnie gałąź domyślna)')
-    p.add_argument('--ziarno', type=int, default=2026, help='ziarno losowej kolejności wariantów')
+    p.add_argument('mode', choices=['run', 'analyze'])
+    p.add_argument('--variants', help='e.g. W0,W2 (default: all from variants.json)')
+    p.add_argument('--repetitions', type=int, default=25)
+    p.add_argument('--ref', help='branch with the code to measure (default: the default branch)')
+    p.add_argument('--seed', type=int, default=2026, help='seed of the random order of variants')
     args = p.parse_args()
-    run(args) if args.tryb == 'uruchom' else analyse()
+    run(args) if args.mode == 'run' else analyse()
 
 
 if __name__ == '__main__':

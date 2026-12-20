@@ -1,22 +1,22 @@
-name: Eksperyment - czas regresji
+name: Experiment - regression time
 
-# Pomiar czasu wykonania testów regresyjnych dla jednego wariantu zbioru testów (experiment/warianty.json).
-# Zadania i ich zależności są takie same jak w ci.yml; wariant decyduje tylko, które poziomy testów
-# (lub które testy) zostaną wykonane. Uruchamiany ręcznie albo przez experiment/pomiary_czasu.py.
+# Measures the regression time of one variant of the test suite (experiment/variants.json).
+# Jobs and their dependencies are the same as in ci.yml; the variant only decides which test levels
+# (or which tests) are executed. Started manually or by experiment/timing.py.
 on:
   workflow_dispatch:
     inputs:
-      wariant:
-        description: Wariant zbioru testów
+      variant:
+        description: Test suite variant
         type: choice
         options: [W0, W1, W2, W3, W4, W5, W6]
         default: W0
-      powtorzenie:
-        description: Numer powtórzenia (tylko do opisu uruchomienia)
+      repetition:
+        description: Repetition number (only for the run description)
         type: string
         default: "1"
 
-run-name: Czas regresji ${{ inputs.wariant }} (powtórzenie ${{ inputs.powtorzenie }})
+run-name: Regression time ${{ inputs.variant }} (repetition ${{ inputs.repetition }})
 
 permissions:
   contents: read
@@ -28,11 +28,11 @@ env:
   DOTNET_NOLOGO: true
   DOTNET_CLI_TELEMETRY_OPTOUT: true
   DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
-  WARIANT: ${{ inputs.wariant }}
+  VARIANT: ${{ inputs.variant }}
 
 jobs:
   plan:
-    name: Plan wariantu
+    name: Variant plan
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
@@ -46,7 +46,7 @@ jobs:
         with:
           sparse-checkout: experiment
       - id: levels
-        run: python3 experiment/wariant.py "$WARIANT" poziomy | tee -a "$GITHUB_OUTPUT"
+        run: python3 experiment/variant.py "$VARIANT" levels | tee -a "$GITHUB_OUTPUT"
 
   unit-tests:
     name: Unit tests
@@ -69,7 +69,7 @@ jobs:
         run: dotnet build WildTracker.slnx --configuration Release -clp:"Summary;ForceNoAlign"
       - name: Run unit tests
         run: |
-          mapfile -t ARGS < <(python3 experiment/wariant.py "$WARIANT" dotnet unit)
+          mapfile -t ARGS < <(python3 experiment/variant.py "$VARIANT" dotnet unit)
           dotnet test Tests/WildTracker.Unit.Tests --no-build --configuration Release \
             --logger "trx;LogFileName=unit.trx" --results-directory TestResults "${ARGS[@]}"
       - name: Upload test results
@@ -98,7 +98,7 @@ jobs:
           restore-keys: nuget-${{ runner.os }}-
       - name: Run integration tests
         run: |
-          mapfile -t ARGS < <(python3 experiment/wariant.py "$WARIANT" dotnet integration)
+          mapfile -t ARGS < <(python3 experiment/variant.py "$VARIANT" dotnet integration)
           dotnet test Tests/WildTracker.Integration.Tests --configuration Release \
             --logger "trx;LogFileName=integration.trx" --results-directory TestResults "${ARGS[@]}"
       - name: Upload test results
@@ -127,7 +127,7 @@ jobs:
           restore-keys: nuget-${{ runner.os }}-
       - name: Run API tests
         run: |
-          mapfile -t ARGS < <(python3 experiment/wariant.py "$WARIANT" dotnet api)
+          mapfile -t ARGS < <(python3 experiment/variant.py "$VARIANT" dotnet api)
           dotnet test Tests/WildTracker.Integration.Tests --configuration Release \
             --logger "trx;LogFileName=api.trx" --results-directory TestResults "${ARGS[@]}"
       - name: Upload test results
@@ -184,7 +184,7 @@ jobs:
           done
       - name: Run Playwright tests
         run: |
-          echo "Testy w wariancie: $(python3 ../../experiment/wariant.py "$WARIANT" playwright "$RUNNER_TEMP/test-list.txt")"
+          echo "Tests in the variant: $(python3 ../../experiment/variant.py "$VARIANT" playwright "$RUNNER_TEMP/test-list.txt")"
           npx playwright test --project=chromium --test-list "$RUNNER_TEMP/test-list.txt"
       - name: Upload test results
         if: ${{ !cancelled() }}
@@ -198,7 +198,7 @@ jobs:
         run: docker compose down --volumes
 
   timing:
-    name: Czas wykonania
+    name: Duration
     if: ${{ always() }}
     needs: [plan, unit-tests, integration-tests, api-tests, frontend-build, ui-e2e-tests]
     runs-on: ubuntu-latest
@@ -207,7 +207,7 @@ jobs:
       - name: Collect job durations
         env:
           GH_TOKEN: ${{ github.token }}
-          POWTORZENIE: ${{ inputs.powtorzenie }}
+          REPETITION: ${{ inputs.repetition }}
         run: |
           gh api --paginate "repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/attempts/${GITHUB_RUN_ATTEMPT}/jobs" \
             --jq 'def t: sub("\\.[0-9]+"; "") | sub("[+-]00:00$"; "Z") | fromdateiso8601;
@@ -217,14 +217,14 @@ jobs:
                      steps: [.steps[] | select(.conclusion != null and .conclusion != "skipped")
                              | {name, seconds: ((.completed_at | t) - (.started_at | t))}]}' \
             | jq -s 'def t: sub("\\.[0-9]+"; "") | sub("[+-]00:00$"; "Z") | fromdateiso8601;
-                     # zadanie planu nie istnieje w ci.yml, więc nie wlicza się do czasu regresji
-                     (map(select(.name != "Plan wariantu"))) as $tests
-                     | {wariant: env.WARIANT, powtorzenie: env.POWTORZENIE, run_id: env.GITHUB_RUN_ID, sha: env.GITHUB_SHA,
+                     # the plan job does not exist in ci.yml, so it is not part of the regression time
+                     (map(select(.name != "Variant plan"))) as $tests
+                     | {variant: env.VARIANT, repetition: env.REPETITION, run_id: env.GITHUB_RUN_ID, sha: env.GITHUB_SHA,
                         wall_clock_seconds: (($tests | map(.completed_at | t) | max) - ($tests | map(.started_at | t) | min)),
                         all_passed: (map(.conclusion) | all(. == "success")),
                         jobs: .}' > timing.json
           cat timing.json
       - uses: actions/upload-artifact@v4
         with:
-          name: czas-${{ inputs.wariant }}-${{ github.run_id }}
+          name: timing-${{ inputs.variant }}-${{ github.run_id }}
           path: timing.json

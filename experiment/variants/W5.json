@@ -1,21 +1,21 @@
 {
- "wariant": "W3",
- "poziomy_dominujace": [
-  "ui",
+ "variant": "W5",
+ "dominant_levels": [
+  "api",
+  "ui"
+ ],
+ "supplement_order": [
+  "unit",
+  "integration",
   "e2e"
  ],
- "uzupelnienie": [
-  "api",
-  "integration",
-  "unit"
- ],
- "testy": {
+ "tests": {
   "unit": [],
   "integration": [
    "WildTracker.Integration.Tests.Persistence.Tests.AnimalRepositoryTests.Add_then_GetById_returns_all_fields_from_the_database"
   ],
-  "api": [],
+  "api": "*",
   "ui": "*",
-  "e2e": "*"
+  "e2e": []
  }
 }

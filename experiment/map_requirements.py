@@ -1,32 +1,32 @@
-"""Przypisanie testów WildTracker do wymagań (macierz wymagań x poziomy).
+"""Assignment of WildTracker tests to requirements (requirements x levels matrix).
 
-Reguły: najpierw plik (obszar funkcjonalny), potem słowa kluczowe w nazwie testu.
-Każdy test dostaje co najmniej jedno wymaganie funkcjonalne; testy uprawnień dostają dodatkowo N1.
+Rules: first the file (functional area), then keywords in the test name.
+Every test gets at least one functional requirement; permission tests additionally get N1.
 """
 import json, os, re, csv, sys
 from collections import defaultdict
 
 REQ = {
-    'F01': 'Rejestracja konta',
-    'F02': 'Logowanie, wylogowanie i sesja',
-    'F03': 'Ochrona przed nieuwierzytelnionym dostępem',
-    'F04': 'Przeglądanie i wyszukiwanie zwierząt',
-    'F05': 'Dodawanie zwierzęcia',
-    'F06': 'Edycja zwierzęcia',
-    'F07': 'Usuwanie zwierzęcia',
-    'F08': 'Trasa ruchu i ostatnia obserwacja zwierzęcia',
-    'F09': 'Tworzenie zgłoszenia obserwacji',
-    'F10': 'Edycja zgłoszenia',
-    'F11': 'Wyszukiwanie i filtrowanie zgłoszeń',
-    'F12': 'Obieg statusu zgłoszenia',
-    'F13': 'Usuwanie zgłoszenia',
-    'F14': 'Notatki obserwacyjne',
-    'F15': 'Statystyki i dashboard',
-    'F16': 'Mapa obserwacji',
-    'F17': 'Zarządzanie użytkownikami',
-    'N1': 'Uprawnienia ról (RBAC)',
-    'N2': 'Kontrakt API i obsługa błędów',
-    'N3': 'Trwałość danych i dane startowe',
+    'F01': 'Account registration',
+    'F02': 'Login, logout and session',
+    'F03': 'Protection against unauthenticated access',
+    'F04': 'Browsing and searching animals',
+    'F05': 'Adding an animal',
+    'F06': 'Editing an animal',
+    'F07': 'Deleting an animal',
+    'F08': 'Movement trail and last sighting of an animal',
+    'F09': 'Creating a sighting report',
+    'F10': 'Editing a report',
+    'F11': 'Searching and filtering reports',
+    'F12': 'Report status workflow',
+    'F13': 'Deleting a report',
+    'F14': 'Observation notes',
+    'F15': 'Statistics and dashboard',
+    'F16': 'Sightings map',
+    'F17': 'User management',
+    'N1': 'Role permissions (RBAC)',
+    'N2': 'API contract and error handling',
+    'N3': 'Data persistence and seed data',
 }
 LEVELS = ['unit', 'integration', 'api', 'ui', 'e2e']
 
@@ -52,7 +52,7 @@ REPORT_OPS = [(r'lastseen|last_seen|movement', ['F08']),
 def map_test(level, f, name):
     n = f + ' ' + name
     r = set()
-    # --- RBAC: zawsze N1 + operacja
+    # --- RBAC: always N1 + the operation
     rbac = re.search(r'rbac|forbidden|cannot|can see|can add|can edit|can delete|can approve|only see|access control|permissions|Non-admin|Users are not visible', n, re.I)
     if level == 'e2e':
         return {'animal-lifecycle': {'F05', 'F06', 'F07', 'F09', 'F12', 'F13', 'F16', 'N1'},
@@ -62,9 +62,22 @@ def map_test(level, f, name):
                 'admin-workflow': {'F05', 'F07', 'F09', 'F12', 'F13', 'F14', 'F15'},
                 'new-user-journey': {'F01', 'F02', 'F04', 'N1'},
                 'report-lifecycle': {'F09', 'F12', 'F13', 'N1'}}[re.search(r'e2e/([\w-]+)\.spec', f).group(1)]
-    if re.search(r'navigation/', f):      # linki za proxy, strona dla nieznanego adresu
+    if re.search(r'navigation/', f):      # links behind the proxy, page for an unknown address
         return {'N2'}
-    if re.search(r'Notes|ObservationNote|notes', f):
+    if re.search(r'ExceptionMiddleware', f):     # error handling and request cancellation
+        r |= {'N2'}
+    elif re.search(r'UtcDateTime', f):           # normalisation of the observation time
+        r |= {'F09', 'F10'}
+    elif re.search(r'ValidatorBoundary|EntityInvariant', f):   # validator limits and entity invariants
+        kw_name = kw(name, [(r'Register|Login', ['F01', 'F02']),
+                            (r'Animal', ['F05', 'F06']),
+                            (r'Note', ['F14']),
+                            (r'Report|Latitude|Longitude|Coordinates|LocationDetails|SightingReport', ['F09', 'F10']),
+                            (r'transition|Resolve|status', ['F12'])], ['F09'])
+        if re.search(r'Register', name): kw_name = {'F01'}
+        elif re.search(r'Login', name): kw_name = {'F02'}
+        r |= kw_name
+    elif re.search(r'Notes|ObservationNote|notes', f):
         r |= {'F14'}
     elif re.search(r'Stats|dashboard|stats', f):
         r |= {'F15'}
@@ -130,15 +143,15 @@ def main():
     for t in rows:
         reqs = map_test(t['level'], t['file'], t['name'])
         if not reqs:
-            print('BRAK PRZYPISANIA:', t['level'], t['file'], t['name'], file=sys.stderr)
+            print('NOT ASSIGNED:', t['level'], t['file'], t['name'], file=sys.stderr)
         for q in reqs:
             matrix[q][t['level']] += t['cases']
         out.append({**t, 'reqs': ' '.join(sorted(reqs))})
-    with open('testy-wymagania.csv', 'w', newline='', encoding='utf-8') as fh:
+    with open('tests-requirements.csv', 'w', newline='', encoding='utf-8') as fh:
         w = csv.DictWriter(fh, fieldnames=['level', 'file', 'name', 'cases', 'reqs'])
         w.writeheader(); w.writerows(out)
-    json.dump({q: dict(matrix[q]) for q in REQ}, open('macierz.json', 'w'), indent=1)
-    print('| ID | Wymaganie | ' + ' | '.join(LEVELS) + ' |')
+    json.dump({q: dict(matrix[q]) for q in REQ}, open('requirements-matrix.json', 'w'), indent=1)
+    print('| ID | Requirement | ' + ' | '.join(LEVELS) + ' |')
     print('|---|---|' + '---:|' * len(LEVELS))
     for q, name in REQ.items():
         print(f'| {q} | {name} | ' + ' | '.join(str(matrix[q].get(l, 0) or '–') for l in LEVELS) + ' |')

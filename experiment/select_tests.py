@@ -1,32 +1,32 @@
-"""Dobór testów regresyjnych na podstawie macierzy wykrywalności (wariant W6).
+"""Selection of regression tests from the detection matrix (variant W6).
 
-  pip install scipy numpy                          # solver programowania całkowitoliczbowego (HiGHS)
-  python3 experiment/dobor_testow.py               # walidacja krzyżowa, front Pareto, lista W6
-  python3 experiment/dobor_testow.py --delta 0.05 --foldy 5
+  pip install scipy numpy                          # integer programming solver (HiGHS)
+  python3 experiment/select_tests.py               # cross-validation, Pareto front, the W6 list
+  python3 experiment/select_tests.py --delta 0.05 --folds 5
 
-Dane wejściowe (z macierz_wykrywalnosci.py i pomiary_czasu.py):
-  wyniki/macierz-wykrywalnosci.csv   test, poziom, czas, wykrycie każdego defektu
-  testy-wymagania.csv                wymagania sprawdzane przez testy
-  wyniki/czas/W0-*.json              czasy zadań pipeline'u dla wariantu W0 (do wyznaczenia narzutów)
-  wyniki/narzuty.json                (opcjonalnie) narzuty podane ręcznie, nadpisują wyznaczone
+Input data (from detection_matrix.py and timing.py):
+  results/detection-matrix.csv   test, level, time, detection of every defect
+  tests-requirements.csv         requirements checked by the tests
+  results/timing/W0-*.json       pipeline job times for variant W0 (to determine the overheads)
+  results/overheads.json         (optional) manually given overheads, override the determined ones
 
-Model czasu: testy należą do grup wykonywanych w osobnych zadaniach pipeline'u: U (jednostkowe, razem
-z budowaniem backendu), I (integracyjne), A (API) oraz B (UI i E2E, wymaga budowania frontendu F).
-Czas grupy C_X = o_X + suma czasów wybranych testów, jeśli grupa ma choć jeden test, inaczej 0.
-Zadania I, A i B zaczynają się po U, a B dodatkowo po F, więc przewidywany czas regresji to
+Time model: tests belong to groups executed in separate pipeline jobs: U (unit, together with the backend
+build), I (integration), A (API) and B (UI and E2E, needs the frontend build F).
+The time of group C_X = o_X + the sum of the times of the selected tests if the group has at least one test, otherwise 0.
+Jobs I, A and B start after U, and B additionally after F, so the predicted regression time is
   T = max(C_U + C_I,  C_U + C_A,  max(C_U, C_F) + C_B).
 
-Warunki (dla defektów uczących): liczba defektów wykrytych przez wybrane testy nie mniejsza niż liczba
-wykrytych przez wszystkie testy minus delta * liczba defektów, oraz każde wymaganie pokryte przez
-pełny zbiór testów pokryte przez co najmniej jeden wybrany test.
+Constraints (for the training defects): the number of defects detected by the selected tests is not smaller than
+the number detected by all tests minus delta * the number of defects, and every requirement covered by the
+full test suite is covered by at least one selected test.
 
-Metody:
-  ilp        programowanie całkowitoliczbowe: rozwiązanie optymalne względem modelu (punkt odniesienia),
-  zachlanna  klasyczna metoda zachłanna: test o największym przyroście (defekty + wymagania) na sekundę,
-             bez uwzględnienia narzutów i równoległości zadań,
-  heurystyka metoda własna, dwuetapowa: (1) przegląd wszystkich kombinacji grup U, I, A, B, (2) w każdej
-             kombinacji dobór zachłanny z preferencją niższych poziomów i usunięcie testów nadmiarowych;
-             wybierana jest kombinacja o najkrótszym przewidywanym czasie.
+Methods:
+  ilp        integer programming: the solution optimal with respect to the model (reference point),
+  greedy     the classic greedy method: the test with the largest gain (defects + requirements) per second,
+             ignoring the job overheads and parallelism,
+  heuristic  own two-stage method: (1) review of all combinations of groups U, I, A, B, (2) in every combination
+             a greedy selection preferring lower levels and removal of redundant tests;
+             the combination with the shortest predicted time is chosen.
 """
 import argparse
 import csv
@@ -39,16 +39,16 @@ import sys
 import glob
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from wspolne import EXP, LEVELS, SETUP_FILE  # noqa: E402
+from common import EXP, LEVELS, SETUP_FILE  # noqa: E402
 
-RES = os.path.join(EXP, 'wyniki')
+RES = os.path.join(EXP, 'results')
 GROUP = {'unit': 'U', 'integration': 'I', 'api': 'A', 'ui': 'B', 'e2e': 'B'}
 JOB = {'U': 'Unit tests', 'I': 'Integration tests', 'A': 'API tests', 'B': 'UI and E2E tests', 'F': 'Frontend build'}
 
 
-# ── dane ────────────────────────────────────────────────────────────────────
+# ── data ────────────────────────────────────────────────────────────────────
 def load_matrix():
-    rows = list(csv.reader(open(os.path.join(RES, 'macierz-wykrywalnosci.csv'), encoding='utf-8')))
+    rows = list(csv.reader(open(os.path.join(RES, 'detection-matrix.csv'), encoding='utf-8')))
     defects = rows[0][3:]
     tests, detects = {}, {}
     for r in rows[1:]:
@@ -59,20 +59,20 @@ def load_matrix():
 
 def load_requirements(tests):
     sys.path.insert(0, EXP)
-    from macierz_wykrywalnosci import requirement_map, reqs_of
+    from detection_matrix import requirement_map, reqs_of
     req_map = requirement_map()
     return {t: reqs_of(t, req_map) for t in tests}
 
 
 def load_overheads(tests):
-    manual = os.path.join(RES, 'narzuty.json')
+    manual = os.path.join(RES, 'overheads.json')
     if os.path.exists(manual):
         return json.load(open(manual, encoding='utf-8'))
-    runs = [json.load(open(f, encoding='utf-8')) for f in glob.glob(os.path.join(RES, 'czas', 'W0-*.json'))
+    runs = [json.load(open(f, encoding='utf-8')) for f in glob.glob(os.path.join(RES, 'timing', 'W0-*.json'))
             if not f.endswith('W0-0.json')]
     runs = [r for r in runs if r.get('all_passed')]
     if not runs:
-        sys.exit('Brak pomiarów czasu W0 (pomiary_czasu.py) ani pliku wyniki/narzuty.json.')
+        sys.exit('No W0 timing measurements (timing.py) and no results/overheads.json file.')
     job_times = {g: statistics.median([j['seconds'] for r in runs for j in r['jobs'] if j['name'] == name] or [0])
                  for g, name in JOB.items()}
     sums = {g: sum(t['time'] for k, t in tests.items() if GROUP[t['level']] == g) for g in 'UIAB'}
@@ -81,7 +81,7 @@ def load_overheads(tests):
     return over
 
 
-# ── model czasu i warunki ──────────────────────────────────────────────────
+# ── time model and constraints ──────────────────────────────────────────────────
 class Problem:
     def __init__(self, tests, detects, reqs, over, train, delta):
         self.tests, self.detects, self.reqs, self.over = tests, detects, reqs, over
@@ -96,7 +96,7 @@ class Problem:
         return {GROUP[self.tests[t]['level']] for t in sel}
 
     def full(self, sel):
-        """Wybrane testy wraz z logowaniem, które wykonuje się zawsze przed testami UI i E2E."""
+        """The selected tests together with the login, which always runs before the UI and E2E tests."""
         return set(sel) | (set(self.setup) if 'B' in self.groups(sel) else set())
 
     def time(self, sel):
@@ -120,7 +120,7 @@ class Problem:
         return len(self.found(sel)) >= self.need - 1e-9 and self.covered(sel) >= self.all_reqs
 
 
-# ── metody ─────────────────────────────────────────────────────────────────
+# ── methods ─────────────────────────────────────────────────────────────────
 def greedy(p, pool, prefer_low=False):
     sel, found, cov = set(), set(), set()
     while not p.feasible(sel):
@@ -136,7 +136,7 @@ def greedy(p, pool, prefer_low=False):
             if best_key is None or key > best_key:
                 best, best_key = t, key
         if best is None:
-            return None   # w tej puli testów warunków nie da się spełnić
+            return None   # the constraints cannot be met with this pool of tests
         sel.add(best)
         found |= p.detects[best] & p.train
         cov |= p.reqs[best]
@@ -166,7 +166,7 @@ def heuristic(p):
 
 
 def ilp(p, time_limit=120):
-    """Model całkowitoliczbowy rozwiązywany solverem HiGHS (scipy.optimize.milp)."""
+    """Integer model solved with the HiGHS solver (scipy.optimize.milp)."""
     import numpy as np
     from scipy.optimize import Bounds, LinearConstraint, milp
     cand, found = p.candidates, sorted(p.found_all)
@@ -188,7 +188,7 @@ def ilp(p, time_limit=120):
         lo.append(low)
         hi.append(high)
 
-    def cost(g):   # współczynniki C_g = o_g y_g + suma t_j x_j (+ logowanie w grupie B)
+    def cost(g):   # coefficients of C_g = o_g y_g + sum t_j x_j (+ the login in group B)
         c = [(iy[g], p.over[g] + (setup_time if g == 'B' else 0))]
         return c + [(ix[t], p.tests[t]['time']) for t in cand if GROUP[p.tests[t]['level']] == g]
 
@@ -197,17 +197,17 @@ def ilp(p, time_limit=120):
     add([(iT, 1)] + neg(cost('U')) + neg(cost('A')), 0)
     add([(iT, 1)] + neg(cost('U')) + neg(cost('B')), 0)
     add([(iT, 1), (iy['B'], -p.over['F'])] + neg(cost('B')), 0)
-    for t in cand:                                   # test tylko w uruchomionej grupie
+    for t in cand:                                   # a test only in a group that runs
         add([(iy[GROUP[p.tests[t]['level']]], 1), (ix[t], -1)], 0)
-    for g in groups:                                 # grupa bez testów nie jest uruchamiana
+    for g in groups:                                 # a group without tests does not run
         add([(iy[g], -1)] + [(ix[t], 1) for t in cand if GROUP[p.tests[t]['level']] == g], 0)
-    for d in found:                                  # defekt wykryty tylko przez wybrany test
+    for d in found:                                  # a defect is detected only by a selected test
         cs = [(ix[t], 1) for t in cand if d in p.detects[t]]
         if any(d in p.detects[s] for s in p.setup):
             cs.append((iy['B'], 1))
         add(cs + [(iz[d], -1)], 0)
     add([(iz[d], 1) for d in found], p.need)
-    for r in p.all_reqs:                             # każde wymaganie pokryte
+    for r in p.all_reqs:                             # every requirement covered
         cs = [(ix[t], 1) for t in cand if r in p.reqs[t]]
         if any(r in p.reqs[s] for s in p.setup):
             cs.append((iy['B'], 1))
@@ -215,7 +215,7 @@ def ilp(p, time_limit=120):
     c = np.zeros(n)
     c[iT] = 1
     for t in cand:
-        c[ix[t]] = 1e-4 * p.tests[t]['time']        # przy równym czasie mniej testów
+        c[ix[t]] = 1e-4 * p.tests[t]['time']        # with an equal time, fewer tests
     integrality = np.ones(n)
     integrality[iT] = 0
     upper = np.ones(n)
@@ -227,12 +227,12 @@ def ilp(p, time_limit=120):
     return {t for t in cand if res.x[ix[t]] > 0.5}
 
 
-METHODS = {'ilp': ilp, 'zachlanna': lambda p: greedy(p, p.candidates), 'heurystyka': heuristic}
+METHODS = {'ilp': ilp, 'greedy': lambda p: greedy(p, p.candidates), 'heuristic': heuristic}
 
 
-# ── eksperyment ────────────────────────────────────────────────────────────
+# ── experiment ────────────────────────────────────────────────────────────
 def folds(defects, k, seed):
-    """Podział warstwowy: defekty każdej kategorii rozłożone równo między foldy."""
+    """Stratified split: the defects of every category are spread evenly across the folds."""
     by_cat = {}
     for d in defects:
         by_cat.setdefault(d.split('-')[1].rstrip('0123456789'), []).append(d)
@@ -249,31 +249,31 @@ def folds(defects, k, seed):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--delta', type=float, default=0.05)
-    ap.add_argument('--foldy', type=int, default=5)
-    ap.add_argument('--ziarno', type=int, default=2026)
-    ap.add_argument('--metoda-w6', default='heurystyka', choices=list(METHODS))
+    ap.add_argument('--folds', type=int, default=5)
+    ap.add_argument('--seed', type=int, default=2026)
+    ap.add_argument('--w6-method', default='heuristic', choices=list(METHODS))
     args = ap.parse_args()
 
     tests, detects, defects = load_matrix()
     reqs = load_requirements(tests)
     over = load_overheads(tests)
-    L = ['# Dobór testów na podstawie macierzy wykrywalności', '',
-         f'Testy: {len(tests)}, defekty: {len(defects)}, delta: {args.delta:.0%}, foldy: {args.foldy}.',
-         'Narzuty zadań [s]: ' + ', '.join(f'{g} {v:.0f}' for g, v in over.items()), '']
+    L = ['# Test selection from the detection matrix', '',
+         f'Tests: {len(tests)}, defects: {len(defects)}, delta: {args.delta:.0%}, folds: {args.folds}.',
+         'Job overheads [s]: ' + ', '.join(f'{g} {v:.0f}' for g, v in over.items()), '']
 
     full = Problem(tests, detects, reqs, over, defects, args.delta)
-    L += [f'Wszystkie testy: przewidywany czas {full.time(full.candidates):.0f} s, '
-          f'wykryte defekty {len(full.found(full.candidates))}/{len(defects)}.', '',
-          '## Walidacja krzyżowa (dobór na defektach uczących, ocena na pozostałych)', '',
-          '| Metoda | Przewidywany czas [s] (średnia) | Testy (średnia) | E na defektach testowych | '
-          'E wszystkich testów na tych defektach | Warunek spełniony w foldach |', '|---|---|---|---|---|---|']
-    parts = folds(defects, args.foldy, args.ziarno)
-    summary = {'delta': args.delta, 'narzuty': over, 'walidacja': {}, 'pareto': [],
-               'wszystkie_testy': {'czas_s': full.time(full.candidates), 'wykryte': len(full.found(full.candidates)),
-                                   'defekty': len(defects)}}
+    L += [f'All tests: predicted time {full.time(full.candidates):.0f} s, '
+          f'detected defects {len(full.found(full.candidates))}/{len(defects)}.', '',
+          '## Cross-validation (selection on the training defects, evaluation on the others)', '',
+          '| Method | Predicted time [s] (mean) | Tests (mean) | E on the test defects | '
+          'E of all tests on these defects | Constraint met in folds |', '|---|---|---|---|---|---|']
+    parts = folds(defects, args.folds, args.seed)
+    summary = {'delta': args.delta, 'overheads': over, 'validation': {}, 'pareto': [],
+               'all_tests': {'seconds': full.time(full.candidates), 'detected': len(full.found(full.candidates)),
+                             'defects': len(defects)}}
     for name, method in METHODS.items():
         times, sizes, e_sel, e_all, ok = [], [], [], [], 0
-        for i in range(args.foldy):
+        for i in range(args.folds):
             test_set = set(parts[i])
             p = Problem(tests, detects, reqs, over, [d for d in defects if d not in test_set], args.delta)
             sel = method(p)
@@ -287,39 +287,39 @@ def main():
             e_all.append(b)
             ok += a >= b - args.delta - 1e-9
         if times:
-            summary['walidacja'][name] = {'czas_s': statistics.mean(times), 'testy': statistics.mean(sizes),
-                                          'E_wybrane': statistics.mean(e_sel), 'E_wszystkie': statistics.mean(e_all),
-                                          'foldy_ok': ok, 'foldy': args.foldy}
+            summary['validation'][name] = {'seconds': statistics.mean(times), 'tests': statistics.mean(sizes),
+                                           'E_selected': statistics.mean(e_sel), 'E_all': statistics.mean(e_all),
+                                           'folds_ok': ok, 'folds': args.folds}
             L.append(f'| {name} | {statistics.mean(times):.0f} | {statistics.mean(sizes):.0f} | '
-                     f'{statistics.mean(e_sel):.1%} | {statistics.mean(e_all):.1%} | {ok}/{args.foldy} |')
+                     f'{statistics.mean(e_sel):.1%} | {statistics.mean(e_all):.1%} | {ok}/{args.folds} |')
         else:
-            L.append(f'| {name} | brak rozwiązania | | | | |')
+            L.append(f'| {name} | no solution | | | | |')
 
-    L += ['', '## Front Pareto (ILP na wszystkich defektach, przewidywany czas)', '',
-          '| delta | Przewidywany czas [s] | Testy | Wykryte defekty |', '|---|---|---|---|']
+    L += ['', '## Pareto front (ILP on all defects, predicted time)', '',
+          '| delta | Predicted time [s] | Tests | Detected defects |', '|---|---|---|---|']
     for d in (0.0, 0.025, 0.05, 0.10, 0.15, 0.20):
         p = Problem(tests, detects, reqs, over, defects, d)
         sel = ilp(p)
         if sel is not None:
-            summary['pareto'].append({'delta': d, 'czas_s': p.time(sel), 'testy': len(p.full(sel)),
-                                      'wykryte': len(p.found(sel))})
+            summary['pareto'].append({'delta': d, 'seconds': p.time(sel), 'tests': len(p.full(sel)),
+                                      'detected': len(p.found(sel))})
             L.append(f'| {d:.1%} | {p.time(sel):.0f} | {len(p.full(sel))} | {len(p.found(sel))}/{len(defects)} |')
 
-    sel = METHODS[args.metoda_w6](full)
+    sel = METHODS[args.w6_method](full)
     if sel is None:
-        sys.exit('Nie udało się wyznaczyć wariantu W6.')
+        sys.exit('Variant W6 could not be determined.')
     chosen = full.full(sel)
-    out = {'metoda': args.metoda_w6, 'delta': args.delta, 'przewidywany_czas_s': round(full.time(sel), 1),
-           'testy': {lvl: sorted(t for t in chosen if tests[t]['level'] == lvl) for lvl in LEVELS}}
-    summary['W6'] = {'metoda': args.metoda_w6, 'czas_s': full.time(sel), 'wykryte': len(full.found(sel)),
-                     'testy': {lvl: len(v) for lvl, v in out['testy'].items()}}
-    json.dump(summary, open(os.path.join(RES, 'dobor-testow.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
-    json.dump(out, open(os.path.join(RES, 'W6-testy.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
-    L += ['', f'## Wariant W6 ({args.metoda_w6}, wszystkie defekty)', '',
-          f'Przewidywany czas: {full.time(sel):.0f} s; wykryte defekty: {len(full.found(sel))}/{len(defects)}; '
-          'testy: ' + ', '.join(f'{lvl} {len(v)}' for lvl, v in out['testy'].items()) + '.',
-          'Lista testów: wyniki/W6-testy.json (czas zmierzyć workflow eksperyment-czas.yml, wariant W6).']
-    open(os.path.join(RES, 'dobor-testow.md'), 'w', encoding='utf-8').write('\n'.join(L) + '\n')
+    out = {'method': args.w6_method, 'delta': args.delta, 'predicted_seconds': round(full.time(sel), 1),
+           'tests': {lvl: sorted(t for t in chosen if tests[t]['level'] == lvl) for lvl in LEVELS}}
+    summary['W6'] = {'method': args.w6_method, 'seconds': full.time(sel), 'detected': len(full.found(sel)),
+                     'tests': {lvl: len(v) for lvl, v in out['tests'].items()}}
+    json.dump(summary, open(os.path.join(RES, 'selection.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    json.dump(out, open(os.path.join(RES, 'W6-tests.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    L += ['', f'## Variant W6 ({args.w6_method}, all defects)', '',
+          f'Predicted time: {full.time(sel):.0f} s; detected defects: {len(full.found(sel))}/{len(defects)}; '
+          'tests: ' + ', '.join(f'{lvl} {len(v)}' for lvl, v in out['tests'].items()) + '.',
+          'Test list: results/W6-tests.json (measure the time with the experiment-timing.yml workflow, variant W6).']
+    open(os.path.join(RES, 'selection.md'), 'w', encoding='utf-8').write('\n'.join(L) + '\n')
     print('\n'.join(L))
 
 

@@ -1,0 +1,21 @@
+{
+ "variant": "W1",
+ "dominant_levels": [
+  "unit",
+  "integration"
+ ],
+ "supplement_order": [
+  "api",
+  "ui",
+  "e2e"
+ ],
+ "tests": {
+  "unit": "*",
+  "integration": "*",
+  "api": [],
+  "ui": [
+   "ui/map/map.spec.ts › Map with more reports than one API page › All pages of reports are shown"
+  ],
+  "e2e": []
+ }
+}

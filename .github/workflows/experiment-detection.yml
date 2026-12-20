@@ -1,0 +1,160 @@
+name: Experiment - defect detection
+
+# Detection matrix in GitHub Actions: first the code without a defect (finds flaky tests), then every defect
+# from experiment/defects.json in its own job (the full test suite, no retries), finally the matrix is assembled.
+# The same can be done locally with experiment/detection.py.
+on:
+  workflow_dispatch:
+    inputs:
+      defects:
+        description: Defect IDs separated by commas (empty = all)
+        type: string
+        default: ""
+      baseline_runs:
+        description: Number of runs of the code without a defect
+        type: string
+        default: "3"
+
+run-name: Defect detection ${{ inputs.defects || '(all)' }}
+
+permissions:
+  contents: read
+
+# one run at a time, so two measurements do not share the limit of parallel jobs
+concurrency:
+  group: experiment-detection
+  cancel-in-progress: false
+
+env:
+  DOTNET_VERSION: "10.0.x"
+  NODE_VERSION: "22"
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  catalog:
+    name: Defect catalog
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Each defect location occurs exactly once
+        run: python3 experiment/defects.py check
+      - name: Inject all defects at once
+        run: python3 experiment/defects.py apply-all
+      - name: Backend still builds with all defects
+        run: dotnet build WildTracker.slnx --configuration Release -clp:"Summary;ForceNoAlign"
+      - name: Frontend still builds with all defects
+        working-directory: frontend
+        run: npm ci --no-audit --no-fund && npm run build
+
+  baseline:
+    name: Code without a defect
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    outputs:
+      defects: ${{ steps.list.outputs.defects }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Install UI test dependencies
+        working-directory: Tests/WildTracker.UI.Tests
+        run: npm ci --no-audit --no-fund && npx playwright install --with-deps chromium
+      - name: Run all tests without a defect
+        run: python3 experiment/detection.py baseline --repetitions ${{ inputs.baseline_runs }}
+      - id: list
+        env:
+          SELECTED: ${{ inputs.defects }}
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os
+          ids = [d['id'] for d in json.load(open('experiment/defects.json'))['defects']]
+          chosen = [x.strip() for x in os.environ['SELECTED'].split(',') if x.strip()] or ids
+          print('defects=' + json.dumps([x for x in ids if x in chosen]))
+          PY
+      - name: Baseline summary
+        if: ${{ !cancelled() }}
+        run: |
+          python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          runs = json.load(open('experiment/results/detection/baseline.json'))['runs']
+          names = set().union(*[set(r['tests']) for r in runs])
+          failing = sorted(n for n in names if any(r['tests'].get(n, {}).get('status') != 'passed' for r in runs))
+          print('## Code without a defect')
+          print(f'- runs: {len(runs)}, tests: {len(names)}')
+          print('- statuses: ' + ', '.join(str(r['status']) for r in runs))
+          print(f'- tests failed or skipped in any run (excluded from the matrix): {len(failing)}')
+          for n in failing[:40]:
+              print(f'  - `{n}`')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: detection-baseline
+          path: experiment/results/detection/
+
+  defect:
+    name: ${{ matrix.defect }}
+    needs: [catalog, baseline]
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        defect: ${{ fromJSON(needs.baseline.outputs.defects) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Install UI test dependencies
+        working-directory: Tests/WildTracker.UI.Tests
+        run: npm ci --no-audit --no-fund && npx playwright install --with-deps chromium
+      - uses: actions/download-artifact@v4
+        with:
+          name: detection-baseline
+          path: experiment/results/detection/
+      - name: Inject defect and run all tests
+        run: python3 experiment/detection.py defects --only ${{ matrix.defect }}
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: detection-${{ matrix.defect }}
+          path: |
+            experiment/results/detection/${{ matrix.defect }}.json
+            experiment/results/detection/${{ matrix.defect }}.log
+
+  matrix:
+    name: Detection matrix
+    needs: [baseline, defect]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: detection-*
+          path: experiment/results/detection/
+          merge-multiple: true
+      - run: python3 experiment/detection_matrix.py
+      - run: cat experiment/results/detection-summary.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: detection-matrix
+          path: experiment/results/

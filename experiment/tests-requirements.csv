@@ -48,10 +48,37 @@ unit,WildTracker.Unit.Tests/Application/Validators/SightingReportValidatorTests.
 unit,WildTracker.Unit.Tests/Application/Validators/SightingReportValidatorTests.cs,UpdateReport_WithValidRequest_PassesValidation,1,F10
 unit,WildTracker.Unit.Tests/Application/Validators/SightingReportValidatorTests.cs,UpdateReport_WithFutureObservedAt_FailsValidation,1,F09 F10
 unit,WildTracker.Unit.Tests/Application/Validators/SightingReportValidatorTests.cs,UpdateReport_WithLatitudeOutOfRange_FailsValidation,2,F10
+unit,WildTracker.Unit.Tests/Application/Validators/SightingReportValidatorTests.cs,CreateReport_ObservedAtIsComparedWithTheInjectedClock,1,F09
+unit,WildTracker.Unit.Tests/Application/Validators/SightingReportValidatorTests.cs,CreateReport_UnspecifiedKindIsTreatedAsUtc,1,F09
+unit,WildTracker.Unit.Tests/Application/Validators/ValidatorBoundaryTests.cs,CreateAnimal_Identifier_limit_is_50,1,F05 F06
+unit,WildTracker.Unit.Tests/Application/Validators/ValidatorBoundaryTests.cs,CreateAnimal_Name_limit_is_100,1,F05 F06
+unit,WildTracker.Unit.Tests/Application/Validators/ValidatorBoundaryTests.cs,CreateAnimal_Description_limit_is_1000,1,F05 F06
+unit,WildTracker.Unit.Tests/Application/Validators/ValidatorBoundaryTests.cs,UpdateAnimal_Name_limit_is_100,1,F05 F06
+unit,WildTracker.Unit.Tests/Application/Validators/ValidatorBoundaryTests.cs,UpdateAnimal_Description_limit_is_1000,1,F05 F06
+unit,WildTracker.Unit.Tests/Application/Validators/ValidatorBoundaryTests.cs,Animal_enums_reject_undefined_numeric_values,1,F05 F06
+unit,WildTracker.Unit.Tests/Application/Validators/ValidatorBoundaryTests.cs,Register_FirstName_limit_is_100,1,F01
+unit,WildTracker.Unit.Tests/Application/Validators/ValidatorBoundaryTests.cs,Register_LastName_limit_is_100,1,F01
+unit,WildTracker.Unit.Tests/Application/Validators/ValidatorBoundaryTests.cs,Register_Email_limit_is_200,1,F01
+unit,WildTracker.Unit.Tests/Application/Validators/ValidatorBoundaryTests.cs,Register_Password_maximum_is_100,1,F01
+unit,WildTracker.Unit.Tests/Application/Validators/ValidatorBoundaryTests.cs,Register_Password_minimum_is_8,1,F01
+unit,WildTracker.Unit.Tests/Application/Validators/ValidatorBoundaryTests.cs,Login_Email_limit_is_200,1,F02
+unit,WildTracker.Unit.Tests/Application/Validators/ValidatorBoundaryTests.cs,CreateNote_Content_limit_is_1000,1,F14
+unit,WildTracker.Unit.Tests/Application/Validators/ValidatorBoundaryTests.cs,UpdateNote_Content_limit_is_1000,1,F14
+unit,WildTracker.Unit.Tests/Application/Validators/ValidatorBoundaryTests.cs,CreateReport_Region_limit_is_100,1,F09 F10
+unit,WildTracker.Unit.Tests/Application/Validators/ValidatorBoundaryTests.cs,CreateReport_ForestDistrict_limit_is_100,1,F09 F10
+unit,WildTracker.Unit.Tests/Application/Validators/ValidatorBoundaryTests.cs,CreateReport_Description_limit_is_2000,1,F09 F10
+unit,WildTracker.Unit.Tests/Application/Validators/ValidatorBoundaryTests.cs,UpdateReport_Region_limit_is_100,1,F09 F10
+unit,WildTracker.Unit.Tests/Application/Validators/ValidatorBoundaryTests.cs,UpdateReport_ForestDistrict_limit_is_100,1,F09 F10
+unit,WildTracker.Unit.Tests/Application/Validators/ValidatorBoundaryTests.cs,UpdateReport_Description_limit_is_2000,1,F09 F10
+unit,WildTracker.Unit.Tests/Application/Validators/ValidatorBoundaryTests.cs,Latitude_range_is_inclusive_90,4,F09 F10
+unit,WildTracker.Unit.Tests/Application/Validators/ValidatorBoundaryTests.cs,Longitude_range_is_inclusive_180,4,F09 F10
+unit,WildTracker.Unit.Tests/Application/Validators/ValidatorBoundaryTests.cs,Report_enums_reject_undefined_numeric_values,1,F09 F10
+unit,WildTracker.Unit.Tests/Application/Validators/ValidatorBoundaryTests.cs,Report_observation_exactly_at_the_clock_is_accepted_and_one_tick_later_is_not,1,F09 F10
 unit,WildTracker.Unit.Tests/Application/Validators/UserValidatorTests.cs,UpdateUserRole_WithValidRole_PassesValidation,3,F17
 unit,WildTracker.Unit.Tests/Application/Validators/UserValidatorTests.cs,UpdateUserRole_WithInvalidEnumValue_FailsValidation,1,F17
 unit,WildTracker.Unit.Tests/Application/Services/StatsServiceTests.cs,GetSummaryAsync_ReturnsSummaryWithAllCountsFromRepository,1,F15
 unit,WildTracker.Unit.Tests/Application/Services/StatsServiceTests.cs,GetSummaryAsync_TotalReports_IsSum_Of_AllStatusCounts,1,F15
+unit,WildTracker.Unit.Tests/Application/Services/StatsServiceTests.cs,GetSummaryAsync_StatusWithoutReports_IsReportedAsZero,1,F15
 unit,WildTracker.Unit.Tests/Application/Services/StatsServiceTests.cs,GetBySpeciesAsync_ReturnsMappedRows,1,F15
 unit,WildTracker.Unit.Tests/Application/Services/StatsServiceTests.cs,GetByMonthAsync_ReturnsMappedRows,1,F15
 unit,WildTracker.Unit.Tests/Application/Services/StatsServiceTests.cs,GetByMonthAsync_ClampsMonthsBelowOne_ToOne,2,F15
@@ -131,10 +158,21 @@ unit,WildTracker.Unit.Tests/Infrastructure/Auth/JwtTokenServiceTests.cs,Generate
 unit,WildTracker.Unit.Tests/Infrastructure/Auth/JwtTokenServiceTests.cs,GenerateToken_ExpiresAtIsInFuture,1,F02 F03
 unit,WildTracker.Unit.Tests/Infrastructure/Auth/JwtTokenServiceTests.cs,GenerateToken_ExpiresAtMatchesConfiguredExpiryMinutes,1,F02 F03
 unit,WildTracker.Unit.Tests/Infrastructure/Auth/JwtTokenServiceTests.cs,GenerateToken_TokenContainsExpectedClaims,1,F02 F03
+unit,WildTracker.Unit.Tests/Infrastructure/Auth/JwtTokenServiceTests.cs,GenerateToken_IsAcceptedByTheValidatorWithTheSameSecret,1,F02 F03
+unit,WildTracker.Unit.Tests/Infrastructure/Auth/JwtTokenServiceTests.cs,GenerateToken_IsRejectedWithAnotherSecret,1,F02 F03
+unit,WildTracker.Unit.Tests/Infrastructure/Auth/JwtTokenServiceTests.cs,GenerateToken_IsRejectedWhenThePayloadIsTampered,1,F02 F03
+unit,WildTracker.Unit.Tests/Infrastructure/Auth/JwtTokenServiceTests.cs,GenerateToken_ExpiryClaimMatchesReturnedExpiresAt,1,F02 F03
+unit,WildTracker.Unit.Tests/Infrastructure/Auth/JwtTokenServiceTests.cs,GenerateToken_CarriesNamesAudienceAndAUniqueId,1,F02 F03
 unit,WildTracker.Unit.Tests/Infrastructure/Auth/BcryptPasswordHasherTests.cs,Hash_ReturnsNonEmptyHash,1,F01 F02
 unit,WildTracker.Unit.Tests/Infrastructure/Auth/BcryptPasswordHasherTests.cs,Hash_TwoCallsWithSamePassword_ReturnDifferentHashes,1,F01 F02
 unit,WildTracker.Unit.Tests/Infrastructure/Auth/BcryptPasswordHasherTests.cs,Verify_WithCorrectPassword_ReturnsTrue,1,F01 F02
+unit,WildTracker.Unit.Tests/Infrastructure/Auth/BcryptPasswordHasherTests.cs,Hash_IsNeverThePlainPassword_AndHasBcryptFormat,1,F01 F02
+unit,WildTracker.Unit.Tests/Infrastructure/Auth/BcryptPasswordHasherTests.cs,Verify_IsExactAndCaseSensitive,3,F01 F02
 unit,WildTracker.Unit.Tests/Infrastructure/Auth/BcryptPasswordHasherTests.cs,Verify_WithWrongPassword_ReturnsFalse,1,F01 F02
+unit,WildTracker.Unit.Tests/Domain/UtcDateTimeTests.cs,Utc_value_is_returned_unchanged,1,F09 F10
+unit,WildTracker.Unit.Tests/Domain/UtcDateTimeTests.cs,Unspecified_value_is_taken_as_utc_without_shifting_the_clock_time,1,F09 F10
+unit,WildTracker.Unit.Tests/Domain/UtcDateTimeTests.cs,Local_value_is_converted_to_the_same_instant_in_utc,1,F09 F10
+unit,WildTracker.Unit.Tests/Domain/UtcDateTimeTests.cs,Normalizing_twice_changes_nothing,1,F09 F10
 unit,WildTracker.Unit.Tests/Domain/Queries/PagingTests.cs,Filters_normalize_page,5,F04 F11 N2
 unit,WildTracker.Unit.Tests/Domain/Queries/PagingTests.cs,Filters_normalize_page_size,6,F04 F11 N2
 unit,WildTracker.Unit.Tests/Domain/Queries/PagingTests.cs,Filters_default_to_first_page_of_20,1,F04 F11 N2
@@ -151,7 +189,7 @@ unit,WildTracker.Unit.Tests/Domain/Entities/AnimalTests.cs,Constructor_WithDescr
 unit,WildTracker.Unit.Tests/Domain/Entities/AnimalTests.cs,UpdateDetails_WithValidData_UpdatesProperties,1,F06
 unit,WildTracker.Unit.Tests/Domain/Entities/AnimalTests.cs,UpdateDetails_WithInvalidName_ThrowsArgumentException,2,F06
 unit,WildTracker.Unit.Tests/Domain/Entities/AnimalTests.cs,UpdateDetails_WithDescriptionExceeding1000Chars_ThrowsArgumentException,1,F06
-unit,WildTracker.Unit.Tests/Domain/Entities/AnimalTests.cs,MarkSeen_SetsLastSeenAtUtc,1,F08
+unit,WildTracker.Unit.Tests/Domain/Entities/AnimalTests.cs,SetLastSeen_SetsLastSeenAtUtc,1,F08
 unit,WildTracker.Unit.Tests/Domain/Entities/ObservationNoteTests.cs,Constructor_WithValidData_SetsProperties,1,F14
 unit,WildTracker.Unit.Tests/Domain/Entities/ObservationNoteTests.cs,Constructor_WithEmptySightingReportId_ThrowsArgumentException,1,F14
 unit,WildTracker.Unit.Tests/Domain/Entities/ObservationNoteTests.cs,Constructor_WithEmptyAuthorUserId_ThrowsArgumentException,1,F14
@@ -164,10 +202,6 @@ unit,WildTracker.Unit.Tests/Domain/Entities/AppUserTests.cs,Constructor_WithInva
 unit,WildTracker.Unit.Tests/Domain/Entities/AppUserTests.cs,Constructor_WithInvalidEmail_ThrowsArgumentException,3,F01
 unit,WildTracker.Unit.Tests/Domain/Entities/AppUserTests.cs,Constructor_NormalizesEmailToLowercase,1,F01
 unit,WildTracker.Unit.Tests/Domain/Entities/AppUserTests.cs,Constructor_TrimsWhitespaceFromEmail,1,F01
-unit,WildTracker.Unit.Tests/Domain/Entities/AppUserTests.cs,UpdateProfile_WithValidData_UpdatesProperties,1,F01
-unit,WildTracker.Unit.Tests/Domain/Entities/AppUserTests.cs,UpdateProfile_WithInvalidFirstName_ThrowsArgumentException,2,F01
-unit,WildTracker.Unit.Tests/Domain/Entities/AppUserTests.cs,UpdateProfile_WithInvalidLastName_ThrowsArgumentException,2,F01
-unit,WildTracker.Unit.Tests/Domain/Entities/AppUserTests.cs,UpdateProfile_WithEmptyEmail_ThrowsArgumentException,1,F01
 unit,WildTracker.Unit.Tests/Domain/Entities/AppUserTests.cs,ChangeRole_SetsNewRole,1,F17
 unit,WildTracker.Unit.Tests/Domain/Entities/AppUserTests.cs,Deactivate_SetsIsActiveToFalse,1,F17
 unit,WildTracker.Unit.Tests/Domain/Entities/AppUserTests.cs,Activate_SetsIsActiveToTrue,1,F17
@@ -191,17 +225,31 @@ unit,WildTracker.Unit.Tests/Domain/Entities/SightingReportTests.cs,UpdateObserva
 unit,WildTracker.Unit.Tests/Domain/Entities/SightingReportTests.cs,Constructor_WithUnspecifiedKind_TreatsTimestampAsUtc,1,F09
 unit,WildTracker.Unit.Tests/Domain/Entities/SightingReportTests.cs,Constructor_WithLocalKind_ConvertsTimestampToUtc,1,F09
 unit,WildTracker.Unit.Tests/Domain/Entities/SightingReportTests.cs,UpdateObservation_WithUnspecifiedKind_TreatsTimestampAsUtc,1,F10
+unit,WildTracker.Unit.Tests/Domain/Entities/EntityInvariantTests.cs,Disallowed_transition_keeps_status_and_timestamp,9,F12
+unit,WildTracker.Unit.Tests/Domain/Entities/EntityInvariantTests.cs,Resolve_of_a_type_without_follow_up_keeps_verified_status_and_timestamp,2,F12
+unit,WildTracker.Unit.Tests/Domain/Entities/EntityInvariantTests.cs,Successful_transition_sets_the_update_timestamp,1,F12
+unit,WildTracker.Unit.Tests/Domain/Entities/EntityInvariantTests.cs,UpdateObservation_with_too_long_description_changes_nothing,1,F09
+unit,WildTracker.Unit.Tests/Domain/Entities/EntityInvariantTests.cs,UpdateObservation_with_null_location_changes_nothing,1,F09
+unit,WildTracker.Unit.Tests/Domain/Entities/EntityInvariantTests.cs,UpdateObservation_of_a_reviewed_report_changes_nothing,3,F09 F10
+unit,WildTracker.Unit.Tests/Domain/Entities/EntityInvariantTests.cs,Animal_UpdateDetails_with_invalid_description_changes_nothing,1,F05 F06
+unit,WildTracker.Unit.Tests/Domain/Entities/EntityInvariantTests.cs,Animal_UpdateDetails_with_empty_name_changes_nothing,1,F05 F06
+unit,WildTracker.Unit.Tests/Domain/Entities/EntityInvariantTests.cs,ObservationNote_UpdateContent_with_empty_content_keeps_the_old_content,1,F14
+unit,WildTracker.Unit.Tests/Domain/Entities/EntityInvariantTests.cs,Animal_accepts_values_exactly_at_the_limits,1,F05 F06
+unit,WildTracker.Unit.Tests/Domain/Entities/EntityInvariantTests.cs,Animal_rejects_values_one_over_the_limits,1,F05 F06
+unit,WildTracker.Unit.Tests/Domain/Entities/EntityInvariantTests.cs,Limits_are_measured_after_trimming,1,F09
+unit,WildTracker.Unit.Tests/Domain/Entities/EntityInvariantTests.cs,SightingReport_accepts_description_of_exactly_2000_characters,1,F09 F10
+unit,WildTracker.Unit.Tests/Domain/Entities/EntityInvariantTests.cs,ObservationNote_accepts_content_of_exactly_1000_characters_and_rejects_1001,1,F14
+unit,WildTracker.Unit.Tests/Domain/Entities/EntityInvariantTests.cs,LocationDetails_text_limit_is_100,1,F09 F10
+unit,WildTracker.Unit.Tests/Domain/Entities/EntityInvariantTests.cs,Coordinates_accept_the_extreme_values,2,F09 F10
 unit,WildTracker.Unit.Tests/Domain/ValueObjects/LocationDetailsTests.cs,Constructor_WithValidData_SetsProperties,1,F09 F10
 unit,WildTracker.Unit.Tests/Domain/ValueObjects/LocationDetailsTests.cs,Constructor_WithOnlyCoordinates_SetsOptionalFieldsToNull,1,F09 F10
 unit,WildTracker.Unit.Tests/Domain/ValueObjects/LocationDetailsTests.cs,Constructor_WithNullCoordinates_ThrowsArgumentNullException,1,F09 F10
 unit,WildTracker.Unit.Tests/Domain/ValueObjects/LocationDetailsTests.cs,Constructor_WithRegionExceedingMaxLength_ThrowsArgumentException,1,F09 F10
 unit,WildTracker.Unit.Tests/Domain/ValueObjects/LocationDetailsTests.cs,Constructor_WithForestDistrictExceedingMaxLength_ThrowsArgumentException,1,F09 F10
-unit,WildTracker.Unit.Tests/Domain/ValueObjects/LocationDetailsTests.cs,Constructor_WithDescriptionExceedingMaxLength_ThrowsArgumentException,1,F09 F10
 unit,WildTracker.Unit.Tests/Domain/ValueObjects/LocationDetailsTests.cs,Equals_WithSameValues_ReturnsTrue,1,F09 F10
 unit,WildTracker.Unit.Tests/Domain/ValueObjects/LocationDetailsTests.cs,Equals_WithDifferentCoordinates_ReturnsFalse,1,F09 F10
 unit,WildTracker.Unit.Tests/Domain/ValueObjects/LocationDetailsTests.cs,Equals_WithDifferentRegion_ReturnsFalse,1,F09 F10
 unit,WildTracker.Unit.Tests/Domain/ValueObjects/LocationDetailsTests.cs,Equals_WithDifferentForestDistrict_ReturnsFalse,1,F09 F10
-unit,WildTracker.Unit.Tests/Domain/ValueObjects/LocationDetailsTests.cs,Equals_WithDifferentDescription_ReturnsFalse,1,F09 F10
 unit,WildTracker.Unit.Tests/Domain/ValueObjects/LocationDetailsTests.cs,Equals_WithNullOrOtherType_ReturnsFalse,1,F09 F10
 unit,WildTracker.Unit.Tests/Domain/ValueObjects/LocationDetailsTests.cs,GetHashCode_WithSameValues_ReturnsSameHash,1,F09 F10
 unit,WildTracker.Unit.Tests/Domain/ValueObjects/CoordinatesTests.cs,Constructor_WithValidData_SetsProperties,1,F09 F10
@@ -219,9 +267,13 @@ integration,WildTracker.Integration.Tests/Persistence/Tests/AppUserRepositoryTes
 integration,WildTracker.Integration.Tests/Persistence/Tests/AppUserRepositoryTests.cs,GetAll_is_ordered_by_last_name_then_first_name,1,F01 N3
 integration,WildTracker.Integration.Tests/Persistence/Tests/DataSeederTests.cs,Seeds_an_empty_database_once_and_is_idempotent,1,N3
 integration,WildTracker.Integration.Tests/Persistence/Tests/DataSeederTests.cs,Seeded_reports_reference_existing_animals_and_users,1,N3
+integration,WildTracker.Integration.Tests/Persistence/Tests/DataSeederTests.cs,Same_reference_time_gives_the_same_data,1,N3
+integration,WildTracker.Integration.Tests/Persistence/Tests/DataSeederTests.cs,Report_dates_are_counted_from_the_reference_time,1,N3
+integration,WildTracker.Integration.Tests/Persistence/Tests/DataSeederTests.cs,Last_seen_of_each_animal_equals_its_newest_report_that_was_not_rejected,1,N3
 integration,WildTracker.Integration.Tests/Persistence/Tests/AnimalRepositoryTests.cs,Add_then_GetById_returns_all_fields_from_the_database,1,F04 F05 N3
 integration,WildTracker.Integration.Tests/Persistence/Tests/AnimalRepositoryTests.cs,Enums_are_stored_as_text_columns,1,F04 N3
 integration,WildTracker.Integration.Tests/Persistence/Tests/AnimalRepositoryTests.cs,Duplicate_identifier_is_rejected_by_the_unique_index,1,F05 N3
+integration,WildTracker.Integration.Tests/Persistence/Tests/AnimalRepositoryTests.cs,Identifiers_differing_only_in_letter_case_are_duplicates,1,F05 N3
 integration,WildTracker.Integration.Tests/Persistence/Tests/AnimalRepositoryTests.cs,ExistsByIdentifier_ignores_letter_case,1,F05 N3
 integration,WildTracker.Integration.Tests/Persistence/Tests/AnimalRepositoryTests.cs,ExistsByIdentifier_reflects_stored_rows,1,F05 N3
 integration,WildTracker.Integration.Tests/Persistence/Tests/AnimalRepositoryTests.cs,Update_persists_changed_details_and_update_timestamp,1,F06 N3
@@ -238,6 +290,17 @@ integration,WildTracker.Integration.Tests/Persistence/Tests/SightingReportReposi
 integration,WildTracker.Integration.Tests/Persistence/Tests/SightingReportRepositoryTests.cs,Search_date_range_includes_both_boundaries,1,F11 N3
 integration,WildTracker.Integration.Tests/Persistence/Tests/SightingReportRepositoryTests.cs,Search_returns_newest_observations_first_and_pages_them,1,F11 N3
 integration,WildTracker.Integration.Tests/Persistence/Tests/SightingReportRepositoryTests.cs,Second_review_of_a_report_read_before_the_first_one_was_saved_fails,1,F11 N3
+integration,WildTracker.Integration.Tests/Persistence/Tests/SchemaLimitsTests.cs,Column_length_matches_the_validation_limit,8,N3
+integration,WildTracker.Integration.Tests/Persistence/Tests/SchemaLimitsTests.cs,Location_columns_match_the_validation_limit,1,N3
+integration,WildTracker.Integration.Tests/Persistence/Tests/UnitOfWorkTests.cs,Successful_action_is_committed_and_returns_its_result,1,N3
+integration,WildTracker.Integration.Tests/Persistence/Tests/UnitOfWorkTests.cs,Exception_rolls_back_everything_written_inside_the_action,1,N3
+integration,WildTracker.Integration.Tests/Persistence/Tests/UnitOfWorkTests.cs,Database_error_in_a_later_step_rolls_back_the_earlier_ones,1,N3
+integration,WildTracker.Integration.Tests/Persistence/Tests/UnitOfWorkTests.cs,Nested_call_joins_the_outer_transaction_and_is_rolled_back_with_it,1,N3
+integration,WildTracker.Integration.Tests/Persistence/Tests/UnitOfWorkTests.cs,Nested_call_commits_with_the_outer_transaction,1,N3
+integration,WildTracker.Integration.Tests/Persistence/Tests/UnitOfWorkTests.cs,Cancelled_token_aborts_without_writing,1,N3
+integration,WildTracker.Integration.Tests/Persistence/Tests/RepositoryUpdateTests.cs,Tracked_entity_changes_are_saved_without_marking_the_whole_row,1,N3
+integration,WildTracker.Integration.Tests/Persistence/Tests/RepositoryUpdateTests.cs,Detached_entity_is_attached_and_saved,1,N3
+integration,WildTracker.Integration.Tests/Persistence/Tests/RepositoryUpdateTests.cs,Update_without_changes_does_not_alter_the_row,1,N3
 integration,WildTracker.Integration.Tests/Persistence/Tests/ObservationNoteRepositoryTests.cs,GetByReportId_returns_only_that_report_notes_in_creation_order,1,F14 N3
 integration,WildTracker.Integration.Tests/Persistence/Tests/ObservationNoteRepositoryTests.cs,Update_persists_new_content,1,F14 N3
 integration,WildTracker.Integration.Tests/Persistence/Tests/StatsRepositoryTests.cs,Counts_rows_and_reports_by_status,1,F15 N3
@@ -245,10 +308,21 @@ integration,WildTracker.Integration.Tests/Persistence/Tests/StatsRepositoryTests
 integration,WildTracker.Integration.Tests/Persistence/Tests/StatsRepositoryTests.cs,Reports_by_month_skip_observations_older_than_the_window,1,F15 N3
 integration,WildTracker.Integration.Tests/Persistence/Tests/StatsRepositoryTests.cs,Rejected_reports_are_not_counted_as_sightings,1,F15 N3
 integration,WildTracker.Integration.Tests/Persistence/Tests/StatsRepositoryTests.cs,Reports_by_month_cover_whole_calendar_months,1,F15 N3
+integration,WildTracker.Integration.Tests/Persistence/Tests/ForeignKeyTests.cs,Report_of_a_missing_animal_is_rejected,1,N3
+integration,WildTracker.Integration.Tests/Persistence/Tests/ForeignKeyTests.cs,Report_of_a_missing_user_is_rejected,1,N3
+integration,WildTracker.Integration.Tests/Persistence/Tests/ForeignKeyTests.cs,Note_of_a_missing_author_is_rejected,1,N3
+integration,WildTracker.Integration.Tests/Persistence/Tests/ForeignKeyTests.cs,Animal_with_reports_cannot_be_deleted,1,N1 N3
+integration,WildTracker.Integration.Tests/Persistence/Tests/ForeignKeyTests.cs,Deleting_a_report_deletes_its_notes,1,N3
 api,WildTracker.Integration.Tests/API/Tests/ProblemDetailsContractTests.cs,Error_from_exception_middleware_uses_problem_json_content_type,1,N2
 api,WildTracker.Integration.Tests/API/Tests/ProblemDetailsContractTests.cs,Unhandled_exception_returns_generic_500_problem,1,N2
 api,WildTracker.Integration.Tests/API/Tests/ProblemDetailsContractTests.cs,Client_error_type_points_at_its_rfc_section,1,N2
 api,WildTracker.Integration.Tests/API/Tests/ProblemDetailsContractTests.cs,Validation_error_uses_problem_json_content_type,1,N2
+api,WildTracker.Integration.Tests/API/Tests/ExceptionMiddlewareTests.cs,Known_exceptions_become_problem_json_with_the_right_status,6,N2
+api,WildTracker.Integration.Tests/API/Tests/ExceptionMiddlewareTests.cs,Unknown_database_error_is_a_500_and_does_not_leak_internals,1,N2
+api,WildTracker.Integration.Tests/API/Tests/ExceptionMiddlewareTests.cs,Unexpected_exception_is_a_500_with_a_generic_message,1,N2
+api,WildTracker.Integration.Tests/API/Tests/ExceptionMiddlewareTests.cs,Cancellation_after_the_client_disconnected_gives_499_and_no_body,1,N2
+api,WildTracker.Integration.Tests/API/Tests/ExceptionMiddlewareTests.cs,Cancellation_while_the_client_is_still_connected_is_a_server_error,1,N2
+api,WildTracker.Integration.Tests/API/Tests/ExceptionMiddlewareTests.cs,Request_that_succeeds_is_left_untouched,1,N2
 api,WildTracker.Integration.Tests/API/Tests/HealthTests.cs,Health_endpoint_is_public_and_returns_200,1,N2
 api,WildTracker.Integration.Tests/API/Tests/Pagination/PagingEdgeCaseTests.cs,Regular_page_metadata_is_consistent,2,F04 F11 N2
 api,WildTracker.Integration.Tests/API/Tests/Pagination/PagingEdgeCaseTests.cs,Defaults_are_page_1_size_20,2,F04 F11 N2
@@ -265,6 +339,9 @@ api,WildTracker.Integration.Tests/API/Tests/Auth/RegisterTests.cs,Register_creat
 api,WildTracker.Integration.Tests/API/Tests/Auth/RegisterTests.cs,Token_from_registration_is_accepted_by_protected_endpoints,1,F01
 api,WildTracker.Integration.Tests/API/Tests/Auth/RegisterTests.cs,Register_with_existing_email_returns_409,1,F01 N2
 api,WildTracker.Integration.Tests/API/Tests/Auth/RegisterTests.cs,Register_with_too_short_password_returns_validation_error,1,F01 N2
+api,WildTracker.Integration.Tests/API/Tests/Auth/RegisterTests.cs,Registered_user_can_log_in_with_the_same_password,1,F01
+api,WildTracker.Integration.Tests/API/Tests/Auth/RegisterTests.cs,Registered_user_cannot_log_in_with_another_password,1,F01 N1
+api,WildTracker.Integration.Tests/API/Tests/Auth/RegisterTests.cs,Email_is_case_insensitive_for_login_and_for_duplicates,1,F01
 api,WildTracker.Integration.Tests/API/Tests/Auth/LoginTests.cs,Login_with_valid_credentials_returns_token_and_user,3,F02
 api,WildTracker.Integration.Tests/API/Tests/Auth/LoginTests.cs,Login_with_wrong_password_returns_401,1,F02 N2
 api,WildTracker.Integration.Tests/API/Tests/Auth/LoginTests.cs,Login_with_unknown_email_returns_same_401_as_wrong_password,1,F02
@@ -300,8 +377,22 @@ api,WildTracker.Integration.Tests/API/Tests/Notes/NotesTests.cs,Get_note_through
 api,WildTracker.Integration.Tests/API/Tests/Notes/NotesTests.cs,Update_note_through_another_report_returns_404_and_keeps_content,1,F14 N2
 api,WildTracker.Integration.Tests/API/Tests/Notes/NotesTests.cs,Delete_note_through_another_report_returns_404_and_keeps_note,1,F14 N2
 api,WildTracker.Integration.Tests/API/Tests/Notes/NotesTests.cs,Deleted_note_is_no_longer_found,1,F14
+api,WildTracker.Integration.Tests/API/Tests/Notes/NotesTests.cs,Deleting_a_report_deletes_its_notes_and_only_its_own,1,F14
 api,WildTracker.Integration.Tests/API/Tests/Notes/NotesTests.cs,Delete_unknown_note_returns_404,1,F14 N2
 api,WildTracker.Integration.Tests/API/Tests/Notes/NotesTests.cs,Deleting_report_deletes_its_notes,1,F14
+api,WildTracker.Integration.Tests/API/Tests/Animals/AnimalLastSeenTests.cs,Moving_the_only_report_to_another_date_moves_last_seen_with_it,1,F08
+api,WildTracker.Integration.Tests/API/Tests/Animals/AnimalLastSeenTests.cs,Moving_the_newest_report_before_another_one_falls_back_to_that_one,1,F04
+api,WildTracker.Integration.Tests/API/Tests/Animals/AnimalLastSeenTests.cs,Moving_an_older_report_past_the_newest_raises_last_seen,1,F08
+api,WildTracker.Integration.Tests/API/Tests/Animals/AnimalLastSeenTests.cs,Approving_a_report_does_not_change_last_seen,1,F08
+api,WildTracker.Integration.Tests/API/Tests/Animals/AnimalLastSeenTests.cs,Rejecting_the_newest_report_falls_back_to_the_previous_one,1,F04
+api,WildTracker.Integration.Tests/API/Tests/Animals/AnimalLastSeenTests.cs,Rejecting_the_only_report_clears_last_seen,1,F08
+api,WildTracker.Integration.Tests/API/Tests/Animals/AnimalLastSeenTests.cs,Deleting_the_newest_report_falls_back_to_the_previous_one,1,F04
+api,WildTracker.Integration.Tests/API/Tests/Animals/AnimalLastSeenTests.cs,Deleting_an_older_report_leaves_last_seen_alone,1,F08
+api,WildTracker.Integration.Tests/API/Tests/Animals/AnimalLastSeenTests.cs,Deleting_the_only_report_clears_last_seen,1,F08
+api,WildTracker.Integration.Tests/API/Tests/Animals/AnimalLastSeenTests.cs,Last_seen_of_one_animal_is_not_affected_by_reports_of_another,1,F08
+api,WildTracker.Integration.Tests/API/Tests/Animals/AnimalLastSeenTests.cs,Movement_lists_reports_newest_first_without_rejected_ones,1,F08
+api,WildTracker.Integration.Tests/API/Tests/Animals/AnimalLastSeenTests.cs,Movement_limit_keeps_only_the_newest_points,1,F08
+api,WildTracker.Integration.Tests/API/Tests/Animals/AnimalLastSeenTests.cs,Parallel_creates_with_the_same_identifier_produce_one_animal_and_conflicts_never_errors,1,F05
 api,WildTracker.Integration.Tests/API/Tests/Animals/AnimalsCrudTests.cs,Create_returns_201_with_body_location_and_links,1,F05
 api,WildTracker.Integration.Tests/API/Tests/Animals/AnimalsCrudTests.cs,Created_animal_can_be_read_back,1,F05
 api,WildTracker.Integration.Tests/API/Tests/Animals/AnimalsCrudTests.cs,Create_with_duplicate_identifier_returns_409,1,F05 N2
@@ -382,6 +473,8 @@ api,WildTracker.Integration.Tests/API/Tests/Reports/ReportsRbacTests.cs,Get,4,F1
 api,WildTracker.Integration.Tests/API/Tests/Reports/ReportsRbacTests.cs,Create,4,F09 N1
 api,WildTracker.Integration.Tests/API/Tests/Reports/ReportsRbacTests.cs,Approve,4,F12 N1
 api,WildTracker.Integration.Tests/API/Tests/Reports/ReportsRbacTests.cs,Delete,4,F13 N1
+api,WildTracker.Integration.Tests/API/Tests/Reports/ReportsRbacTests.cs,Reject,4,F12 N1
+api,WildTracker.Integration.Tests/API/Tests/Reports/ReportsRbacTests.cs,Resolve,4,F12 N1
 api,WildTracker.Integration.Tests/API/Tests/Reports/ReportsRbacTests.cs,Forbidden_delete_leaves_report_in_place,1,F13 N1
 api,WildTracker.Integration.Tests/API/Tests/Reports/ReportStatusTransitionTests.cs,Allowed_transition_changes_status,3,F12
 api,WildTracker.Integration.Tests/API/Tests/Reports/ReportStatusTransitionTests.cs,Disallowed_transition_returns_409_and_keeps_status,9,F12 N2
@@ -396,6 +489,7 @@ api,WildTracker.Integration.Tests/API/Tests/Reports/ReportsSearchTests.cs,Animal
 api,WildTracker.Integration.Tests/API/Tests/Reports/ReportsSearchTests.cs,AnimalSearchTerm_matches_animal_identifier,1,F11
 api,WildTracker.Integration.Tests/API/Tests/Reports/ReportsSearchTests.cs,Species_filter_uses_species_of_the_animal,1,F11
 api,WildTracker.Integration.Tests/API/Tests/Reports/ReportsSearchTests.cs,Status_filter_returns_only_that_status,1,F11
+api,WildTracker.Integration.Tests/API/Tests/Reports/ReportsSearchTests.cs,Combined_filters_are_applied_together_as_AND,1,F11
 api,WildTracker.Integration.Tests/API/Tests/Reports/ReportsSearchTests.cs,ReportedByUserId_filter_returns_only_that_authors_reports,1,F11
 api,WildTracker.Integration.Tests/API/Tests/Reports/ReportsSearchTests.cs,Date_range_is_inclusive_on_both_ends,1,F11
 api,WildTracker.Integration.Tests/API/Tests/Reports/ReportsSearchTests.cs,Date_without_time_as_upper_bound_includes_that_whole_day,1,F11
@@ -468,6 +562,7 @@ e2e,ui/e2e/report-lifecycle.spec.ts,"E2E: report lifecycle across roles › Rang
 e2e,ui/e2e/report-rejection.spec.ts,"E2E: rejected report › Ranger reports a doubtful sighting, Admin explains in a note and rejects it, Ranger and Viewer see the decision",1,F09 F12 F13 F14 N1
 e2e,ui/e2e/role-promotion.spec.ts,E2E: role promotion › A new Viewer cannot report sightings until an Admin promotes them to Ranger,1,F01 F02 F09 F13 F17 N1
 ui,ui/map/map.spec.ts,Map › Filtering by status changes the sighting count,1,F16
+ui,ui/map/map.spec.ts,Map › Status filter shows exactly the sightings of that status,1,F16
 ui,ui/map/map.spec.ts,Map › Legend shows all four statuses,1,F16
 ui,ui/map/map.spec.ts,Map with more reports than one API page › All pages of reports are shown,1,F16
 ui,ui/navigation/api-links.spec.ts,API behind the frontend proxy › Links keep the address and port the client used,1,N2
@@ -516,6 +611,13 @@ ui,ui/reports/reports.workflow.spec.ts,Reports workflow › Resolve is not offer
 ui,ui/reports/reports.workflow.spec.ts,Reports workflow › Edit is not offered for a verified report,1,F12
 ui,ui/stats/stats.spec.ts,Statistics › Summary cards show numeric values,1,F15
 ui,ui/stats/stats.spec.ts,Statistics › Species and month breakdown charts are visible,1,F15
+ui,ui/stats/stats.values.spec.ts,Statistics shows what the API reports › Every summary card shows its own value,1,F15
+ui,ui/stats/stats.values.spec.ts,Statistics shows what the API reports › Species and month rows show label and count,1,F15
+ui,ui/stats/stats.values.spec.ts,Statistics shows what the API reports › Empty breakdowns say there is no data,1,F15
+ui,ui/stats/stats.values.spec.ts,Statistics shows what the API reports › A failing statistics request shows an error instead of zeros,1,F15
+ui,ui/stats/stats.values.spec.ts,Statistics shows what the API reports › Against the real API the status cards add up to the total,1,F15
+ui,ui/stats/stats.values.spec.ts,Dashboard shows what the API reports › Every metric card shows its own value,1,F15
 ui,ui/users/users.spec.ts,Users management › Admin can change a user role,1,F17
 ui,ui/users/users.spec.ts,Users management › Admin can deactivate and reactivate a user,1,F17
-ui,ui/users/users.spec.ts,Users access control › Non-admin navigating directly to /users is redirected,1,F17 N1
+ui,ui/users/users.spec.ts,Users access control: Viewer › Navigating directly to /users is redirected and shows no user data,1,F17 N1
+ui,ui/users/users.spec.ts,Users access control: Ranger › Navigating directly to /users is redirected and shows no user data,1,F17 N1

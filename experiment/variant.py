@@ -1,11 +1,11 @@
-"""Argumenty uruchomienia testów dla wybranego wariantu (używane przez workflow eksperyment-czas.yml).
+"""Test run arguments for a chosen variant (used by the experiment-timing.yml workflow).
 
-  python3 experiment/wariant.py W2 poziomy               # np. unit=true ... e2e=false (do $GITHUB_OUTPUT)
-  python3 experiment/wariant.py W2 dotnet api            # argumenty dotnet test, po jednym w wierszu
-  python3 experiment/wariant.py W2 playwright lista.txt  # plik dla --test-list; wypisuje liczbę testów
+  python3 experiment/variant.py W2 levels              # e.g. unit=true ... e2e=false (for $GITHUB_OUTPUT)
+  python3 experiment/variant.py W2 dotnet api          # dotnet test arguments, one per line
+  python3 experiment/variant.py W2 playwright list.txt # file for --test-list; prints the number of tests
 
-Wariant z listą testów (np. W6) ogranicza każdy poziom do testów z listy; testy .NET wybierane są
-wtedy wyrażeniem NUnit.Where (klasa i metoda), a testy Playwright opcją --test-list.
+A variant with a test list (e.g. W6) restricts every level to the tests of the list; .NET tests are then
+selected with an NUnit.Where expression (class and method), Playwright tests with the --test-list option.
 """
 import json
 import os
@@ -13,20 +13,20 @@ import subprocess
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from wspolne import EXP, LEVELS, SETUP_FILE, UI_DIR, level_of, load_variants, playwright_tests  # noqa: E402
+from common import EXP, LEVELS, SETUP_FILE, UI_DIR, level_of, load_variants, playwright_tests  # noqa: E402
 
 NAMESPACE = {'integration': 'WildTracker.Integration.Tests.Persistence', 'api': 'WildTracker.Integration.Tests.API'}
 
 
 def selection(variant):
-    """None = cały poziom; zbiór = tylko te testy; pusty zbiór = poziom pominięty."""
-    sel = {lvl: (None if lvl in variant['poziomy'] else set()) for lvl in LEVELS}
-    if variant.get('lista_testow'):
-        path = os.path.join(EXP, variant['lista_testow'])
+    """None = the whole level; a set = only those tests; an empty set = the level is skipped."""
+    sel = {lvl: (None if lvl in variant['levels'] else set()) for lvl in LEVELS}
+    if variant.get('test_list'):
+        path = os.path.join(EXP, variant['test_list'])
         if not os.path.exists(path):
-            sys.exit(f'Brak pliku {path}: najpierw wyznacz listę testów wariantu.')
-        data = json.load(open(path, encoding='utf-8'))['testy']
-        # "*" oznacza cały poziom
+            sys.exit(f'Missing file {path}: first determine the test list of the variant.')
+        data = json.load(open(path, encoding='utf-8'))['tests']
+        # "*" means the whole level
         sel = {lvl: (None if data.get(lvl) == '*' else set(data.get(lvl, []))) for lvl in LEVELS}
     return sel
 
@@ -39,7 +39,7 @@ def dotnet_args(sel, level):
             args = ['--filter', f'FullyQualifiedName~{NAMESPACE[level]}']
         return args
     if not chosen:
-        sys.exit(f'Poziom {level} nie należy do wariantu.')
+        sys.exit(f'Level {level} does not belong to the variant.')
     parts = []
     for test_id in sorted(chosen):
         cls, method = test_id.rsplit('.', 1)
@@ -65,9 +65,9 @@ def main():
     name, what = sys.argv[1], sys.argv[2]
     variants = load_variants()
     if name not in variants:
-        sys.exit(f'Nieznany wariant {name}; dostępne: {", ".join(variants)}')
+        sys.exit(f'Unknown variant {name}; available: {", ".join(variants)}')
     sel = selection(variants[name])
-    if what == 'poziomy':
+    if what == 'levels':
         for lvl in LEVELS:
             print(f'{lvl}={"false" if sel[lvl] == set() else "true"}')
     elif what == 'dotnet':

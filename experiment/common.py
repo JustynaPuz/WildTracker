@@ -1,9 +1,9 @@
-"""Wspólne funkcje skryptów eksperymentu: identyfikatory testów, poziomy i odczyt wyników.
+"""Shared helpers of the experiment scripts: test identifiers, levels and reading of test results.
 
-Identyfikator testu (taki sam w macierzy wykrywalności, czasach testów i wariantach):
-  * testy .NET:       <pełna nazwa klasy>.<nazwa metody>; przypadki [TestCase] jednej metody tworzą jeden test
-                      (metoda wykrywa defekt, jeśli zawiedzie którykolwiek jej przypadek),
-  * testy Playwright: <plik względem katalogu tests> › <opisy describe> › <tytuł> (format opcji --test-list).
+Test identifier (the same in the detection matrix, the test times and the variants):
+  * .NET tests:       <full class name>.<method name>; the [TestCase] cases of one method form one test
+                      (the method detects a defect if any of its cases fails),
+  * Playwright tests: <file relative to the tests directory> › <describe titles> › <title> (the --test-list format).
 """
 import json
 import os
@@ -14,8 +14,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EXP = os.path.join(ROOT, 'experiment')
 UI_DIR = os.path.join(ROOT, 'Tests', 'WildTracker.UI.Tests')
 LEVELS = ['unit', 'integration', 'api', 'ui', 'e2e']
-LEVEL_NAMES = {'unit': 'jednostkowe', 'integration': 'integracyjne', 'api': 'API', 'ui': 'UI', 'e2e': 'E2E'}
-SETUP_FILE = 'auth.setup.ts'   # logowanie trzech ról przez interfejs; zależność każdego testu UI i E2E
+LEVEL_NAMES = {'unit': 'unit', 'integration': 'integration', 'api': 'API', 'ui': 'UI', 'e2e': 'E2E'}
+SETUP_FILE = 'auth.setup.ts'   # login of the three roles through the UI; a dependency of every UI and E2E test
 
 TRX_NS = {'t': 'http://microsoft.com/schemas/VisualStudio/TeamTest/2010'}
 
@@ -29,7 +29,7 @@ def level_of(test_id):
         return 'api'
     if test_id.startswith('ui/e2e/'):
         return 'e2e'
-    return 'ui'   # pozostałe testy Playwright, w tym logowanie z auth.setup.ts
+    return 'ui'   # the other Playwright tests, including the login from auth.setup.ts
 
 
 def _seconds(value):
@@ -38,7 +38,7 @@ def _seconds(value):
 
 
 def merge(results, test_id, status, seconds):
-    """Łączy przypadki jednej metody: failed wygrywa z passed, passed ze skipped; czasy się sumują."""
+    """Merges the cases of one method: failed beats passed, passed beats skipped; the times are summed."""
     rank = {'failed': 3, 'passed': 2, 'skipped': 1, 'not_run': 0}
     old = results.get(test_id)
     if old is None:
@@ -57,9 +57,9 @@ def read_trx(path, results):
         if method is not None:
             classes[test.get('id')] = method.get('className', '')
     for r in root.iterfind('.//t:UnitTestResult', TRX_NS):
-        name = re.sub(r'\(.*$', '', r.get('testName', '?'), flags=re.S)   # bez argumentów przypadku
+        name = re.sub(r'\(.*$', '', r.get('testName', '?'), flags=re.S)   # without the case arguments
         cls = classes.get(r.get('testId'), '')
-        cls = cls.split(',')[0]   # część adapterów dopisuje nazwę zestawu
+        cls = cls.split(',')[0]   # some adapters append the assembly name
         test_id = name if name.startswith(cls + '.') or not cls else f'{cls}.{name}'
         outcome = r.get('outcome', '')
         status = {'Passed': 'passed', 'Failed': 'failed', 'Error': 'failed', 'Timeout': 'failed',
@@ -68,7 +68,7 @@ def read_trx(path, results):
 
 
 def playwright_tests(report):
-    """Zwraca listę (identyfikator, projekt, status, sekundy) z raportu JSON Playwrighta (wynik lub --list)."""
+    """Returns a list of (identifier, project, status, seconds) from a Playwright JSON report (result or --list)."""
     out = []
 
     def walk(suite, titles):
@@ -89,7 +89,7 @@ def playwright_tests(report):
             walk(child, titles + [child['title']])
 
     for top in report.get('suites', []):
-        walk(top, [])   # najwyższy poziom to plik; jego tytuł jest już w spec['file']
+        walk(top, [])   # the top level is the file; its title is already in spec['file']
     return out
 
 
@@ -102,4 +102,4 @@ def read_playwright(path, results, project='chromium'):
 
 
 def load_variants():
-    return json.load(open(os.path.join(EXP, 'warianty.json'), encoding='utf-8'))['warianty']
+    return json.load(open(os.path.join(EXP, 'variants.json'), encoding='utf-8'))['variants']

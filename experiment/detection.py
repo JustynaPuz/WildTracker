@@ -1,18 +1,18 @@
-"""Pomiar wykrywalności defektów: każdy defekt z katalogu osobno, pełny zbiór testów, bez przerywania na błędzie.
+"""Defect detection measurement: every defect of the catalog separately, the full test suite, no stop on failure.
 
-Uruchamiać z katalogu głównego repozytorium (potrzebne: .NET SDK, Docker, Node; raz: npm ci i
-npx playwright install chromium w Tests/WildTracker.UI.Tests):
+Run from the repository root (needs: .NET SDK, Docker, Node; once: npm ci and
+npx playwright install chromium in Tests/WildTracker.UI.Tests):
 
-  python3 experiment/wykrywalnosc.py bazowy --powtorzenia 3   # kod bez defektu: wykrywa niestabilne testy
-  python3 experiment/wykrywalnosc.py defekty                  # wszystkie defekty z katalogu (wznawia przerwane)
-  python3 experiment/wykrywalnosc.py defekty --tylko D-BL01,D-UI03
-  python3 experiment/wykrywalnosc.py stan                     # co jest już zmierzone
+  python3 experiment/detection.py baseline --repetitions 3   # code without a defect: finds flaky tests
+  python3 experiment/detection.py defects                    # all defects of the catalog (resumes an interrupted run)
+  python3 experiment/detection.py defects --only D-BL01,D-UI03
+  python3 experiment/detection.py status                     # what has already been measured
 
-Jedno uruchomienie = build backendu, testy jednostkowe, testy integracyjne i API (Testcontainers),
-świeży stos Docker Compose (pusta baza i dane startowe), testy UI i E2E w Chromium bez ponowień.
-Wynik każdego uruchomienia trafia do experiment/wyniki/wykrywalnosc/<id>.json; macierz buduje
-macierz_wykrywalnosci.py. Testy backendu nie wykonują kodu frontendu, więc dla defektów we frontendzie
-ich wynik jest przepisywany z uruchomienia bazowego (opcja --pelne wymusza ich wykonanie).
+One run = backend build, unit tests, integration and API tests (Testcontainers),
+a fresh Docker Compose stack (empty database and seed data), UI and E2E tests in Chromium without retries.
+The result of every run goes to experiment/results/detection/<id>.json; the matrix is built by
+detection_matrix.py. Backend tests do not execute frontend code, so for frontend defects
+their result is copied from the baseline run (the --full option forces running them).
 """
 import argparse
 import datetime as dt
@@ -26,16 +26,16 @@ import time
 import urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import defekty  # noqa: E402
-from wspolne import EXP, ROOT, UI_DIR, read_playwright, read_trx  # noqa: E402
+import defects  # noqa: E402
+from common import EXP, ROOT, UI_DIR, read_playwright, read_trx  # noqa: E402
 
-OUT = os.path.join(EXP, 'wyniki', 'wykrywalnosc')
-TMP = os.path.join(EXP, 'wyniki', 'tmp')
+OUT = os.path.join(EXP, 'results', 'detection')
+TMP = os.path.join(EXP, 'results', 'tmp')
 URLS = ['http://localhost:5000/health', 'http://localhost:5173']
 
 
 def sh(cmd, cwd=ROOT, log=None, env=None):
-    """Uruchamia polecenie, zapisuje wyjście do logu i zwraca (kod wyjścia, sekundy)."""
+    """Runs a command, appends its output to the log and returns (exit code, seconds)."""
     start = time.monotonic()
     with open(log, 'a', encoding='utf-8') if log else open(os.devnull, 'w') as f:
         f.write(f'\n$ {" ".join(cmd)}\n')
@@ -93,7 +93,7 @@ def run_ui(results, steps, log, workers):
         cmd = ['npx', 'playwright', 'test', '--project=chromium', '--retries=0', '--reporter=json']
         if workers:
             cmd.append(f'--workers={workers}')
-        # CI nie jest ustawione celowo: konfiguracja dla CI włącza ponowienia i jeden proces roboczy
+        # CI is deliberately not set: the CI configuration enables retries and a single worker
         _, steps['ui_e2e'] = sh(cmd, cwd=UI_DIR, log=log, env={'PLAYWRIGHT_JSON_OUTPUT_NAME': report, 'CI': ''})
         if not os.path.exists(report):
             return 'no_results_playwright'
@@ -104,12 +104,12 @@ def run_ui(results, steps, log, workers):
 
 
 def one_run(defect, args, baseline_backend):
-    """Jedno pełne uruchomienie testów dla kodu z defektem (lub bez, gdy defect is None)."""
+    """One full run of the tests for the code with a defect (or without one when defect is None)."""
     os.makedirs(TMP, exist_ok=True)
-    log = os.path.join(OUT, f'{defect["id"] if defect else "bazowy"}.log')
+    log = os.path.join(OUT, f'{defect["id"] if defect else "baseline"}.log')
     results, steps, status = {}, {}, {}
     frontend_only = defect is not None and defect['file'].startswith('frontend/')
-    if frontend_only and not args.pelne and baseline_backend:
+    if frontend_only and not args.full and baseline_backend:
         for k, v in baseline_backend.items():
             results[k] = dict(v, inherited=True)
         status['backend'] = 'inherited_from_baseline'
@@ -120,7 +120,7 @@ def one_run(defect, args, baseline_backend):
 
 
 def baseline_backend_results():
-    path = os.path.join(OUT, 'bazowy.json')
+    path = os.path.join(OUT, 'baseline.json')
     if not os.path.exists(path):
         return None
     runs = json.load(open(path, encoding='utf-8'))['runs']
@@ -139,14 +139,14 @@ def save(name, payload):
 def measure(defect, args, baseline_backend):
     started = dt.datetime.now().isoformat(timespec='seconds')
     runs = []
-    for i in range(args.powtorzenia):
+    for i in range(args.repetitions):
         t0 = time.monotonic()
         run = one_run(defect, args, baseline_backend)
         run['seconds'] = round(time.monotonic() - t0, 1)
         runs.append(run)
         failed = sum(1 for t in run['tests'].values() if t['status'] == 'failed')
-        print(f'  powtórzenie {i + 1}/{args.powtorzenia}: {len(run["tests"])} testów, '
-              f'{failed} niepowodzeń, {run["status"]}, {run["seconds"]:.0f} s', flush=True)
+        print(f'  repetition {i + 1}/{args.repetitions}: {len(run["tests"])} tests, '
+              f'{failed} failures, {run["status"]}, {run["seconds"]:.0f} s', flush=True)
     return {'defect': defect['id'] if defect else None, 'started': started,
             'finished': dt.datetime.now().isoformat(timespec='seconds'), 'runs': runs}
 
@@ -154,61 +154,61 @@ def measure(defect, args, baseline_backend):
 def check_prerequisites():
     missing = [tool for tool in ('dotnet', 'docker', 'npx') if shutil.which(tool) is None]
     if missing:
-        sys.exit('Brak narzędzi: ' + ', '.join(missing))
+        sys.exit('Missing tools: ' + ', '.join(missing))
     if not os.path.isdir(os.path.join(UI_DIR, 'node_modules')):
-        sys.exit('Najpierw: cd Tests/WildTracker.UI.Tests && npm ci && npx playwright install chromium')
-    if os.path.exists(defekty.STATE):
-        print('Znaleziono niecofnięty defekt z poprzedniego uruchomienia; przywracam kod.')
-        defekty.revert()
-    if not defekty.check():
-        sys.exit('Katalog defektów nie pasuje do kodu (szczegóły wyżej).')
+        sys.exit('First: cd Tests/WildTracker.UI.Tests && npm ci && npx playwright install chromium')
+    if os.path.exists(defects.STATE):
+        print('Found a defect left injected by a previous run; restoring the code.')
+        defects.revert()
+    if not defects.check():
+        sys.exit('The defect catalog does not match the code (details above).')
 
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument('tryb', choices=['bazowy', 'defekty', 'stan'])
-    p.add_argument('--powtorzenia', type=int, default=None,
-                   help='liczba uruchomień na defekt (domyślnie 1) lub dla kodu bazowego (domyślnie 3)')
-    p.add_argument('--tylko', help='lista identyfikatorów defektów, rozdzielonych przecinkami')
-    p.add_argument('--od-nowa', action='store_true', help='mierz ponownie defekty, które mają już wynik')
-    p.add_argument('--pelne', action='store_true', help='testy backendu także dla defektów we frontendzie')
-    p.add_argument('--workers', type=int, help='liczba procesów Playwrighta (domyślnie wg konfiguracji)')
+    p.add_argument('mode', choices=['baseline', 'defects', 'status'])
+    p.add_argument('--repetitions', type=int, default=None,
+                   help='number of runs per defect (default 1) or for the baseline code (default 3)')
+    p.add_argument('--only', help='defect IDs separated by commas')
+    p.add_argument('--redo', action='store_true', help='measure again the defects that already have a result')
+    p.add_argument('--full', action='store_true', help='run backend tests also for frontend defects')
+    p.add_argument('--workers', type=int, help='number of Playwright workers (default: from the configuration)')
     args = p.parse_args()
 
-    catalog = defekty.load()
-    if args.tryb == 'stan':
+    catalog = defects.load()
+    if args.mode == 'status':
         done = {os.path.basename(f)[:-5] for f in glob.glob(os.path.join(OUT, '*.json'))}
-        print('bazowy:', 'jest' if 'bazowy' in done else 'BRAK')
+        print('baseline:', 'present' if 'baseline' in done else 'MISSING')
         todo = [d['id'] for d in catalog if d['id'] not in done]
-        print(f'defekty: {len(catalog) - len(todo)}/{len(catalog)} zmierzonych')
+        print(f'defects: {len(catalog) - len(todo)}/{len(catalog)} measured')
         if todo:
-            print('do zmierzenia:', ', '.join(todo))
+            print('to measure:', ', '.join(todo))
         return
 
     check_prerequisites()
-    if args.tryb == 'bazowy':
-        args.powtorzenia = args.powtorzenia or 3
-        print('Kod bez defektu')
-        save('bazowy', measure(None, args, None))
+    if args.mode == 'baseline':
+        args.repetitions = args.repetitions or 3
+        print('Code without a defect')
+        save('baseline', measure(None, args, None))
         return
 
-    args.powtorzenia = args.powtorzenia or 1
+    args.repetitions = args.repetitions or 1
     baseline = baseline_backend_results()
     if baseline is None:
-        sys.exit('Najpierw zmierz kod bez defektu: wykrywalnosc.py bazowy')
+        sys.exit('First measure the code without a defect: detection.py baseline')
     chosen = catalog
-    if args.tylko:
-        ids = [x.strip() for x in args.tylko.split(',')]
+    if args.only:
+        ids = [x.strip() for x in args.only.split(',')]
         chosen = [d for d in catalog if d['id'] in ids]
     for n, d in enumerate(chosen, 1):
-        if not args.od_nowa and os.path.exists(os.path.join(OUT, f'{d["id"]}.json')):
+        if not args.redo and os.path.exists(os.path.join(OUT, f'{d["id"]}.json')):
             continue
         print(f'[{n}/{len(chosen)}] {d["id"]}: {d["description"]}', flush=True)
-        defekty.apply(d['id'])
+        defects.apply(d['id'])
         try:
             save(d['id'], measure(d, args, baseline))
         finally:
-            defekty.revert()
+            defects.revert()
 
 
 if __name__ == '__main__':

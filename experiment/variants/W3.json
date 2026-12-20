@@ -1,0 +1,21 @@
+{
+ "variant": "W3",
+ "dominant_levels": [
+  "ui",
+  "e2e"
+ ],
+ "supplement_order": [
+  "api",
+  "integration",
+  "unit"
+ ],
+ "tests": {
+  "unit": [],
+  "integration": [
+   "WildTracker.Integration.Tests.Persistence.Tests.AnimalRepositoryTests.Add_then_GetById_returns_all_fields_from_the_database"
+  ],
+  "api": [],
+  "ui": "*",
+  "e2e": "*"
+ }
+}
