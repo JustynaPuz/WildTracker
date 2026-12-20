@@ -1,5 +1,6 @@
 using System.Net;
 using NUnit.Framework;
+using WildTracker.Contracts.Requests;
 using WildTracker.Domain.Enums;
 using WildTracker.Integration.Tests.API.Assertions;
 using WildTracker.Integration.Tests.API.Builders;
@@ -55,5 +56,45 @@ public class RegisterTests : ApiTestBase
         var response = await Anonymous.Auth.RegisterAsync(request);
 
         ApiAssert.ValidationError(response, "Password");
+    }
+    [Test]
+    public async Task Registered_user_can_log_in_with_the_same_password()
+    {
+        var request = new RegisterRequestBuilder().Build();
+        await Anonymous.Auth.RegisterAsync(request);
+
+        var login = await Anonymous.Auth.LoginAsync(new LoginRequest { Email = request.Email, Password = request.Password });
+
+        ApiAssert.Status(login, HttpStatusCode.OK);
+        Assert.That(login.Body.User.Email, Is.EqualTo(request.Email));
+    }
+
+    [Test]
+    public async Task Registered_user_cannot_log_in_with_another_password()
+    {
+        var request = new RegisterRequestBuilder().Build();
+        await Anonymous.Auth.RegisterAsync(request);
+
+        var login = await Anonymous.Auth.LoginAsync(new LoginRequest { Email = request.Email, Password = request.Password + "x" });
+
+        ApiAssert.Problem(login, HttpStatusCode.Unauthorized);
+    }
+
+    [Test]
+    public async Task Email_is_case_insensitive_for_login_and_for_duplicates()
+    {
+        var email   = Unique.Email();
+        var request = new RegisterRequestBuilder().WithEmail(email.ToUpperInvariant()).Build();
+        var created = await Anonymous.Auth.RegisterAsync(request);
+
+        var duplicate = await Anonymous.Auth.RegisterAsync(new RegisterRequestBuilder().WithEmail(email.ToLowerInvariant()).Build());
+        var login     = await Anonymous.Auth.LoginAsync(new LoginRequest { Email = email.ToLowerInvariant(), Password = request.Password });
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(created.Body.User.Email, Is.EqualTo(email.ToLowerInvariant()), "e-mail is stored in lower case");
+            Assert.That(duplicate.StatusCode, Is.EqualTo(HttpStatusCode.Conflict));
+            Assert.That(login.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+        });
     }
 }

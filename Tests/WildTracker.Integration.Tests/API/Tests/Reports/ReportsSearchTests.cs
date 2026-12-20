@@ -87,6 +87,36 @@ public class ReportsSearchTests : ApiTestBase
     }
 
     [Test]
+    public async Task Combined_filters_are_applied_together_as_AND()
+    {
+        var animal = await Given.AnimalAsync();
+        var ranger = await As(UserRole.Ranger);
+        var rangerId = (await SessionOf(UserRole.Ranger)).User.Id;
+        var from = Today.AddDays(-1);
+        var to   = Today.AddDays(1);
+
+        // the target matches every filter; each other report differs from it in exactly one dimension
+        var target = (await ranger.Reports.CreateAsync(
+            new CreateSightingReportRequestBuilder().ForAnimal(animal.Id).ObservedAt(Today).Build())).Body;
+        _ = (await ranger.Reports.ApproveAsync(target.Id)).Body;
+
+        _ = (await ranger.Reports.CreateAsync(
+            new CreateSightingReportRequestBuilder().ForAnimal(animal.Id).ObservedAt(Today).Build())).Body; // still Pending
+        _ = await Given.ReportAsync(ReportStatus.Verified,
+            r => r.ForAnimal(animal.Id).ObservedAt(Today));                                               // created by Admin
+        var otherDate = (await ranger.Reports.CreateAsync(
+            new CreateSightingReportRequestBuilder().ForAnimal(animal.Id).ObservedAt(Today.AddDays(-10)).Build())).Body;
+        _ = (await ranger.Reports.ApproveAsync(otherDate.Id)).Body;
+
+        var result = await SearchAsync(new SightingReportSearchRequest
+        {
+            AnimalId = animal.Id, Status = ReportStatus.Verified, ReportedByUserId = rangerId, From = from, To = to,
+        });
+
+        Assert.That(Ids(result), Is.EqualTo(new[] { target.Id }));
+    }
+
+    [Test]
     public async Task ReportedByUserId_filter_returns_only_that_authors_reports()
     {
         var animal   = await Given.AnimalAsync();

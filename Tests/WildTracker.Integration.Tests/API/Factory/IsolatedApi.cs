@@ -6,6 +6,7 @@ using WildTracker.Domain.Enums;
 using WildTracker.Infrastructure.Persistence;
 using WildTracker.Integration.Tests.API.Builders;
 using WildTracker.Integration.Tests.API.Clients;
+using WildTracker.Integration.Tests.Persistence.Support;
 
 namespace WildTracker.Integration.Tests.API.Factory;
 
@@ -62,6 +63,8 @@ public sealed class IsolatedApi : IAsyncDisposable
         using var scope = Factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
         arrange(db);
+        // reports and notes in the arrange step may name a reporter or an animal that is not inserted; add placeholders
+        await AutoParentsInterceptor.AddMissingParentsAsync(db, CancellationToken.None);
         await db.SaveChangesAsync();
     }
 

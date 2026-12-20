@@ -7,7 +7,7 @@ using WildTracker.Contracts.Requests;
 using WildTracker.Domain.Entities;
 using WildTracker.Domain.Enums;
 
-namespace WildTracker.API.Controllers;
+namespace WildTracker.Api.Controllers;
 
 [Route("api/reports")]
 [Authorize]
@@ -19,22 +19,22 @@ public class SightingReportController : ApiControllerBase
 
     [HttpGet]
     [ProducesResponseType(typeof(PagedResult<SightingReportDto>), StatusCodes.Status200OK)]
-    public async Task<ActionResult<PagedResult<SightingReportDto>>> Search([FromQuery] SightingReportSearchRequest request)
+    public async Task<ActionResult<PagedResult<SightingReportDto>>> Search([FromQuery] SightingReportSearchRequest request, CancellationToken cancellationToken)
     {
-        var result = await _service.SearchAsync(request);
+        var result = await _service.SearchAsync(request, cancellationToken);
         return Ok(result with
         {
             Items = result.Items.Select(WithLinks).ToList(),
-            Links = PaginationLinks(result.Page, result.TotalPages, request),
+            Links = BuildPaginationLinks(result.Page, result.TotalPages, (rel, page) => PageLink(rel, page, request)),
         });
     }
 
     [HttpGet("{id:guid}")]
     [ProducesResponseType(typeof(SightingReportDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<ActionResult<SightingReportDto>> Get(Guid id)
+    public async Task<ActionResult<SightingReportDto>> Get(Guid id, CancellationToken cancellationToken)
     {
-        var dto = await _service.GetByIdAsync(id);
+        var dto = await _service.GetByIdAsync(id, cancellationToken);
         return Ok(WithLinks(dto));
     }
 
@@ -42,9 +42,9 @@ public class SightingReportController : ApiControllerBase
     [Authorize(Roles = "Ranger,Admin")]
     [ProducesResponseType(typeof(SightingReportDto), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    public async Task<ActionResult<SightingReportDto>> Create(CreateSightingReportRequest request)
+    public async Task<ActionResult<SightingReportDto>> Create(CreateSightingReportRequest request, CancellationToken cancellationToken)
     {
-        var dto = await _service.CreateAsync(request, CurrentUserId);
+        var dto = await _service.CreateAsync(request, CurrentUserId, cancellationToken);
         return CreatedAtAction(nameof(Get), new { id = dto.Id }, WithLinks(dto));
     }
 
@@ -53,9 +53,9 @@ public class SightingReportController : ApiControllerBase
     [ProducesResponseType(typeof(SightingReportDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<ActionResult<SightingReportDto>> Update(Guid id, UpdateSightingReportRequest request)
+    public async Task<ActionResult<SightingReportDto>> Update(Guid id, UpdateSightingReportRequest request, CancellationToken cancellationToken)
     {
-        var dto = await _service.UpdateAsync(id, request);
+        var dto = await _service.UpdateAsync(id, request, cancellationToken);
         return Ok(WithLinks(dto));
     }
 
@@ -64,9 +64,9 @@ public class SightingReportController : ApiControllerBase
     [ProducesResponseType(typeof(SightingReportDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]
-    public async Task<ActionResult<SightingReportDto>> Approve(Guid id)
+    public async Task<ActionResult<SightingReportDto>> Approve(Guid id, CancellationToken cancellationToken)
     {
-        var dto = await _service.ApproveAsync(id);
+        var dto = await _service.ApproveAsync(id, cancellationToken);
         return Ok(WithLinks(dto));
     }
 
@@ -75,9 +75,9 @@ public class SightingReportController : ApiControllerBase
     [ProducesResponseType(typeof(SightingReportDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]
-    public async Task<ActionResult<SightingReportDto>> Reject(Guid id)
+    public async Task<ActionResult<SightingReportDto>> Reject(Guid id, CancellationToken cancellationToken)
     {
-        var dto = await _service.RejectAsync(id);
+        var dto = await _service.RejectAsync(id, cancellationToken);
         return Ok(WithLinks(dto));
     }
 
@@ -86,9 +86,9 @@ public class SightingReportController : ApiControllerBase
     [ProducesResponseType(typeof(SightingReportDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]
-    public async Task<ActionResult<SightingReportDto>> Resolve(Guid id)
+    public async Task<ActionResult<SightingReportDto>> Resolve(Guid id, CancellationToken cancellationToken)
     {
-        var dto = await _service.ResolveAsync(id);
+        var dto = await _service.ResolveAsync(id, cancellationToken);
         return Ok(WithLinks(dto));
     }
 
@@ -96,9 +96,9 @@ public class SightingReportController : ApiControllerBase
     [Authorize(Roles = "Admin")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> Delete(Guid id)
+    public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken)
     {
-        await _service.DeleteAsync(id);
+        await _service.DeleteAsync(id, cancellationToken);
         return NoContent();
     }
 
@@ -124,19 +124,6 @@ public class SightingReportController : ApiControllerBase
             links.Add(MakeLink("resolve", nameof(Resolve), "POST", new { id = dto.Id }));
 
         return dto with { Links = links };
-    }
-
-    private IReadOnlyList<Link> PaginationLinks(int page, int totalPages, SightingReportSearchRequest req)
-    {
-        var links = new List<Link>
-        {
-            PageLink("self",  page,       req),
-            PageLink("first", 1,          req),
-            PageLink("last",  Math.Max(totalPages, 1), req),
-        };
-        if (page > 1)          links.Add(PageLink("prev", page - 1, req));
-        if (page < totalPages) links.Add(PageLink("next", page + 1, req));
-        return links;
     }
 
     private Link PageLink(string rel, int page, SightingReportSearchRequest req) =>

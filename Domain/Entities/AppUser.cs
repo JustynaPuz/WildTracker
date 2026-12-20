@@ -30,20 +30,6 @@ public class AppUser : AuditableEntity
         IsActive     = true;
     }
 
-    public void UpdateProfile(string firstName, string lastName, string email)
-    {
-        FirstName = DomainGuard.RequiredString(firstName, nameof(firstName), 100);
-        LastName  = DomainGuard.RequiredString(lastName, nameof(lastName), 100);
-        Email     = NormalizeEmail(email);
-        MarkAsUpdated();
-    }
-
-    public void UpdatePasswordHash(string newPasswordHash)
-    {
-        PasswordHash = newPasswordHash;
-        MarkAsUpdated();
-    }
-
     public void ChangeRole(UserRole role)
     {
         Role = role;

@@ -1,4 +1,4 @@
-import { Locator, Page } from '@playwright/test';
+import { Locator, Page, expect } from '@playwright/test';
 import { NavBar } from '../components/NavBar';
 
 export type CreateReportFields = {
@@ -147,6 +147,13 @@ export class ReportsPage {
         return this.page.getByRole('row').filter({
             has: this.page.getByRole('cell', { name: animalName, exact: true }),
         });
+    }
+
+    /** Like getReportRowByRegion, but fails unless the row is on screen: the anchor for "cannot see X" checks. */
+    public async visibleReportRow(region: string): Promise<Locator> {
+        const row = await this.getReportRowByRegion(region);
+        await expect(row.first()).toBeVisible();
+        return row;
     }
 
     public async getReportRowByRegion(region: string): Promise<Locator> {

@@ -5,9 +5,9 @@ namespace WildTracker.Application.Interfaces;
 
 public interface IUserService
 {
-    Task<IReadOnlyList<AppUserDto>> GetAllAsync();
-    Task<AppUserDto> GetByIdAsync(Guid id);
-    Task<AppUserDto> ChangeRoleAsync(Guid id, UserRole role, Guid actingUserId);
-    Task<AppUserDto> ActivateAsync(Guid id);
-    Task<AppUserDto> DeactivateAsync(Guid id, Guid actingUserId);
+    Task<IReadOnlyList<AppUserDto>> GetAllAsync(CancellationToken cancellationToken = default);
+    Task<AppUserDto> GetByIdAsync(Guid id, CancellationToken cancellationToken = default);
+    Task<AppUserDto> ChangeRoleAsync(Guid id, UserRole role, Guid actingUserId, CancellationToken cancellationToken = default);
+    Task<AppUserDto> ActivateAsync(Guid id, CancellationToken cancellationToken = default);
+    Task<AppUserDto> DeactivateAsync(Guid id, Guid actingUserId, CancellationToken cancellationToken = default);
 }

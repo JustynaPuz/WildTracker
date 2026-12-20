@@ -72,10 +72,15 @@ public class AnimalsRbacTests : ApiTestBase
     public async Task Create(UserRole? role, HttpStatusCode expected)
     {
         var client = await As(role);
+        var admin  = await As(UserRole.Admin);
+        var request = new CreateAnimalRequestBuilder().Build();
 
-        var response = await client.Animals.CreateAsync(new CreateAnimalRequestBuilder().Build());
+        var response = await client.Animals.CreateAsync(request);
 
         ApiAssert.Status(response, expected);
+        var stored = (await admin.Animals.SearchAsync(new AnimalSearchRequest { SearchTerm = request.Identifier })).Body.Items;
+        Assert.That(stored, Has.Count.EqualTo(ApiAssert.IsSuccess(expected) ? 1 : 0),
+            "an allowed caller creates the animal, a forbidden one must not");
     }
 
     [TestCase(null,            HttpStatusCode.Unauthorized)]
@@ -86,6 +91,7 @@ public class AnimalsRbacTests : ApiTestBase
     {
         var animal = await Given.AnimalAsync();
         var client = await As(role);
+        var admin  = await As(UserRole.Admin);
 
         var response = await client.Animals.UpdateAsync(animal.Id, new UpdateAnimalRequest
         {
@@ -95,6 +101,8 @@ public class AnimalsRbacTests : ApiTestBase
         });
 
         ApiAssert.Status(response, expected);
+        Assert.That((await admin.Animals.GetAsync(animal.Id)).Body.Name,
+            Is.EqualTo(ApiAssert.IsSuccess(expected) ? "Renamed" : animal.Name));
     }
 
     [TestCase(null,            HttpStatusCode.Unauthorized)]
@@ -105,10 +113,13 @@ public class AnimalsRbacTests : ApiTestBase
     {
         var animal = await Given.AnimalAsync();
         var client = await As(role);
+        var admin  = await As(UserRole.Admin);
 
         var response = await client.Animals.DeleteAsync(animal.Id);
 
         ApiAssert.Status(response, expected);
+        ApiAssert.Status(await admin.Animals.GetAsync(animal.Id),
+            ApiAssert.IsSuccess(expected) ? HttpStatusCode.NotFound : HttpStatusCode.OK);
     }
 
     [Test]

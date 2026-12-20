@@ -33,7 +33,7 @@ public class SightingReportRepositoryTests : PersistenceTestBase
     [Test]
     public async Task Add_then_GetById_maps_the_owned_location_to_columns()
     {
-        var location = new LocationDetails(new Coordinates(52.7041, 23.8467), "Podlaskie", "Białowieża", "Near the tower");
+        var location = new LocationDetails(new Coordinates(52.7041, 23.8467), "Podlaskie", "Białowieża");
         var report = TestData.Report(Guid.NewGuid(), observedAtUtc: Day, location: location, description: "Two adults");
         await AddReportsAsync(report);
 

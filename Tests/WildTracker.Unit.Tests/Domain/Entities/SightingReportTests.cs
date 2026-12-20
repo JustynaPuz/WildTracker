@@ -1,4 +1,5 @@
 using NUnit.Framework;
+using WildTracker.Domain.Common;
 using WildTracker.Domain.Entities;
 using WildTracker.Domain.Enums;
 using WildTracker.Domain.ValueObjects;
@@ -70,7 +71,7 @@ public class SightingReportTests
     {
         var report = InState(initialStatus);
 
-        var ex = Assert.Throws<InvalidOperationException>(() => report.Approve());
+        var ex = Assert.Throws<InvalidStateTransitionException>(() => report.Approve());
 
         Assert.That(ex!.Message, Does.Contain("Cannot approve a report"));
     }
@@ -92,7 +93,7 @@ public class SightingReportTests
     {
         var report = InState(initialStatus);
 
-        var ex = Assert.Throws<InvalidOperationException>(() => report.Reject());
+        var ex = Assert.Throws<InvalidStateTransitionException>(() => report.Reject());
 
         Assert.That(ex!.Message, Does.Contain("Cannot reject a report"));
     }
@@ -125,7 +126,7 @@ public class SightingReportTests
     {
         var report = InState(ReportStatus.Verified, type);
 
-        var ex = Assert.Throws<InvalidOperationException>(() => report.Resolve());
+        var ex = Assert.Throws<InvalidStateTransitionException>(() => report.Resolve());
 
         Assert.Multiple(() =>
         {
@@ -157,7 +158,7 @@ public class SightingReportTests
     {
         var report = InState(initialStatus);
 
-        var ex = Assert.Throws<InvalidOperationException>(() => report.Resolve());
+        var ex = Assert.Throws<InvalidStateTransitionException>(() => report.Resolve());
 
         Assert.That(ex!.Message, Does.Contain("Cannot resolve a report"));
     }
@@ -197,7 +198,7 @@ public class SightingReportTests
     {
         var report = InState(status);
 
-        var ex = Assert.Throws<InvalidOperationException>(() =>
+        var ex = Assert.Throws<InvalidStateTransitionException>(() =>
             report.UpdateObservation(DateTime.UtcNow, new LocationDetails(new Coordinates(48.0, 21.0)), null,
                 ReportType.Sighting, SightingSource.Manual));
 

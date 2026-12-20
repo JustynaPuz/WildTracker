@@ -18,57 +18,58 @@ public class ObservationNoteService : IObservationNoteService
         _reportRepository = reportRepository;
     }
 
-    public async Task<IReadOnlyList<ObservationNoteDto>> GetByReportIdAsync(Guid reportId)
+    public async Task<IReadOnlyList<ObservationNoteDto>> GetByReportIdAsync(Guid reportId, CancellationToken cancellationToken = default)
     {
-        _ = await _reportRepository.GetByIdAsync(reportId)
-            ?? throw new NotFoundException($"Sighting report with id '{reportId}' was not found.");
+        await EnsureReportExistsAsync(reportId, cancellationToken);
 
-        var notes = await _noteRepository.GetByReportIdAsync(reportId);
+        var notes = await _noteRepository.GetByReportIdAsync(reportId, cancellationToken);
         return notes.Select(ObservationNoteMapper.ToDto).ToList();
     }
 
-    public async Task<ObservationNoteDto> GetByIdAsync(Guid reportId, Guid noteId)
+    public async Task<ObservationNoteDto> GetByIdAsync(Guid reportId, Guid noteId, CancellationToken cancellationToken = default)
     {
-        var note = await _noteRepository.GetByIdAsync(noteId);
-
-        // same 404 (and the same problem+json body) as update and delete, instead of a bare NotFound()
-        if (note is null || note.SightingReportId != reportId)
-            throw new NotFoundException($"Observation note with id '{noteId}' was not found.");
-
+        var note = await GetNoteOrThrowAsync(reportId, noteId, cancellationToken);
         return ObservationNoteMapper.ToDto(note);
     }
 
-    public async Task<ObservationNoteDto> CreateAsync(Guid reportId, string content, Guid authorUserId)
+    public async Task<ObservationNoteDto> CreateAsync(Guid reportId, string content, Guid authorUserId, CancellationToken cancellationToken = default)
     {
-        _ = await _reportRepository.GetByIdAsync(reportId)
-            ?? throw new NotFoundException($"Sighting report with id '{reportId}' was not found.");
+        await EnsureReportExistsAsync(reportId, cancellationToken);
 
         var entity = new ObservationNote(reportId, authorUserId, content);
-        await _noteRepository.AddAsync(entity);
+        await _noteRepository.AddAsync(entity, cancellationToken);
         return ObservationNoteMapper.ToDto(entity);
     }
 
-    public async Task<ObservationNoteDto> UpdateAsync(Guid reportId, Guid noteId, string content)
+    public async Task<ObservationNoteDto> UpdateAsync(Guid reportId, Guid noteId, string content, CancellationToken cancellationToken = default)
     {
-        var note = await _noteRepository.GetByIdAsync(noteId)
-            ?? throw new NotFoundException($"Observation note with id '{noteId}' was not found.");
-
-        if (note.SightingReportId != reportId)
-            throw new NotFoundException($"Observation note with id '{noteId}' was not found.");
+        var note = await GetNoteOrThrowAsync(reportId, noteId, cancellationToken);
 
         note.UpdateContent(content);
-        await _noteRepository.UpdateAsync(note);
+        await _noteRepository.UpdateAsync(note, cancellationToken);
         return ObservationNoteMapper.ToDto(note);
     }
 
-    public async Task DeleteAsync(Guid reportId, Guid noteId)
+    public async Task DeleteAsync(Guid reportId, Guid noteId, CancellationToken cancellationToken = default)
     {
-        var note = await _noteRepository.GetByIdAsync(noteId)
-            ?? throw new NotFoundException($"Observation note with id '{noteId}' was not found.");
+        var note = await GetNoteOrThrowAsync(reportId, noteId, cancellationToken);
+        await _noteRepository.DeleteAsync(note, cancellationToken);
+    }
 
-        if (note.SightingReportId != reportId)
+    private async Task EnsureReportExistsAsync(Guid reportId, CancellationToken cancellationToken)
+    {
+        _ = await _reportRepository.GetByIdAsync(reportId, cancellationToken)
+            ?? throw new NotFoundException($"Sighting report with id '{reportId}' was not found.");
+    }
+
+    // a note that belongs to another report is reported as missing, so ids of other reports' notes are not revealed
+    private async Task<ObservationNote> GetNoteOrThrowAsync(Guid reportId, Guid noteId, CancellationToken cancellationToken)
+    {
+        var note = await _noteRepository.GetByIdAsync(noteId, cancellationToken);
+
+        if (note is null || note.SightingReportId != reportId)
             throw new NotFoundException($"Observation note with id '{noteId}' was not found.");
 
-        await _noteRepository.DeleteAsync(note);
+        return note;
     }
 }

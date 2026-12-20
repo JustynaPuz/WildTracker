@@ -5,7 +5,7 @@ using WildTracker.Contracts.Common;
 using WildTracker.Contracts.DTOs;
 using WildTracker.Contracts.Requests;
 
-namespace WildTracker.API.Controllers;
+namespace WildTracker.Api.Controllers;
 
 [Route("api/reports/{reportId:guid}/notes")]
 [Authorize]
@@ -17,9 +17,9 @@ public class ObservationNoteController : ApiControllerBase
 
     [HttpGet]
     [ProducesResponseType(typeof(CollectionResponse<ObservationNoteDto>), StatusCodes.Status200OK)]
-    public async Task<ActionResult<CollectionResponse<ObservationNoteDto>>> GetByReport(Guid reportId)
+    public async Task<ActionResult<CollectionResponse<ObservationNoteDto>>> GetByReport(Guid reportId, CancellationToken cancellationToken)
     {
-        var notes = await _service.GetByReportIdAsync(reportId);
+        var notes = await _service.GetByReportIdAsync(reportId, cancellationToken);
         return Ok(new CollectionResponse<ObservationNoteDto>
         {
             Items = notes.Select(n => WithLinks(n, reportId)).ToList(),
@@ -36,9 +36,9 @@ public class ObservationNoteController : ApiControllerBase
     [HttpGet("{noteId:guid}")]
     [ProducesResponseType(typeof(ObservationNoteDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<ActionResult<ObservationNoteDto>> GetById(Guid reportId, Guid noteId)
+    public async Task<ActionResult<ObservationNoteDto>> GetById(Guid reportId, Guid noteId, CancellationToken cancellationToken)
     {
-        var dto = await _service.GetByIdAsync(reportId, noteId);
+        var dto = await _service.GetByIdAsync(reportId, noteId, cancellationToken);
         return Ok(WithLinks(dto, reportId));
     }
 
@@ -47,9 +47,9 @@ public class ObservationNoteController : ApiControllerBase
     [ProducesResponseType(typeof(ObservationNoteDto), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<ActionResult<ObservationNoteDto>> Create(Guid reportId, CreateObservationNoteRequest request)
+    public async Task<ActionResult<ObservationNoteDto>> Create(Guid reportId, CreateObservationNoteRequest request, CancellationToken cancellationToken)
     {
-        var dto = await _service.CreateAsync(reportId, request.Content, CurrentUserId);
+        var dto = await _service.CreateAsync(reportId, request.Content, CurrentUserId, cancellationToken);
         return CreatedAtAction(nameof(GetById), new { reportId, noteId = dto.Id }, WithLinks(dto, reportId));
     }
 
@@ -59,9 +59,9 @@ public class ObservationNoteController : ApiControllerBase
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<ObservationNoteDto>> Update(
-        Guid reportId, Guid noteId, UpdateObservationNoteRequest request)
+        Guid reportId, Guid noteId, UpdateObservationNoteRequest request, CancellationToken cancellationToken)
     {
-        var dto = await _service.UpdateAsync(reportId, noteId, request.Content);
+        var dto = await _service.UpdateAsync(reportId, noteId, request.Content, cancellationToken);
         return Ok(WithLinks(dto, reportId));
     }
 
@@ -69,9 +69,9 @@ public class ObservationNoteController : ApiControllerBase
     [Authorize(Roles = "Admin")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> Delete(Guid reportId, Guid noteId)
+    public async Task<IActionResult> Delete(Guid reportId, Guid noteId, CancellationToken cancellationToken)
     {
-        await _service.DeleteAsync(reportId, noteId);
+        await _service.DeleteAsync(reportId, noteId, cancellationToken);
         return NoContent();
     }
 

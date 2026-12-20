@@ -3,13 +3,13 @@ using WildTracker.Domain.Queries;
 
 namespace WildTracker.Contracts.Requests;
 
-public class AnimalSearchRequest
+public record AnimalSearchRequest
 {
     public Species? Species { get; init; }
     public AnimalHealthStatus? HealthStatus { get; init; }
     public string? SearchTerm { get; init; }
     public int Page { get; init; } = 1;
-    public int PageSize { get; init; } = 20;
+    public int PageSize { get; init; } = Paging.DefaultPageSize;
 
     public AnimalFilter ToFilter() => new()
     {

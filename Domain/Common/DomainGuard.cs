@@ -28,16 +28,7 @@ internal static class DomainGuard
         return trimmed;
     }
 
-    /// <summary>
-    /// PostgreSQL 'timestamp with time zone' accepts only UTC values. A timestamp sent without an offset
-    /// arrives with Kind=Unspecified and is treated as UTC; one sent with an offset is converted to UTC.
-    /// </summary>
-    internal static DateTime Utc(DateTime value) => value.Kind switch
-    {
-        DateTimeKind.Utc   => value,
-        DateTimeKind.Local => value.ToUniversalTime(),
-        _                  => DateTime.SpecifyKind(value, DateTimeKind.Utc),
-    };
+    internal static DateTime Utc(DateTime value) => UtcDateTime.Normalize(value);
 
     internal static Guid RequiredGuid(Guid value, string paramName)
     {

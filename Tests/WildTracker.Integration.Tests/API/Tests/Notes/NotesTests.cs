@@ -51,8 +51,13 @@ public class NotesTests : ApiTestBase
     {
         var report = await Given.ReportAsync();
         var client = await As(role);
+        var admin  = await As(UserRole.Admin);
 
         ApiAssert.Status(await client.Notes.CreateAsync(report.Id, NewNote()), expected);
+
+        var stored = (await admin.Notes.GetByReportAsync(report.Id)).Body.Items;
+        Assert.That(stored, Has.Count.EqualTo(ApiAssert.IsSuccess(expected) ? 1 : 0),
+            "an allowed caller adds the note, a forbidden one must not");
     }
 
     [TestCase(null,            HttpStatusCode.Unauthorized)]
@@ -64,8 +69,12 @@ public class NotesTests : ApiTestBase
         var report = await Given.ReportAsync();
         var note   = await Given.NoteAsync(report.Id);
         var client = await As(role);
+        var admin  = await As(UserRole.Admin);
 
         ApiAssert.Status(await client.Notes.UpdateAsync(report.Id, note.Id, EditNote("Edited")), expected);
+
+        Assert.That((await admin.Notes.GetAsync(report.Id, note.Id)).Body.Content,
+            Is.EqualTo(ApiAssert.IsSuccess(expected) ? "Edited" : note.Content));
     }
 
     [TestCase(null,            HttpStatusCode.Unauthorized)]
@@ -77,8 +86,12 @@ public class NotesTests : ApiTestBase
         var report = await Given.ReportAsync();
         var note   = await Given.NoteAsync(report.Id);
         var client = await As(role);
+        var admin  = await As(UserRole.Admin);
 
         ApiAssert.Status(await client.Notes.DeleteAsync(report.Id, note.Id), expected);
+
+        ApiAssert.Status(await admin.Notes.GetAsync(report.Id, note.Id),
+            ApiAssert.IsSuccess(expected) ? HttpStatusCode.NotFound : HttpStatusCode.OK);
     }
 
     // ── Create ───────────────────────────────────────────────────────────────
@@ -269,6 +282,22 @@ public class NotesTests : ApiTestBase
         ApiAssert.Status(await admin.Notes.DeleteAsync(report.Id, note.Id), HttpStatusCode.NoContent);
 
         ApiAssert.Problem(await admin.Notes.GetAsync(report.Id, note.Id), HttpStatusCode.NotFound);
+    }
+
+    [Test]
+    public async Task Deleting_a_report_deletes_its_notes_and_only_its_own()
+    {
+        var report      = await Given.ReportAsync();
+        var other       = await Given.ReportAsync();
+        var doomed      = await Given.NoteAsync(report.Id, "goes with the report");
+        var untouched   = await Given.NoteAsync(other.Id, "belongs to another report");
+        var admin       = await As(UserRole.Admin);
+
+        ApiAssert.Status(await admin.Reports.DeleteAsync(report.Id), HttpStatusCode.NoContent);
+
+        ApiAssert.Problem(await admin.Notes.GetAsync(report.Id, doomed.Id), HttpStatusCode.NotFound);
+        Assert.That((await admin.Notes.GetByReportAsync(other.Id)).Body.Items.Select(n => n.Id),
+            Is.EqualTo(new[] { untouched.Id }));
     }
 
     [Test]

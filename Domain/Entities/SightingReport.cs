@@ -15,9 +15,6 @@ public class SightingReport : AuditableEntity
     public LocationDetails Location { get; private set; }
     public string? Description { get; private set; }
 
-    public IReadOnlyCollection<ObservationNote> Notes => _notes.AsReadOnly();
-    private readonly List<ObservationNote> _notes = [];
-
     private SightingReport()
     {
         Location = null!;
@@ -39,12 +36,17 @@ public class SightingReport : AuditableEntity
     {
         // a reviewed report is a record of what was verified (or rejected), so it can no longer change
         if (Status != ReportStatus.Pending)
-            throw new InvalidOperationException(
+            throw new InvalidStateTransitionException(
                 $"Cannot edit a report with status '{Status}'. Only Pending reports can be edited.");
 
-        ObservedAtUtc = DomainGuard.Utc(observedAtUtc);
-        Location = location ?? throw new ArgumentNullException(nameof(location));
-        Description = DomainGuard.OptionalString(description, nameof(description), 2000);
+        // validate everything first: a rejected update must not leave the report half changed
+        var observed       = DomainGuard.Utc(observedAtUtc);
+        var newLocation    = location ?? throw new ArgumentNullException(nameof(location));
+        var newDescription = DomainGuard.OptionalString(description, nameof(description), 2000);
+
+        ObservedAtUtc = observed;
+        Location = newLocation;
+        Description = newDescription;
         ReportType = reportType;
         Source = source;
         MarkAsUpdated();
@@ -53,7 +55,7 @@ public class SightingReport : AuditableEntity
     public void Approve()
     {
         if (Status != ReportStatus.Pending)
-            throw new InvalidOperationException(
+            throw new InvalidStateTransitionException(
                 $"Cannot approve a report with status '{Status}'. Only Pending reports can be approved.");
 
         Status = ReportStatus.Verified;
@@ -63,7 +65,7 @@ public class SightingReport : AuditableEntity
     public void Reject()
     {
         if (Status != ReportStatus.Pending)
-            throw new InvalidOperationException(
+            throw new InvalidStateTransitionException(
                 $"Cannot reject a report with status '{Status}'. Only Pending reports can be rejected.");
 
         Status = ReportStatus.Rejected;
@@ -82,11 +84,11 @@ public class SightingReport : AuditableEntity
     public void Resolve()
     {
         if (Status != ReportStatus.Verified)
-            throw new InvalidOperationException(
+            throw new InvalidStateTransitionException(
                 $"Cannot resolve a report with status '{Status}'. Only Verified reports can be resolved.");
 
         if (!RequiresAction)
-            throw new InvalidOperationException(
+            throw new InvalidStateTransitionException(
                 $"Cannot resolve a report of type '{ReportType}'. Only Injury, Death and DangerousBehavior reports require action.");
 
         Status = ReportStatus.Resolved;

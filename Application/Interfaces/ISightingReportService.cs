@@ -6,12 +6,12 @@ namespace WildTracker.Application.Interfaces;
 
 public interface ISightingReportService
 {
-    Task<SightingReportDto> GetByIdAsync(Guid id);
-    Task<PagedResult<SightingReportDto>> SearchAsync(SightingReportSearchRequest request);
-    Task<SightingReportDto> CreateAsync(CreateSightingReportRequest request, Guid reportedByUserId);
-    Task<SightingReportDto> UpdateAsync(Guid id, UpdateSightingReportRequest request);
-    Task<SightingReportDto> ApproveAsync(Guid id);
-    Task<SightingReportDto> RejectAsync(Guid id);
-    Task<SightingReportDto> ResolveAsync(Guid id);
-    Task DeleteAsync(Guid id);
+    Task<SightingReportDto> GetByIdAsync(Guid id, CancellationToken cancellationToken = default);
+    Task<PagedResult<SightingReportDto>> SearchAsync(SightingReportSearchRequest request, CancellationToken cancellationToken = default);
+    Task<SightingReportDto> CreateAsync(CreateSightingReportRequest request, Guid reportedByUserId, CancellationToken cancellationToken = default);
+    Task<SightingReportDto> UpdateAsync(Guid id, UpdateSightingReportRequest request, CancellationToken cancellationToken = default);
+    Task<SightingReportDto> ApproveAsync(Guid id, CancellationToken cancellationToken = default);
+    Task<SightingReportDto> RejectAsync(Guid id, CancellationToken cancellationToken = default);
+    Task<SightingReportDto> ResolveAsync(Guid id, CancellationToken cancellationToken = default);
+    Task DeleteAsync(Guid id, CancellationToken cancellationToken = default);
 }

@@ -47,6 +47,7 @@ test.describe('Report notes as Viewer', () => {
     test('Viewer cannot add notes', async ({ reportsPage, seededReport }) => {
         await reportsPage.goTo();
         await reportsPage.openNotes(seededReport.report.region);
+        await expect(reportsPage.notesPanel()).toBeVisible();   // the panel is open, so a missing input means "not offered"
 
         await expect(reportsPage.page.getByPlaceholder('Add a note…')).not.toBeVisible();
     });

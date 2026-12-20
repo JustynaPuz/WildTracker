@@ -41,7 +41,7 @@ public class AnimalServiceTests
     public async Task GetByIdAsync_WhenAnimalFound_ReturnsMappedDto()
     {
         var animal = new AnimalBuilder().Build();
-        _animalRepo.GetByIdAsync(Arg.Any<Guid>()).Returns(animal);
+        _animalRepo.GetByIdAsync(animal.Id).Returns(animal);
 
         var result = await _service.GetByIdAsync(animal.Id);
 
@@ -94,9 +94,9 @@ public class AnimalServiceTests
             .WithLocation(location)
             .Build();
 
-        _animalRepo.GetByIdAsync(Arg.Any<Guid>()).Returns(animal);
-        _reportRepo.SearchAsync(Arg.Any<SightingReportFilter>())
-                   .Returns((new List<SightingReport> { report }, 1));
+        _animalRepo.GetByIdAsync(animal.Id).Returns(animal);
+        IReadOnlyList<SightingReport> latest = [report];
+        _reportRepo.GetLatestByAnimalAsync(animal.Id, 10).Returns(latest);
 
         var result = await _service.GetMovementAsync(animal.Id, 10);
 
@@ -123,7 +123,11 @@ public class AnimalServiceTests
 
         var result = await _service.CreateAsync(request);
 
-        await _animalRepo.Received(1).AddAsync(Arg.Any<Animal>());
+        await _animalRepo.Received(1).AddAsync(Arg.Is<Animal>(a =>
+            a.Identifier == "WOLF-001"
+            && a.Name == "Grey Wolf"
+            && a.Species == Species.Wolf
+            && a.HealthStatus == AnimalHealthStatus.Healthy));
         Assert.Multiple(() =>
         {
             Assert.That(result.Identifier, Is.EqualTo("WOLF-001"));
@@ -169,7 +173,7 @@ public class AnimalServiceTests
             Species      = Species.Wolf,
             HealthStatus = AnimalHealthStatus.Healthy
         };
-        _animalRepo.GetByIdAsync(Arg.Any<Guid>()).Returns(animal);
+        _animalRepo.GetByIdAsync(animal.Id).Returns(animal);
 
         var result = await _service.UpdateAsync(animal.Id, request);
 
@@ -196,7 +200,7 @@ public class AnimalServiceTests
     public async Task DeleteAsync_WhenAnimalFound_DeletesEntity()
     {
         var animal = new AnimalBuilder().Build();
-        _animalRepo.GetByIdAsync(Arg.Any<Guid>()).Returns(animal);
+        _animalRepo.GetByIdAsync(animal.Id).Returns(animal);
 
         await _service.DeleteAsync(animal.Id);
 
@@ -208,8 +212,7 @@ public class AnimalServiceTests
     {
         var animal = new AnimalBuilder().Build();
         _animalRepo.GetByIdAsync(animal.Id).Returns(animal);
-        IReadOnlyList<SightingReport> reports = [new SightingReportBuilder().WithAnimalId(animal.Id).Build()];
-        _reportRepo.SearchAsync(Arg.Any<SightingReportFilter>()).Returns((reports, 1));
+        _reportRepo.CountByAnimalAsync(animal.Id).Returns(1);
 
         Assert.That(
             async () => await _service.DeleteAsync(animal.Id),
@@ -243,12 +246,11 @@ public class AnimalServiceTests
     {
         var animal = new AnimalBuilder().Build();
         _animalRepo.GetByIdAsync(animal.Id).Returns(animal);
-        _reportRepo.SearchAsync(Arg.Any<SightingReportFilter>())
-                   .Returns((new List<SightingReport>(), 0));
+        _reportRepo.GetLatestByAnimalAsync(animal.Id, Arg.Any<int>())
+                   .Returns(new List<SightingReport>());
 
         await _service.GetMovementAsync(animal.Id, limit);
 
-        await _reportRepo.Received(1).SearchAsync(Arg.Is<SightingReportFilter>(f =>
-            f.AnimalId == animal.Id && f.Page == 1 && f.PageSize == expectedPageSize));
+        await _reportRepo.Received(1).GetLatestByAnimalAsync(animal.Id, expectedPageSize);
     }
 }

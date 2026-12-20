@@ -59,7 +59,7 @@ public class UserServiceTests
     public async Task GetByIdAsync_WhenUserFound_ReturnsMappedDto()
     {
         var user = new AppUserBuilder().Build();
-        _repo.GetByIdAsync(Arg.Any<Guid>()).Returns(user);
+        _repo.GetByIdAsync(user.Id).Returns(user);
 
         var result = await _service.GetByIdAsync(user.Id);
 
@@ -81,7 +81,7 @@ public class UserServiceTests
     public async Task ChangeRoleAsync_WhenUserFound_ChangesRoleAndReturnsDto()
     {
         var user = new AppUserBuilder().WithRole(UserRole.Viewer).Build();
-        _repo.GetByIdAsync(Arg.Any<Guid>()).Returns(user);
+        _repo.GetByIdAsync(user.Id).Returns(user);
 
         var result = await _service.ChangeRoleAsync(user.Id, UserRole.Admin, Guid.NewGuid());
 
@@ -104,7 +104,7 @@ public class UserServiceTests
     {
         var user = new AppUserBuilder().Build();
         user.Deactivate();
-        _repo.GetByIdAsync(Arg.Any<Guid>()).Returns(user);
+        _repo.GetByIdAsync(user.Id).Returns(user);
 
         var result = await _service.ActivateAsync(user.Id);
 
@@ -126,7 +126,7 @@ public class UserServiceTests
     public async Task DeactivateAsync_WhenUserFound_DeactivatesAndReturnsDto()
     {
         var user = new AppUserBuilder().Build();
-        _repo.GetByIdAsync(Arg.Any<Guid>()).Returns(user);
+        _repo.GetByIdAsync(user.Id).Returns(user);
 
         var result = await _service.DeactivateAsync(user.Id, Guid.NewGuid());
 

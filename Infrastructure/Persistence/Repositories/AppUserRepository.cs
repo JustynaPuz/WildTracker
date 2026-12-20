@@ -10,28 +10,30 @@ public class AppUserRepository : IAppUserRepository
 
     public AppUserRepository(AppDbContext context) => _context = context;
 
-    public async Task<AppUser?> GetByIdAsync(Guid id)
-        => await _context.Users.FindAsync(id);
+    public async Task<AppUser?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
+        => await _context.Users.FindAsync([id], cancellationToken);
 
-    public async Task<AppUser?> GetByEmailAsync(string email)
-        => await _context.Users.FirstOrDefaultAsync(u => u.Email == email.ToLowerInvariant());
+    public async Task<AppUser?> GetByEmailAsync(string email, CancellationToken cancellationToken = default)
+        => await _context.Users.FirstOrDefaultAsync(u => u.Email == email.ToLowerInvariant(), cancellationToken);
 
-    public async Task<IReadOnlyList<AppUser>> GetAllAsync()
+    public async Task<IReadOnlyList<AppUser>> GetAllAsync(CancellationToken cancellationToken = default)
         => await _context.Users
             .AsNoTracking()
             .OrderBy(u => u.LastName)
             .ThenBy(u => u.FirstName)
-            .ToListAsync();
+            .ToListAsync(cancellationToken);
 
-    public async Task AddAsync(AppUser entity)
+    public async Task AddAsync(AppUser entity, CancellationToken cancellationToken = default)
     {
-        await _context.Users.AddAsync(entity);
-        await _context.SaveChangesAsync();
+        await _context.Users.AddAsync(entity, cancellationToken);
+        await _context.SaveChangesAsync(cancellationToken);
     }
 
-    public async Task UpdateAsync(AppUser entity)
+    public async Task UpdateAsync(AppUser entity, CancellationToken cancellationToken = default)
     {
-        _context.Users.Update(entity);
-        await _context.SaveChangesAsync();
+        if (_context.Entry(entity).State == EntityState.Detached)
+            _context.Users.Update(entity);
+
+        await _context.SaveChangesAsync(cancellationToken);
     }
 }

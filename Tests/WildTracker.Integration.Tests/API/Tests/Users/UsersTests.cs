@@ -50,8 +50,12 @@ public class UsersTests : ApiTestBase
     {
         var (_, target) = await Given.UserAsync();
         var client = await As(role);
+        var admin  = await As(UserRole.Admin);
 
         ApiAssert.Status(await client.Users.ChangeRoleAsync(target.User.Id, RoleOf(UserRole.Ranger)), expected);
+
+        Assert.That((await admin.Users.GetAsync(target.User.Id)).Body.Role,
+            Is.EqualTo(ApiAssert.IsSuccess(expected) ? UserRole.Ranger : UserRole.Viewer));
     }
 
     [TestCase(null,            HttpStatusCode.Unauthorized)]
@@ -62,8 +66,11 @@ public class UsersTests : ApiTestBase
     {
         var (_, target) = await Given.UserAsync();
         var client = await As(role);
+        var admin  = await As(UserRole.Admin);
 
         ApiAssert.Status(await client.Users.DeactivateAsync(target.User.Id), expected);
+
+        Assert.That((await admin.Users.GetAsync(target.User.Id)).Body.IsActive, Is.EqualTo(!ApiAssert.IsSuccess(expected)));
     }
 
     [TestCase(null,            HttpStatusCode.Unauthorized)]
@@ -73,9 +80,14 @@ public class UsersTests : ApiTestBase
     public async Task Rbac_activate(UserRole? role, HttpStatusCode expected)
     {
         var (_, target) = await Given.UserAsync();
+        var admin  = await As(UserRole.Admin);
+        // activating an active account changes nothing, so start from a deactivated one
+        ApiAssert.Status(await admin.Users.DeactivateAsync(target.User.Id), HttpStatusCode.OK);
         var client = await As(role);
 
         ApiAssert.Status(await client.Users.ActivateAsync(target.User.Id), expected);
+
+        Assert.That((await admin.Users.GetAsync(target.User.Id)).Body.IsActive, Is.EqualTo(ApiAssert.IsSuccess(expected)));
     }
 
     [Test]

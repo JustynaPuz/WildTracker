@@ -1,4 +1,4 @@
-import {Locator, Page} from '@playwright/test'
+import {Locator, Page, expect} from '@playwright/test'
 import { NavBar } from '../components/NavBar';
 
 export type AnimalEditFields = {
@@ -94,6 +94,16 @@ export class AnimalPage {
         }
 
         await this.animalTable.getByRole('button', {name: "Save"}).click();
+    }
+
+    /**
+     * The row of an animal that must be on screen. Use it before asserting that something is ABSENT from the row
+     * (a permission test): an assertion of absence passes just as well when the row never rendered.
+     */
+    public async visibleAnimalRow(id: string): Promise<Locator> {
+        const row = await this.getAnimalRow(id);
+        await expect(row).toBeVisible();
+        return row;
     }
 
     public async getAnimalRow(id: string): Promise<Locator> {

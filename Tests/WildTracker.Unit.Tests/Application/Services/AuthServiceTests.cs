@@ -5,6 +5,7 @@ using WildTracker.Application.Interfaces;
 using WildTracker.Application.Services;
 using WildTracker.Contracts.Requests;
 using WildTracker.Domain.Entities;
+using WildTracker.Domain.Enums;
 using WildTracker.Domain.Repositories;
 using WildTracker.Unit.Tests.Builders;
 
@@ -34,7 +35,11 @@ public class AuthServiceTests
 
         Assert.That(
             async () => await _service.LoginAsync(new LoginRequest { Email = "a@b.com", Password = "pass" }),
-            Throws.TypeOf<UnauthorizedException>());
+            Throws.TypeOf<UnauthorizedException>().With.Message.EqualTo("Invalid credentials."));
+        _userRepo.Received(1).GetByEmailAsync("a@b.com");
+        // the password is still hashed against a dummy value, so an unknown e-mail costs as much as a wrong password
+        _passwordHasher.Received(1).Verify("pass", Arg.Any<string>());
+        _tokenService.DidNotReceive().GenerateToken(Arg.Any<AppUser>());
     }
 
     [Test]
@@ -74,6 +79,7 @@ public class AuthServiceTests
         Assert.That(
             async () => await _service.LoginAsync(new LoginRequest { Email = user.Email, Password = "wrong" }),
             Throws.TypeOf<UnauthorizedException>());
+        _tokenService.DidNotReceive().GenerateToken(Arg.Any<AppUser>());
     }
 
     [Test]
@@ -87,6 +93,8 @@ public class AuthServiceTests
 
         var result = await _service.LoginAsync(new LoginRequest { Email = user.Email, Password = "correct" });
 
+        // the password is checked against the stored hash of this very user
+        _passwordHasher.Received(1).Verify("correct", user.PasswordHash);
         Assert.Multiple(() =>
         {
             Assert.That(result.Token,    Is.EqualTo("test-token"));
@@ -109,6 +117,9 @@ public class AuthServiceTests
                 Password  = "password123"
             }),
             Throws.TypeOf<ConflictException>());
+        _passwordHasher.DidNotReceive().Hash(Arg.Any<string>());
+        _userRepo.DidNotReceive().AddAsync(Arg.Any<AppUser>());
+        _tokenService.DidNotReceive().GenerateToken(Arg.Any<AppUser>());
     }
 
     [Test]
@@ -127,7 +138,15 @@ public class AuthServiceTests
             Password  = "password123"
         });
 
-        await _userRepo.Received(1).AddAsync(Arg.Any<AppUser>());
+        // what is stored matters, not just that something was: the hash, never the plain password
+        await _userRepo.Received(1).AddAsync(Arg.Is<AppUser>(u =>
+            u.PasswordHash == "hashed-password"
+            && u.Email == "jane@example.com"
+            && u.FirstName == "Jane"
+            && u.LastName == "Doe"
+            && u.Role == UserRole.Viewer
+            && u.IsActive));
+        _passwordHasher.Received(1).Hash("password123");
         Assert.Multiple(() =>
         {
             Assert.That(result.Token,          Is.EqualTo("test-token"));

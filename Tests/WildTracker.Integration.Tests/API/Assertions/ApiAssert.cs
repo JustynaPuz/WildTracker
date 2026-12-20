@@ -8,6 +8,9 @@ namespace WildTracker.Integration.Tests.API.Assertions;
 /// <summary>Assertions that print the full response on failure, so a red test explains itself.</summary>
 public static class ApiAssert
 {
+    /// <summary>True for 2xx: the caller was allowed to act, so the operation must have taken effect.</summary>
+    public static bool IsSuccess(HttpStatusCode status) => (int)status is >= 200 and < 300;
+
     public static void Status(ApiResponse response, HttpStatusCode expected) =>
         Assert.That(response.StatusCode, Is.EqualTo(expected), $"Response: {response.Describe()}");
 

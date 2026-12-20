@@ -11,7 +11,7 @@ public class CreateAnimalValidator : AbstractValidator<CreateAnimalRequest>
         RuleFor(x => x.Name).NotEmpty().MaximumLength(100);
         RuleFor(x => x.Species).IsInEnum();
         RuleFor(x => x.HealthStatus).IsInEnum();
-        RuleFor(x => x.Description).MaximumLength(1000).When(x => x.Description is not null);
+        RuleFor(x => x.Description).MaximumLength(1000);
     }
 }
 
@@ -22,6 +22,6 @@ public class UpdateAnimalValidator : AbstractValidator<UpdateAnimalRequest>
         RuleFor(x => x.Name).NotEmpty().MaximumLength(100);
         RuleFor(x => x.Species).IsInEnum();
         RuleFor(x => x.HealthStatus).IsInEnum();
-        RuleFor(x => x.Description).MaximumLength(1000).When(x => x.Description is not null);
+        RuleFor(x => x.Description).MaximumLength(1000);
     }
 }

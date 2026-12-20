@@ -64,9 +64,9 @@ public class ProblemDetailsContractTests : ApiTestBase
     {
         public const string SecretMessage = "connection string: Host=db;Password=hunter2";
 
-        public Task<StatsSummaryDto> GetSummaryAsync() => throw new InvalidOperationException(SecretMessage);
-        public Task<IReadOnlyList<SightingsBySpeciesDto>> GetBySpeciesAsync() => throw new InvalidOperationException(SecretMessage);
-        public Task<IReadOnlyList<SightingsByMonthDto>> GetByMonthAsync(int months = 12) => throw new InvalidOperationException(SecretMessage);
+        public Task<StatsSummaryDto> GetSummaryAsync(CancellationToken cancellationToken = default) => throw new InvalidOperationException(SecretMessage);
+        public Task<IReadOnlyList<SightingsBySpeciesDto>> GetBySpeciesAsync(CancellationToken cancellationToken = default) => throw new InvalidOperationException(SecretMessage);
+        public Task<IReadOnlyList<SightingsByMonthDto>> GetByMonthAsync(int months = 12, CancellationToken cancellationToken = default) => throw new InvalidOperationException(SecretMessage);
     }
 
     [Test]

@@ -25,10 +25,13 @@ public class StatsServiceTests
         _repo.CountAnimalsAsync().Returns(10);
         _repo.CountUsersAsync().Returns(5);
         _repo.CountNotesAsync().Returns(20);
-        _repo.CountReportsByStatusAsync(ReportStatus.Pending).Returns(3);
-        _repo.CountReportsByStatusAsync(ReportStatus.Verified).Returns(4);
-        _repo.CountReportsByStatusAsync(ReportStatus.Rejected).Returns(2);
-        _repo.CountReportsByStatusAsync(ReportStatus.Resolved).Returns(1);
+        _repo.GetReportCountsByStatusAsync().Returns(new Dictionary<ReportStatus, int>
+        {
+            [ReportStatus.Pending]  = 3,
+            [ReportStatus.Verified] = 4,
+            [ReportStatus.Rejected] = 2,
+            [ReportStatus.Resolved] = 1,
+        });
 
         var result = await _service.GetSummaryAsync();
 
@@ -50,14 +53,37 @@ public class StatsServiceTests
         _repo.CountAnimalsAsync().Returns(0);
         _repo.CountUsersAsync().Returns(0);
         _repo.CountNotesAsync().Returns(0);
-        _repo.CountReportsByStatusAsync(ReportStatus.Pending).Returns(3);
-        _repo.CountReportsByStatusAsync(ReportStatus.Verified).Returns(4);
-        _repo.CountReportsByStatusAsync(ReportStatus.Rejected).Returns(2);
-        _repo.CountReportsByStatusAsync(ReportStatus.Resolved).Returns(1);
+        _repo.GetReportCountsByStatusAsync().Returns(new Dictionary<ReportStatus, int>
+        {
+            [ReportStatus.Pending]  = 3,
+            [ReportStatus.Verified] = 4,
+            [ReportStatus.Rejected] = 2,
+            [ReportStatus.Resolved] = 1,
+        });
 
         var result = await _service.GetSummaryAsync();
 
         Assert.That(result.TotalReports, Is.EqualTo(10));
+    }
+
+    [Test]
+    public async Task GetSummaryAsync_StatusWithoutReports_IsReportedAsZero()
+    {
+        _repo.GetReportCountsByStatusAsync().Returns(new Dictionary<ReportStatus, int>
+        {
+            [ReportStatus.Pending] = 2,
+        });
+
+        var result = await _service.GetSummaryAsync();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(result.PendingReports,  Is.EqualTo(2));
+            Assert.That(result.VerifiedReports, Is.Zero);
+            Assert.That(result.RejectedReports, Is.Zero);
+            Assert.That(result.ResolvedReports, Is.Zero);
+            Assert.That(result.TotalReports,    Is.EqualTo(2));
+        });
     }
 
     [Test]

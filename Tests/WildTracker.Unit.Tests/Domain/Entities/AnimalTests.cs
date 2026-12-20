@@ -114,12 +114,12 @@ public class AnimalTests
     }
 
     [Test]
-    public void MarkSeen_SetsLastSeenAtUtc()
+    public void SetLastSeen_SetsLastSeenAtUtc()
     {
         var animal = new AnimalBuilder().Build();
         var seenAt = new DateTime(2000, 1, 1);
 
-        animal.MarkSeen(seenAt);
+        animal.SetLastSeen(seenAt);
 
         Assert.That(animal.LastSeenAtUtc, Is.EqualTo(seenAt));
     }

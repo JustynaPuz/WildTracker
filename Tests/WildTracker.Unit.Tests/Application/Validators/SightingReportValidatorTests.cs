@@ -195,4 +195,46 @@ public class SightingReportValidatorTests
         Assert.That(result.IsValid, Is.False);
         Assert.That(result.Errors.Select(e => e.PropertyName), Does.Contain(nameof(UpdateSightingReportRequest.Latitude)));
     }
+    [Test]
+    public void CreateReport_ObservedAtIsComparedWithTheInjectedClock()
+    {
+        var now       = new DateTime(2025, 6, 1, 12, 0, 0, DateTimeKind.Utc);
+        var validator = new CreateSightingReportValidator(new FixedTimeProvider(now));
+
+        var past   = ValidCreateRequest(now.AddMinutes(-1));
+        var future = ValidCreateRequest(now.AddMinutes(1));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(validator.Validate(past).IsValid, Is.True);
+            Assert.That(validator.Validate(future).Errors.Select(e => e.PropertyName),
+                Does.Contain(nameof(CreateSightingReportRequest.ObservedAtUtc)));
+        });
+    }
+
+    [Test]
+    public void CreateReport_UnspecifiedKindIsTreatedAsUtc()
+    {
+        var now       = new DateTime(2025, 6, 1, 12, 0, 0, DateTimeKind.Utc);
+        var validator = new CreateSightingReportValidator(new FixedTimeProvider(now));
+
+        var request = ValidCreateRequest(DateTime.SpecifyKind(now.AddMinutes(-5), DateTimeKind.Unspecified));
+
+        Assert.That(validator.Validate(request).IsValid, Is.True);
+    }
+
+    private static CreateSightingReportRequest ValidCreateRequest(DateTime observedAtUtc) => new()
+    {
+        AnimalId      = Guid.NewGuid(),
+        ObservedAtUtc = observedAtUtc,
+        ReportType    = ReportType.Sighting,
+        Source        = SightingSource.Manual,
+        Latitude      = 52.0,
+        Longitude     = 19.0,
+    };
+
+    private sealed class FixedTimeProvider(DateTime utcNow) : TimeProvider
+    {
+        public override DateTimeOffset GetUtcNow() => new(DateTime.SpecifyKind(utcNow, DateTimeKind.Utc));
+    }
 }
