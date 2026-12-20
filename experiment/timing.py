@@ -23,43 +23,26 @@ import math
 import os
 import random
 import statistics
-import subprocess
 import sys
 import tempfile
 import time
 from collections import Counter
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import dispatch  # noqa: E402
 from common import EXP, load_variants  # noqa: E402
 
 OUT = os.path.join(EXP, 'results', 'timing')
 WORKFLOW = 'experiment-timing.yml'
 
 
-def gh(*args):
-    return subprocess.run(['gh', *args], check=True, capture_output=True, text=True).stdout
-
-
-def dispatch_and_wait(variant, rep, ref):
-    before = {r['databaseId'] for r in json.loads(gh('run', 'list', '--workflow', WORKFLOW, '--limit', '20',
-                                                      '--json', 'databaseId'))}
-    args = ['workflow', 'run', WORKFLOW, '-f', f'variant={variant}', '-f', f'repetition={rep}']
-    if ref:
-        args += ['--ref', ref]
-    gh(*args)
-    run_id = None
-    for _ in range(60):   # the new run appears in the list after a few seconds
-        time.sleep(5)
-        runs = json.loads(gh('run', 'list', '--workflow', WORKFLOW, '--limit', '20', '--json', 'databaseId'))
-        new = [r['databaseId'] for r in runs if r['databaseId'] not in before]
-        if new:
-            run_id = max(new)
-            break
-    if run_id is None:
-        raise RuntimeError('The workflow run was not found')
-    subprocess.run(['gh', 'run', 'watch', str(run_id), '--interval', '30'], stdout=subprocess.DEVNULL)
+def dispatch_and_wait(variant, rep, ref, batch='', w6_run_id=''):
+    title = f'Regression time {variant} (repetition {rep}) {batch}'.strip()
+    fields = {'variant': variant, 'repetition': rep, 'batch': batch, 'w6_run_id': w6_run_id}
+    run_id = dispatch.dispatch(WORKFLOW, fields, ref, title)
+    dispatch.wait(run_id)
     with tempfile.TemporaryDirectory() as tmp:
-        gh('run', 'download', str(run_id), '--pattern', 'timing-*', '--dir', tmp)
+        dispatch.gh('run', 'download', str(run_id), '--pattern', 'timing-*', '--dir', tmp)
         path = glob.glob(os.path.join(tmp, '**', 'timing.json'), recursive=True)[0]
         data = json.load(open(path, encoding='utf-8'))
     json.dump(data, open(os.path.join(OUT, f'{variant}-{rep}.json'), 'w', encoding='utf-8'), indent=1)
@@ -76,7 +59,7 @@ def run(args):
         for v in order:
             if os.path.exists(os.path.join(OUT, f'{v}-{rep}.json')):
                 continue
-            data = dispatch_and_wait(v, rep, args.ref)
+            data = dispatch_and_wait(v, rep, args.ref, args.batch, args.w6_run_id)
             ok = 'OK' if data['all_passed'] else 'FAILED'
             print(f'{v} #{rep}: {data["wall_clock_seconds"]} s ({ok}, run {data["run_id"]})', flush=True)
 
@@ -175,6 +158,8 @@ def main():
     p.add_argument('--variants', help='e.g. W0,W2 (default: all from variants.json)')
     p.add_argument('--repetitions', type=int, default=25)
     p.add_argument('--ref', help='branch with the code to measure (default: the default branch)')
+    p.add_argument('--batch', default='', help='text added to the run title, to tell apart concurrent series')
+    p.add_argument('--w6-run-id', default='', help='id of the run whose artifact w6-tests holds the W6 test list')
     p.add_argument('--seed', type=int, default=2026, help='seed of the random order of variants')
     args = p.parse_args()
     run(args) if args.mode == 'run' else analyse()

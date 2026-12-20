@@ -19,7 +19,8 @@ Tools and data for the experiment of the master's thesis (comparison of variants
 | `select_tests.py` | Test selection (variant W6): ILP, greedy method and a two-stage heuristic, cross-validation, Pareto front |
 | `results_latex.py` | LaTeX tables, pgfplots figures and macros with values for chapter 6 of the thesis (the generated text is Polish) |
 | `common.py` | Shared functions: test identifiers, levels, reading of TRX and Playwright reports |
-| `workflows/` | Source of the GitHub Actions workflows `experiment-detection.yml` and `experiment-timing.yml` |
+| `dispatch.py` | Starts a GitHub Actions workflow with `gh`, waits for it and downloads its artifacts (used by `experiment-all.yml` and `timing.py`) |
+| `workflows/` | Source of the GitHub Actions workflows `experiment-all.yml`, `experiment-detection.yml` and `experiment-timing.yml` |
 
 Rebuilding (from the repository root):
 
@@ -39,6 +40,14 @@ python3 experiment/defects.py check          # does the catalog match the curren
 python3 experiment/defects.py apply D-BL01   # injects a defect
 python3 experiment/defects.py revert         # restores the original file
 ```
+
+## Whole experiment in one run (overnight)
+
+The workflow **Experiment - full run** (`experiment-all.yml`) does steps 1-4 below in one run: the detection matrix, the
+times of W0-W5, the selection of W6, the time of W6, the analysis and the LaTeX tables. Start it from Actions
+(Run workflow, branch `develop`; inputs: `repetitions` of the time measurement, default 10, `baseline_runs`, `defects`).
+In the morning download the artifact `all-results` (the whole `experiment/results/`, including `latex/`).
+The child runs (`experiment-detection.yml`, `experiment-timing.yml`) are visible in the Actions list.
 
 ## Course of the experiment
 

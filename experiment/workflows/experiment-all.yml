@@ -1,0 +1,177 @@
+name: Experiment - full run
+
+# The whole experiment in one run, to be started in the evening and collected in the morning:
+#   1. detection    defect detection matrix (workflow experiment-detection.yml, 80 defects)
+#   2. timing       regression time of variants W0-W5 (workflow experiment-timing.yml, several variants at a time)
+#   3. select       selection of the tests of variant W6 from the matrix and the W0 times (select_tests.py)
+#   4. timing-w6    regression time of variant W6
+#   5. report       analysis and the LaTeX tables; everything in the single artifact "all-results"
+# The workflows of the steps 1, 2 and 4 are started with the GitHub CLI and run as separate runs
+# (visible in the Actions list with the run id of this run in the title).
+on:
+  workflow_dispatch:
+    inputs:
+      repetitions:
+        description: Repetitions of the time measurement per variant (the thesis plan is 25; 10 is a compromise for one night)
+        type: string
+        default: "10"
+      baseline_runs:
+        description: Number of runs of the code without a defect
+        type: string
+        default: "3"
+      defects:
+        description: Defect IDs separated by commas (empty = all)
+        type: string
+        default: ""
+
+run-name: Full experiment (${{ inputs.repetitions }} repetitions)
+
+permissions:
+  contents: read
+  actions: write   # starting the child workflows
+
+concurrency:
+  group: experiment-all
+  cancel-in-progress: false
+
+env:
+  GH_TOKEN: ${{ github.token }}
+
+jobs:
+  detection:
+    name: Defect detection
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run the detection workflow and wait for it
+        run: >
+          python3 experiment/dispatch.py experiment-detection.yml
+          --ref "${{ github.ref_name }}"
+          -f defects="${{ inputs.defects }}" -f baseline_runs="${{ inputs.baseline_runs }}"
+          --title "Defect detection ${{ inputs.defects || '(all)' }}"
+          --download "detection-matrix" --out experiment/results
+      - uses: actions/upload-artifact@v4
+        with:
+          name: results-detection
+          path: experiment/results/
+          if-no-files-found: error
+
+  timing:
+    name: Time ${{ matrix.variant }}
+    needs: detection
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      max-parallel: 3   # every measurement uses up to 7 runners; 3 series keep below the limit of 20 concurrent jobs
+      matrix:
+        variant: [W0, W1, W2, W3, W4, W5]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Measure the variant (warm-up + repetitions)
+        run: >
+          python3 experiment/timing.py run
+          --variants ${{ matrix.variant }} --repetitions ${{ inputs.repetitions }}
+          --ref "${{ github.ref_name }}" --batch "${{ github.run_id }}"
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: timing-results-${{ matrix.variant }}
+          path: experiment/results/timing/
+          if-no-files-found: warn
+
+  select:
+    name: Select the tests of W6
+    needs: [detection, timing]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: results-detection
+          path: experiment/results
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: timing-results-*
+          path: experiment/results/timing
+          merge-multiple: true
+      - run: pip install numpy scipy
+      - name: Select the tests
+        run: python3 experiment/select_tests.py
+      - run: cat experiment/results/selection.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: w6-tests
+          path: experiment/results/W6-tests.json
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: results-selection
+          path: |
+            experiment/results/selection.md
+            experiment/results/selection.json
+            experiment/results/W6-tests.json
+
+  timing-w6:
+    name: Time W6
+    needs: select
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - name: Measure variant W6 (warm-up + repetitions)
+        run: >
+          python3 experiment/timing.py run
+          --variants W6 --repetitions ${{ inputs.repetitions }}
+          --ref "${{ github.ref_name }}" --batch "${{ github.run_id }}" --w6-run-id "${{ github.run_id }}"
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: timing-results-W6
+          path: experiment/results/timing/
+          if-no-files-found: warn
+
+  report:
+    name: Report
+    needs: [detection, timing, select, timing-w6]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: results-detection
+          path: experiment/results
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: timing-results-*
+          path: experiment/results/timing
+          merge-multiple: true
+      - uses: actions/download-artifact@v4
+        with:
+          name: results-selection
+          path: experiment/results
+      - name: Detection matrix
+        run: python3 experiment/detection_matrix.py
+      - name: Time analysis
+        run: python3 experiment/timing.py analyze
+      - name: LaTeX tables and figures
+        run: python3 experiment/results_latex.py --out experiment/results/latex
+      - name: Summary
+        run: |
+          {
+            cat experiment/results/detection-summary.md
+            echo
+            cat experiment/results/timing-summary.md
+            echo
+            cat experiment/results/selection.md
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: all-results
+          path: experiment/results/
