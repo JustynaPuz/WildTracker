@@ -20,8 +20,15 @@ import tempfile
 import time
 
 
-def gh(*args, check=True):
-    return subprocess.run(['gh', *args], check=check, capture_output=True, text=True).stdout
+def gh(*args, check=True, retries=4):
+    """Runs the GitHub CLI; repeats a failed call after a pause (rate limits, short outages of the API)."""
+    for attempt in range(retries + 1):
+        p = subprocess.run(['gh', *args], capture_output=True, text=True)
+        if p.returncode == 0 or not check:
+            return p.stdout
+        if attempt == retries:
+            raise RuntimeError(f'gh {" ".join(args[:3])} failed: {p.stderr.strip()[:500]}')
+        time.sleep(30 * (attempt + 1))
 
 
 def run_list(workflow):
@@ -37,8 +44,8 @@ def dispatch(workflow, fields, ref, title):
     if ref:
         args += ['--ref', ref]
     gh(*args)
-    for _ in range(90):   # the new run appears in the list after a few seconds
-        time.sleep(5)
+    for _ in range(60):   # the new run appears in the list after a few seconds
+        time.sleep(8)
         new = [r['databaseId'] for r in run_list(workflow)
                if r['databaseId'] not in before and r['displayTitle'].strip() == title.strip()]
         if new:
@@ -46,9 +53,13 @@ def dispatch(workflow, fields, ref, title):
     raise RuntimeError(f'The run titled "{title}" of {workflow} was not found')
 
 
-def wait(run_id, interval=30):
-    subprocess.run(['gh', 'run', 'watch', str(run_id), '--interval', str(interval)], stdout=subprocess.DEVNULL)
-    return json.loads(gh('run', 'view', str(run_id), '--json', 'conclusion'))['conclusion']
+def wait(run_id, interval=45):
+    """Polls the run until it is completed (one API call per poll) and returns its conclusion."""
+    while True:
+        info = json.loads(gh('run', 'view', str(run_id), '--json', 'status,conclusion'))
+        if info['status'] == 'completed':
+            return info['conclusion']
+        time.sleep(interval)
 
 
 def download(run_id, pattern, out):

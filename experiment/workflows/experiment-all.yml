@@ -23,6 +23,10 @@ on:
         description: Defect IDs separated by commas (empty = all)
         type: string
         default: ""
+      resume_run_id:
+        description: Id of an earlier run of this workflow to continue (the detection matrix and the finished time measurements are taken from its artifacts, only the missing ones are measured). Empty = start from scratch
+        type: string
+        default: ""
 
 run-name: Full experiment (${{ inputs.repetitions }} repetitions)
 
@@ -44,7 +48,16 @@ jobs:
     timeout-minutes: 360
     steps:
       - uses: actions/checkout@v4
+      - name: Take the detection results of the earlier run
+        if: ${{ inputs.resume_run_id != '' }}
+        uses: actions/download-artifact@v4
+        with:
+          name: results-detection
+          run-id: ${{ inputs.resume_run_id }}
+          github-token: ${{ github.token }}
+          path: experiment/results
       - name: Run the detection workflow and wait for it
+        if: ${{ inputs.resume_run_id == '' }}
         run: >
           python3 experiment/dispatch.py experiment-detection.yml
           --ref "${{ github.ref_name }}"
@@ -70,6 +83,15 @@ jobs:
         variant: [W0, W1, W2, W3, W4, W5]
     steps:
       - uses: actions/checkout@v4
+      - name: Take the finished repetitions of the earlier run
+        if: ${{ inputs.resume_run_id != '' }}
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: timing-results-${{ matrix.variant }}
+          run-id: ${{ inputs.resume_run_id }}
+          github-token: ${{ github.token }}
+          path: experiment/results/timing
       - name: Measure the variant (warm-up + repetitions)
         run: >
           python3 experiment/timing.py run
@@ -119,10 +141,20 @@ jobs:
   timing-w6:
     name: Time W6
     needs: select
+    if: ${{ !cancelled() && needs.select.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 360
     steps:
       - uses: actions/checkout@v4
+      - name: Take the finished repetitions of the earlier run
+        if: ${{ inputs.resume_run_id != '' }}
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: timing-results-W6
+          run-id: ${{ inputs.resume_run_id }}
+          github-token: ${{ github.token }}
+          path: experiment/results/timing
       - name: Measure variant W6 (warm-up + repetitions)
         run: >
           python3 experiment/timing.py run

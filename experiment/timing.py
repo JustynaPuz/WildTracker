@@ -59,7 +59,16 @@ def run(args):
         for v in order:
             if os.path.exists(os.path.join(OUT, f'{v}-{rep}.json')):
                 continue
-            data = dispatch_and_wait(v, rep, args.ref, args.batch, args.w6_run_id)
+            data = None
+            for attempt in range(1, 4):   # a failed attempt (API error, no artifact) is repeated with a new run
+                try:
+                    data = dispatch_and_wait(v, rep, args.ref, args.batch, args.w6_run_id)
+                    break
+                except Exception as e:   # noqa: BLE001
+                    print(f'{v} #{rep}: attempt {attempt}/3 failed: {e}', flush=True)
+                    time.sleep(60)
+            if data is None:
+                sys.exit(f'{v} #{rep}: the measurement failed three times')
             ok = 'OK' if data['all_passed'] else 'FAILED'
             print(f'{v} #{rep}: {data["wall_clock_seconds"]} s ({ok}, run {data["run_id"]})', flush=True)
 
